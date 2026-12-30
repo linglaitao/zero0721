@@ -2,9 +2,10 @@ import XCTest
 
 @MainActor
 final class FlowTests: XCTestCase {
-    private func launch(_ flags: [String] = []) -> XCUIApplication {
+    private func launch(_ flags: [String] = [], diskStore: UUID? = nil) -> XCUIApplication {
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
+        if let diskStore { app.launchEnvironment["ZERO_TEST_STORE"] = diskStore.uuidString }
         if flags.contains("-TestImport") || flags.contains("-FlowFixtures") {
             if let file = Bundle(for: FlowTests.self).url(forResource: "probe", withExtension: "zip"),
                let data = try? Data(contentsOf: file) {
@@ -73,7 +74,7 @@ final class FlowTests: XCTestCase {
 
     func testDirectInstallAndDelete() throws {
         continueAfterFailure = false
-        let app = launch()
+        let app = launch(diskStore: UUID())
         let discover = app.tabBars.buttons["发现"]
         XCTAssertTrue(discover.waitForExistence(timeout: 30))
         discover.tap()
@@ -92,6 +93,8 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(line.waitForExistence(timeout: 12))
         XCTAssertTrue(line.label.contains("天文台"))
         capture("suika2")
+        // Record at least one real foreground second, independently of the simulator's speed.
+        Thread.sleep(forTimeInterval: 1.2)
         app.buttons["exit"].tap()
         let library = app.tabBars.buttons["游戏库"]
         XCTAssertTrue(library.waitForExistence(timeout: 10))
@@ -99,6 +102,13 @@ final class FlowTests: XCTestCase {
         let tile = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'game-'")).firstMatch
         XCTAssertTrue(tile.waitForExistence(timeout: 12))
         capture("played")
+        let played = tile.label
+        XCTAssertTrue(played.contains("已玩") && !played.contains("已玩 0 小时 0 分"), played)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(tile.waitForExistence(timeout: 30))
+        XCTAssertEqual(tile.label, played)
+        capture("played-relaunch")
         tile.tap()
         let remove = app.buttons["remove-game"]
         XCTAssertTrue(remove.waitForExistence(timeout: 10))

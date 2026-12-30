@@ -11,10 +11,14 @@ var Player = (() => {
         }
         let text = "", speaker = "", bg = frame && frame.bg
         let remaining = 300
-        const deadline = Date.now() + 500
+        const deadline = Date.now() + 3000
         while (story.canContinue && !text && --remaining) {
-            story.ContinueAsync(350)
-            if (!story.asyncContinueComplete || Date.now() > deadline) throw Error("剧本单步运行超时")
+            // A time slice expiring is a yield. Resume the same line without replaying its effects.
+            let slices = 0
+            do {
+                if (++slices > 9 || Date.now() >= deadline) throw Error("剧本单步运行超时")
+                story.ContinueAsync(Math.max(1, Math.min(350, deadline - Date.now())))
+            } while (!story.asyncContinueComplete)
             text = (story.currentText || "").trim()
             for (const t of story.currentTags || []) {
                 if (t.startsWith("bg:")) bg = t.slice(3).trim()

@@ -15,7 +15,18 @@ struct ZeroApp: App {
     init() {
         do {
             try FileManager.default.createDirectory(at: Paths.root, withIntermediateDirectories: true)
-            let config = ModelConfiguration(isStoredInMemoryOnly: ProcessInfo.processInfo.arguments.contains("-UITests"))
+            let config: ModelConfiguration
+            #if DEBUG
+            let testing = ProcessInfo.processInfo.arguments.contains("-UITests")
+            if testing, let value = ProcessInfo.processInfo.environment["ZERO_TEST_STORE"],
+               let identifier = UUID(uuidString: value) {
+                config = ModelConfiguration("UITest-" + identifier.uuidString)
+            } else {
+                config = ModelConfiguration(isStoredInMemoryOnly: testing)
+            }
+            #else
+            config = ModelConfiguration()
+            #endif
             let store = Library(container: try ModelContainer(for: Game.self, configurations: config))
             library = store
             downloads = Downloads(library: store)

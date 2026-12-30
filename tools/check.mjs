@@ -29,7 +29,23 @@ assert.equal(end(1), "结束乙")
 assert.throws(() => Player.open("{}"))
 const loop = {inkVersion:21,root:[[{"->":"loop"},["done",{"#n":"g-0"}],null],"done",{"loop":[{"->":".^"},null]}],listDefs:{}}
 context.endless = JSON.stringify(loop)
-assert.throws(() => vm.runInContext("Player.open(endless)",context,{timeout:2000}),/单步运行超时/)
+assert.throws(() => vm.runInContext("Player.open(endless)",context,{timeout:5000}),/单步运行超时/)
+// Force one cold-start yield without relying on how fast a CI machine runs.
+let slices = 0
+const cold = vm.createContext({ inkjs: { Story: class {
+    canContinue = true
+    currentChoices = []
+    ContinueAsync() {
+        if (++slices === 2) {
+            this.currentText = "恢复成功"
+            this.asyncContinueComplete = true
+            this.canContinue = false
+        }
+    }
+} } })
+vm.runInContext(read("Assets/player.js"), cold)
+assert.equal(JSON.parse(cold.Player.open(read("TestData/probe.ink.json"))).text, "恢复成功")
+assert.equal(slices, 2)
 console.log("PASS inkjs 2.4.1 · scene, choices, two endings, save/load, invalid story")
 assert.equal(JSON.parse(Parse.searchGG('<a href="/view.so?id=17">A<b>B</b>&amp;C</a>'))[0].title, 'AB&C')
 assert.throws(() => Parse.searchGG('<title>Just a moment</title>'))

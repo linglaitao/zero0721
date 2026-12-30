@@ -121,7 +121,7 @@ struct LibraryScreen: View {
                         if let recent = visible.filter({ $0.lastPlayed != nil }).max(by: {
                             ($0.lastPlayed ?? .distantPast) < ($1.lastPlayed ?? .distantPast)
                         }), search.isEmpty && filter == "全部" {
-                            Feature(cover: recent.cover, eyebrow: "最近游玩", name: recent.title,
+                            Feature(cover: recent.cover, eyebrow: "最近游玩   ·   \(recent.playtime)", name: recent.title,
                                     action: "进入游戏") { playing = recent }
                         }
                         HStack(alignment: .firstTextBaseline) {
@@ -202,7 +202,9 @@ private struct GameTile: View {
                     if game.favorite { Image(systemName: "heart.fill").foregroundStyle(.tint).accessibilityLabel("已收藏") }
                 }
                 Text(game.studio).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-                Text(game.playtime).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                Label(game.playtime, systemImage: "clock")
+                    .font(.subheadline.monospacedDigit().weight(.medium))
+                    .labelStyle(.titleAndIcon)
                     .accessibilityIdentifier("playtime")
                 Label(game.status, systemImage: game.problem == nil ? "checkmark.circle" : "info.circle")
                     .font(.caption).foregroundStyle(.secondary)
