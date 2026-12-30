@@ -1,0 +1,233 @@
+import SwiftUI
+import SwiftData
+import UniformTypeIdentifiers
+
+struct LibraryScreen: View {
+    @Environment(Library.self) private var library
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var textSize
+    @Query(sort: \Game.imported, order: .reverse) private var games: [Game]
+    @AppStorage("useRows") private var useRows = false
+    @State private var search = ""
+    @State private var filter = "全部"
+    @State private var importing = false
+    @State private var detail: Game?
+    @State private var pendingLaunch: Game?
+    @State private var playing: Game?
+    @State private var testing = false
+
+    private var visible: [Game] {
+        let results = games.filter { game in
+            let hasText = search.isEmpty || game.title.localizedStandardContains(search) ||
+                game.studio.localizedStandardContains(search)
+            let accepted: Bool
+            switch filter {
+            case "全部": accepted = true
+            case "收藏": accepted = game.favorite
+            case "最近": accepted = game.lastPlayed != nil
+            case "可运行": accepted = game.problem == nil
+            default: accepted = game.category == filter
+            }
+            return hasText && accepted
+        }
+        return filter == "最近" ? results.sorted { ($0.lastPlayed ?? .distantPast) > ($1.lastPlayed ?? .distantPast) } : results
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            let landscape = geometry.size.width > geometry.size.height && !visible.isEmpty
+            NavigationStack {
+                Group {
+                    if landscape {
+                        CoverFlow(games: visible, open: show)
+                    } else {
+                        portrait
+                    }
+                }
+                .navigationTitle("游戏库")
+                .toolbar(landscape ? .hidden : .visible, for: .navigationBar)
+                .toolbar {
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        Menu {
+                            Button(useRows ? "封面网格" : "切换列表", systemImage: useRows ? "square.grid.2x2" : "list.bullet") {
+                                useRows.toggle()
+                            }
+                            Picker("显示", selection: $filter) {
+                                ForEach(["全部", "最近", "收藏", "可运行"], id: \.self) { Text($0).tag($0) }
+                                Section("分类") {
+                                    ForEach(Set(games.map(\.category)).sorted(), id: \.self) { Text($0).tag($0) }
+                                }
+                            }
+                        } label: { Label("显示与筛选", systemImage: "line.3.horizontal.decrease") }
+                        Button("导入游戏", systemImage: "plus") { importing = true }
+                            .accessibilityIdentifier("import")
+                    }
+                }
+            }
+            .animation(reduceMotion ? nil : .smooth, value: landscape)
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.folder, .zip, .json]) { result in
+            switch result {
+            case .success(let url): Task { await library.addFile(url) }
+            case .failure(let error): library.message = error.localizedDescription
+            }
+        }
+        .sheet(item: $detail, onDismiss: {
+            if let next = pendingLaunch {
+                pendingLaunch = nil
+                playing = next
+            }
+        }) { game in
+            GameInfo(game: game) { pendingLaunch = game; detail = nil }
+        }
+        .fullScreenCover(item: $playing) { game in PlayerScreen(game: game) }
+        .overlay {
+            if library.busy > 0 {
+                ProgressView("正在导入").padding(24).background(.background, in: .rect(cornerRadius: 20))
+            }
+        }
+        .sensoryFeedback(.success, trigger: games.count)
+        .task {
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-FlowFixtures"), !testing {
+                testing = true
+                await installSample()
+                await installSample()
+                await installSample()
+                library.selected = games.dropFirst().first?.key
+            }
+            #endif
+        }
+    }
+
+    private var portrait: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    if games.isEmpty {
+                        Feature(cover: Sample.image, eyebrow: "短篇  /  01", name: "七月的回信", action: "导入随附短篇") {
+                            Task { await installSample() }
+                        }.accessibilityIdentifier("sample")
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("从这里开始").font(.title2.bold())
+                            Text("已有自己的游戏？选择文件夹、ZIP 或已编译的 .ink.json，导入后即可查看兼容性。")
+                                .font(.body).foregroundStyle(.secondary)
+                            Button("从文件导入", systemImage: "folder.badge.plus") { importing = true }.mainAction()
+                        }
+                    } else if visible.isEmpty {
+                        ContentUnavailableView("没有匹配的游戏", systemImage: "magnifyingglass",
+                                               description: Text("试试其他名称或分类。"))
+                        Button("清除筛选") { filter = "全部"; search = "" }
+                    } else {
+                        if let recent = visible.filter({ $0.lastPlayed != nil }).max(by: {
+                            ($0.lastPlayed ?? .distantPast) < ($1.lastPlayed ?? .distantPast)
+                        }), search.isEmpty && filter == "全部" {
+                            Feature(cover: recent.cover, eyebrow: "最近游玩", name: recent.title,
+                                    action: "进入游戏") { playing = recent }
+                        }
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(filter == "全部" ? "我的收藏架" : filter).font(.title2.bold())
+                            Spacer()
+                            Text("\(visible.count) 部").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                        }
+                        let rows = useRows || textSize.isAccessibilitySize
+                        LazyVGrid(columns: rows ? [GridItem(.flexible())] :
+                                    [GridItem(.adaptive(minimum: 132, maximum: 245), spacing: 16)],
+                                  alignment: .leading, spacing: 20) {
+                            ForEach(visible) { game in
+                                Button { show(game) } label: {
+                                    GameTile(game: game, row: rows, chosen: game.key == library.selected)
+                                }
+                                .buttonStyle(.plain).id(game.key)
+                                .accessibilityIdentifier("game-" + game.key.uuidString)
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 20).padding(.vertical, 12)
+                .frame(maxWidth: 980)
+            }
+            .searchable(text: $search, prompt: "名称或开发者")
+            .onAppear {
+                if let id = library.selected { proxy.scrollTo(id, anchor: .center) }
+            }
+        }
+    }
+
+    private func show(_ game: Game) {
+        library.selected = game.key
+        detail = game
+    }
+
+    private func installSample() async {
+        do {
+            guard let url = Sample.archive, let sha = Sample.checksum else { throw AppIssue("缺少短篇资源") }
+            _ = try await library.install(url, digest: sha)
+        } catch { library.message = error.localizedDescription }
+    }
+}
+
+private struct GameTile: View {
+    let game: Game
+    let row, chosen: Bool
+    var body: some View {
+        let layout = row ? AnyLayout(HStackLayout(spacing: 14)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 9))
+        layout {
+            Artwork(url: game.cover, title: game.title)
+                .aspectRatio(0.74, contentMode: .fit).frame(width: row ? 72 : nil)
+                .clipShape(.rect(cornerRadius: 12))
+                .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.accentColor, lineWidth: chosen ? 2 : 0) }
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text(game.title).font(.headline).lineLimit(2)
+                    if game.favorite { Image(systemName: "heart.fill").foregroundStyle(.tint).accessibilityLabel("已收藏") }
+                }
+                Text(game.studio).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                Label(game.status, systemImage: game.problem == nil ? "checkmark.circle" : "info.circle")
+                    .font(.caption).foregroundStyle(.secondary)
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }.contentShape(.rect)
+    }
+}
+
+struct GameInfo: View {
+    @Environment(Library.self) private var library
+    @Environment(\.dismiss) private var dismiss
+    let game: Game
+    let launch: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    Artwork(url: game.cover, title: game.title, maxPixel: 1300)
+                        .aspectRatio(1.6, contentMode: .fit).clipShape(.rect(cornerRadius: 20))
+                    Text(game.title).font(.largeTitle.bold()).fontDesign(.serif)
+                    Text("\(game.studio) · \(game.category) · \(game.version)").foregroundStyle(.secondary)
+                    if !game.synopsis.isEmpty { Text(game.synopsis) }
+                    if let issue = game.problem {
+                        Label(issue, systemImage: "info.circle").foregroundStyle(.secondary)
+                    } else {
+                        Button(action: launch) {
+                            Label("开始游戏", systemImage: "play.fill").frame(maxWidth: .infinity)
+                        }.mainAction().accessibilityIdentifier("launch")
+                    }
+                    Divider()
+                    LabeledContent("运行核心", value: game.engineName)
+                    LabeledContent("安装状态", value: game.status)
+                    LabeledContent("启动次数", value: String(game.plays))
+                    if let date = game.lastPlayed { LabeledContent("上次游玩") { Text(date, style: .relative) } }
+                }.padding(20)
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("关闭") { dismiss() } }
+                ToolbarItem(placement: .primaryAction) {
+                    Button(game.favorite ? "取消收藏" : "收藏", systemImage: game.favorite ? "heart.fill" : "heart") {
+                        game.favorite.toggle()
+                        library.persist()
+                    }.sensoryFeedback(.selection, trigger: game.favorite)
+                }
+            }
+        }
+    }
+}

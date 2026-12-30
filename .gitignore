@@ -1,0 +1,23 @@
+# Local briefs, discarded web mock and private working data
+/AGENTS.md
+/docs/项目方向.txt
+/docs/资源站侦察.md
+/preview/*
+!/preview/index.html
+!/preview/story.js
+/.local/
+.DS_Store
+*.xcodeproj/
+*.xcworkspace/
+.build/
+build/
+DerivedData/
+*.xcresult/
+*.ipa
+*.p12
+*.mobileprovision
+*.pem
+.env*
+Payload/
+__pycache__/
+node_modules/

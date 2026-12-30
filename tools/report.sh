@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+log="$RUNNER_TEMP/zero-xcode.log"
+if ! bash "$1" 2>&1 | tee "$log"; then
+  python3 - "$log" <<'PY'
+import sys
+from pathlib import Path
+lines = Path(sys.argv[1]).read_text(errors="replace").splitlines()
+errors = [s for s in lines if 'error:' in s or ' failed (' in s or 'failed -' in s]
+for line in list(dict.fromkeys(errors or lines[-5:]))[:10]:
+    print("::error::" + line[:900].replace("%", "%25"))
+PY
+  exit 1
+fi

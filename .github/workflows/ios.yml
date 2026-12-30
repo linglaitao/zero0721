@@ -1,0 +1,89 @@
+name: iOS
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install -r tools/requirements.txt
+      - run: python3 tools/preflight.py
+  device:
+    needs: verify
+    runs-on: macos-15-intel
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/xcode.sh
+      - run: bash tools/report.sh tools/ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned
+          path: |
+            build/Zero0721-unsigned.ipa
+            build/SHA256SUMS
+          if-no-files-found: error
+  simulator:
+    needs: verify
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/xcode.sh
+      - run: bash tools/report.sh tools/simulator.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-evidence
+          path: |
+            build/*.xcresult
+            build/shots
+          retention-days: 10
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [device, simulator]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    concurrency:
+      group: zero0721-releases
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned
+          path: build
+      - name: Publish unsigned IPA and record build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd build && sha256sum -c SHA256SUMS)
+          tag="build-${GITHUB_RUN_NUMBER}"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "零七二一 · $tag" \
+              --notes "Unsigned IPA · iOS 17+ · 需自行签名安装" build/Zero0721-unsigned.ipa build/SHA256SUMS
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 tools/record_build.py "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" "$(cut -d' ' -f1 build/SHA256SUMS)"
+          git add 更新清单.md
+          if ! git diff --cached --quiet; then
+            git commit -m "记录 $tag [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

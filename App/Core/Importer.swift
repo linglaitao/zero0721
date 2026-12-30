@@ -1,0 +1,97 @@
+import Foundation
+
+actor Importer {
+    private let fm = FileManager.default
+
+    func prepare(_ source: URL, digest: String?, id: UUID) async throws -> Installation {
+        let work = Paths.root.appending(path: ".stage-" + UUID().uuidString)
+        try fm.createDirectory(at: work, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: work) }
+        let attributes = try source.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+        guard attributes.isSymbolicLink != true else { throw AppIssue("请选择原文件") }
+        if attributes.isDirectory == true {
+            try copyFolder(source, into: work)
+        } else if source.pathExtension.lowercased() == "json" {
+            guard (try source.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) <= 16 * 1024 * 1024 else {
+                throw AppIssue("剧本过大")
+            }
+            try fm.copyItem(at: source, to: Paths.member(source.lastPathComponent, in: work))
+        } else {
+            try Package.verify(source, expected: digest)
+            try Package.extract(source, into: work)
+        }
+        let paths = try fm.subpathsOfDirectory(atPath: work.path).filter { name in
+            guard !name.hasPrefix("__MACOSX/"), let file = try? Paths.member(name, in: work) else { return false }
+            return (try? file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
+        }
+        var detected = Engine.detect(paths)
+        if detected == nil {
+            for candidate in paths.sorted() where candidate.hasSuffix(".json") {
+                let file = try Paths.member(candidate, in: work)
+                guard (try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) <= 16 * 1024 * 1024 else { continue }
+                let handle = try FileHandle(forReadingFrom: file)
+                defer { try? handle.close() }
+                if let start = try handle.read(upToCount: 200),
+                   String(decoding: start, as: UTF8.self).contains("\"inkVersion\"") {
+                    detected = (.ink, candidate)
+                    break
+                }
+            }
+        }
+        guard let (engine, entry) = detected else { throw AppIssue("没有找到支持的游戏文件，请选择完整目录或 ZIP。") }
+        let file = try Paths.member(entry, in: work)
+        let directory = file.deletingLastPathComponent()
+        let manifest = directory.appending(path: "game.json")
+        var meta = Metadata()
+        if fm.fileExists(atPath: manifest.path) {
+            guard (try manifest.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) <= 128 * 1024 else {
+                throw AppIssue("game.json 超出大小限制")
+            }
+            meta = try JSONDecoder().decode(Metadata.self, from: Data(contentsOf: manifest))
+        }
+        if meta.title?.isEmpty != false {
+            meta.title = source.deletingPathExtension().lastPathComponent
+        }
+        if meta.cover == nil {
+            meta.cover = ["cover.jpg", "cover.png", "cover.webp"].first {
+                fm.fileExists(atPath: directory.appending(path: $0).path)
+            }
+        }
+        var problem: String?
+        do {
+            let runtime = try engine.runtime()
+            _ = try await runtime.open(file)
+        } catch { problem = error.localizedDescription }
+        try Task.checkCancellation()
+        let destination = Paths.install(id)
+        try fm.moveItem(at: work, to: destination)
+        return Installation(id: id, metadata: meta, entry: entry, engine: engine, problem: problem)
+    }
+
+    private func copyFolder(_ source: URL, into work: URL) throws {
+        let keys: [URLResourceKey] = [.isSymbolicLinkKey, .isDirectoryKey, .isRegularFileKey, .fileSizeKey]
+        var readError: Error?
+        guard let files = fm.enumerator(at: source, includingPropertiesForKeys: keys, errorHandler: { _, error in
+            readError = error
+            return false
+        }) else { throw AppIssue("无法读取所选文件夹") }
+        var remaining = Package.maxBytes
+        var count = 0
+        for case let url as URL in files {
+            try Task.checkCancellation()
+            count += 1
+            let values = try url.resourceValues(forKeys: Set(keys))
+            guard values.isSymbolicLink != true, count <= Package.maxEntries else { throw AppIssue("文件过多或含有符号链接") }
+            if values.isDirectory == true { continue }
+            guard values.isRegularFile == true, let size = values.fileSize, size >= 0, UInt64(size) <= remaining else {
+                throw AppIssue("文件无效或总大小超过 8 GiB")
+            }
+            remaining -= UInt64(size)
+            let name = url.pathComponents.dropFirst(source.pathComponents.count).joined(separator: "/")
+            let target = try Paths.member(name, in: work)
+            try fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try fm.copyItem(at: url, to: target)
+        }
+        if let readError { throw readError }
+    }
+}

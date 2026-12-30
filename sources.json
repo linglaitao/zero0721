@@ -1,0 +1,46 @@
+{
+  "version": 4,
+  "updatedAt": "2026-12-30",
+  "sources": [
+    { "id": "ggbases", "name": "GGBases", "kind": "magnet", "priority": 10,
+      "hosts": ["https://www.ggbases.com"], "mirrors": [], "status": "alive", "auth": "none",
+      "options": { "searchPath": "/search.so", "viewPath": "/view.so", "magnetPath": "/magnet.so", "nsfw": true } },
+
+    { "id": "kungal", "name": "鲲 Galgame", "kind": "jsonfeed", "priority": 20,
+      "hosts": ["https://www.kungal.com"], "mirrors": [], "status": "alive", "auth": "none",
+      "options": { "feed": "/rss/galgame.json", "topicFeed": "/rss/topic.json", "includeNSFW": false,
+                   "downloadPath": "/api/v1/galgame-resources/{id}/downloads" } },
+
+    { "id": "nekogal", "name": "NekoGAL", "kind": "archive", "priority": 30,
+      "hosts": ["https://www.nekogal.com"], "mirrors": [], "status": "alive", "auth": "optional",
+      "options": { "archivePath": "/archives/{id}", "listPath": "/resources", "redirectPath": "/redirect" } },
+
+    { "id": "zi0", "name": "梓澪の妙妙屋", "kind": "archive", "priority": 40,
+      "hosts": ["https://gal.games", "https://zi0.cc"], "mirrors": ["https://galfor.you", "https://gal4.you"],
+      "status": "unstable", "auth": "none", "options": {} },
+
+    { "id": "2djgame", "name": "2DJGAME", "kind": "discuz", "priority": 50,
+      "hosts": ["https://bbs4.2djgame.net"], "mirrors": [], "status": "alive", "auth": "cookie",
+      "options": { "searchPath": "/home/search.php?mod=forum" } },
+
+    { "id": "feiyue", "name": "绯月", "kind": "discuz", "priority": 51,
+      "hosts": ["https://bbs.kfpromax.com"], "mirrors": ["https://bbs.9dkf.com", "https://bbs.365gal.com"],
+      "status": "alive", "auth": "cookie", "options": {} },
+
+    { "id": "huahuo", "name": "花火学园", "kind": "discuz", "priority": 52,
+      "hosts": ["https://www.sayhuahuo.net"], "mirrors": ["https://www.sayhuahuo.xyz"],
+      "status": "unstable", "auth": "cookie", "options": {} },
+
+    { "id": "sumisora", "name": "澄空学园", "kind": "discuz", "priority": 53,
+      "hosts": ["https://bbs.sumisora.net"], "mirrors": [], "status": "alive", "auth": "cookie", "options": {} },
+
+    { "id": "tianshi", "name": "天使二次元", "kind": "discuz", "priority": 54,
+      "hosts": ["https://www.tianshie.com"], "mirrors": [], "status": "alive", "auth": "cookie", "options": {} },
+
+    { "id": "zhongdian", "name": "终点论坛", "kind": "discuz", "priority": 90,
+      "hosts": [], "mirrors": [], "status": "dead", "auth": "cookie", "options": {} },
+
+    { "id": "youyu", "name": "忧郁的弟弟", "kind": "archive", "priority": 91,
+      "hosts": [], "mirrors": [], "status": "dead", "auth": "none", "options": {} }
+  ]
+}

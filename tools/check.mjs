@@ -1,0 +1,92 @@
+import assert from "node:assert/strict"
+import fs from "node:fs"
+import vm from "node:vm"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+process.chdir(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."))
+const context = vm.createContext({})
+const read = name => fs.readFileSync(name, "utf8")
+for (const name of ["ink", "player", "providers"]) {
+    vm.runInContext(read("Assets/" + name + ".js"), context, {timeout: 3000})
+}
+const {Player, Parse} = context
+const first = JSON.parse(Player.open(read("Example/July/story.ink.json")))
+assert.match(first.text, /渡轮/)
+assert.equal(first.bg, "coast.png")
+Player.next(-1)
+const junction = Player.next(-1)
+assert.equal(JSON.parse(junction).choices.length, 2)
+const save = Player.snapshot()
+function end(index) {
+    let result = JSON.parse(Player.next(index))
+    for (let n=0; n<20 && !result.ended; n++) result = JSON.parse(Player.next(-1))
+    assert(result.ended)
+    return result.text
+}
+assert.match(end(0), /日历/)
+assert.equal(Player.load(save), junction)
+assert.match(end(1), /等我/)
+assert.throws(() => Player.open("{}"))
+const loop = {inkVersion:21,root:[[{"->":"loop"},["done",{"#n":"g-0"}],null],"done",{"loop":[{"->":".^"},null]}],listDefs:{}}
+context.endless = JSON.stringify(loop)
+assert.throws(() => vm.runInContext("Player.open(endless)",context,{timeout:2000}),/单步运行超时/)
+console.log("PASS inkjs 2.4.1 · scene, choices, two endings, save/load, invalid story")
+assert.equal(JSON.parse(Parse.searchGG('<a href="/view.so?id=17">A<b>B</b>&amp;C</a>'))[0].title, 'AB&C')
+assert.throws(() => Parse.searchGG('<title>Just a moment</title>'))
+assert.equal(Parse.magnet('{"hash":"123"}'), "")
+assert.equal(Parse.magnetPath('url:"//other.invalid/"'), "")
+assert.equal(Parse.link("https://example.org/banner"), "")
+assert.equal(Parse.link("下载 https://pan.quark.cn/s/abc 。"), "https://pan.quark.cn/s/abc")
+assert.equal(JSON.parse(Parse.feed('{"items":[{"id":"https://test/galgame/1","title":"测试","content_text":"工具 https://test.com/a.zip"}]}','测'))[0].download, "")
+assert.equal(JSON.parse(Parse.kunDownload(JSON.stringify({download_urls:["https://test/a","https://test/b"],expired_download_urls:["https://test/a"]}))).url, "https://test/b")
+assert.throws(() => Parse.kunDownload('{"download_urls":[]}'))
+console.log("PASS source fixtures · HTML, JSON Feed, fallback paths")
+
+if (process.argv.includes("--live")) {
+    const catalog = JSON.parse(read("sources.json")).sources
+    const pause = () => new Promise(ok => setTimeout(ok, 1050))
+    async function get(url, init) {
+        const result = await fetch(url, {...init, signal: AbortSignal.timeout(12000)})
+        assert(result.ok, "HTTP " + result.status)
+        return [await result.text(), result.url, result.headers]
+    }
+    async function gg() {
+        const {hosts:[base], options:o} = catalog.find(x => x.id==="ggbases")
+        const items = JSON.parse(Parse.searchGG((await get(base + o.searchPath + "?title=demo&p=0"))[0]))
+        assert(items.length > 0)
+        const id = items[0].id
+        await pause()
+        assert(Parse.detail((await get(base + o.viewPath + "?id=" + id))[0]))
+        await pause()
+        const [page,url,headers] = await get(base + o.magnetPath + "?id=" + id)
+        let value = Parse.magnet(page)
+        if (!value) {
+            const target = Parse.magnetPath(page)
+            assert(target.endsWith("id=" + id))
+            await pause()
+            const cookies = headers.getSetCookie().map(s => s.split(";")[0]).join("; ")
+            value = Parse.magnet((await get(new URL(target,url), {method:"POST", headers: {
+                Referer:url, "X-Requested-With":"XMLHttpRequest", Cookie:cookies
+            }}))[0])
+        }
+        assert(value.startsWith("magnet:?xt=urn:btih:"))
+        console.log("PASS GGBases · search",items.length,"detail + magnet (metadata only)")
+    }
+    async function kun() {
+        const {hosts:[base], options:o} = catalog.find(x => x.id==="kungal")
+        const [body] = await get(base + o.feed)
+        const rows = JSON.parse(Parse.feed(body,""))
+        const pick = rows.find(x => x.download) || rows[0]
+        const matches = JSON.parse(Parse.feed(body,pick.title.slice(0,3)))
+        assert(matches.some(x => x.id === pick.id))
+        await pause()
+        const [info] = await get(base + pick.path)
+        assert(Parse.detail(info))
+        await pause()
+        const [response] = await get(base + o.downloadPath.replace("{id}", pick.id), {method:"POST",headers:{Accept:"application/json"}})
+        const destination = JSON.parse(Parse.kunDownload(response))
+        assert(new URL(destination.url).protocol === "https:")
+        console.log("PASS Kun · feed",rows.length,"keyword + detail + resource API, valid HTTPS destination")
+    }
+    await Promise.all([gg(),kun()])
+}

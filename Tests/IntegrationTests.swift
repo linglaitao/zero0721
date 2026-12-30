@@ -1,0 +1,65 @@
+import XCTest
+import SwiftData
+@testable import Zero0721
+
+final class IntegrationTests: XCTestCase {
+    func testDetection() throws {
+        XCTAssertEqual(Engine.detect(["game/script.rpyc"])?.0, .renpy)
+        XCTAssertEqual(Engine.detect(["novel/0.txt"])?.0, .ons)
+        XCTAssertEqual(Engine.detect(["novel/txt/init.txt"])?.0, .suika)
+        XCTAssertEqual(Engine.detect(["data.xp3"])?.0, .kiri)
+        XCTAssertThrowsError(try Engine.kiri.runtime())
+        XCTAssertNil(Engine.detect(["readme.txt", "movie.mp4"]))
+        for name in ["../file", "/tmp/escape", "img/../../file", "a\\b", "C:/temp", "a//b"] {
+            XCTAssertThrowsError(try Paths.member(name, in: .temporaryDirectory))
+        }
+    }
+
+    func testDigestRejectsMismatch() throws {
+        let url = try XCTUnwrap(Sample.archive)
+        XCTAssertThrowsError(try Package.verify(url, expected: String(repeating: "a", count: 64)))
+    }
+
+    @MainActor
+    func testInstalledGameBootAndRoundTrip() async throws {
+        let container = try ModelContainer(for: Game.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let library = Library(container: container)
+        let game = try await library.install(XCTUnwrap(Sample.archive), digest: XCTUnwrap(Sample.checksum))
+        defer { try? FileManager.default.removeItem(at: game.folder) }
+        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Game>()), 1)
+        XCTAssertNil(game.problem)
+        XCTAssertEqual(game.engineName, "Ink")
+        let runtime = try Engine.ink.runtime()
+        let first = try await runtime.open(Paths.member(game.entry, in: game.folder))
+        XCTAssertTrue(first.text.contains("渡轮"))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: try Paths.member(first.bg, in: game.resourceRoot).path))
+        _ = try await runtime.next(choice: -1)
+        let fork = try await runtime.next(choice: -1)
+        XCTAssertEqual(fork.choices.count, 2)
+        let save = game.folder.appending(path: "test.save")
+        try await runtime.save(to: save)
+        _ = try await runtime.next(choice: 1)
+        let restored = try await runtime.load(from: save)
+        XCTAssertEqual(restored, fork)
+    }
+
+    func testMergeAndCatalog() throws {
+        let data = try Data(contentsOf: XCTUnwrap(Bundle.main.url(forResource: "sources", withExtension: "json")))
+        let sources = try Catalog.parse(data).sources
+        let a = Listing(source: sources[0], game: RemoteGame(id: "1", title: "Ａ-Light"))
+        let b = Listing(source: sources[1], game: RemoteGame(id: "2", title: "a light"))
+        let matches = Match.merge([b, a, a])
+        XCTAssertEqual(matches.count, 1)
+        XCTAssertEqual(matches.first?.availableSources.count, 2)
+        XCTAssertEqual(matches.first?.availableSources.first?.source.id, "ggbases")
+        XCTAssertThrowsError(try Catalog.parse(Data("{}".utf8)))
+    }
+
+    func testParserInJavaScriptCore() throws {
+        let parser = try Script(["providers"], object: "Parse")
+        let rows = try parser.call("searchGG", [#"<a href="/view.so?id=52">A<b>B</b></a>"#])
+        let items = try JSONDecoder().decode([RemoteGame].self, from: Data(rows.utf8))
+        XCTAssertEqual(items.first?.title, "AB")
+        XCTAssertEqual(try parser.call("link", ["https://example.org/title.zip"]), "https://example.org/title.zip")
+    }
+}
