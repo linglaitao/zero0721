@@ -42,6 +42,33 @@ final class FlowTests: XCTestCase {
         capture("04-choices")
     }
 
+    func testLiveDiscoverySearch() throws {
+        continueAfterFailure = false
+        // Start with the actual user input. No Chinese keyboard or pasted text permission required.
+        for (query, id) in [("千恋万花", "15"), ("魔女的夜宴", "53")] {
+            let app = launch(["-UITestTerm", query])
+            let tab = app.tabBars.buttons["发现"]
+            XCTAssertTrue(tab.waitForExistence(timeout: 30))
+            tab.tap()
+            let work = app.buttons["work-kungal/" + id]
+            let appeared = work.waitForExistence(timeout: 24)
+            capture("search-" + id)
+            if !appeared, app.staticTexts["catalog-notice"].exists {
+                throw XCTSkip("实时来源连接失败，保留截图。")
+            }
+            let fallback = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'work-ggbases/'")).firstMatch
+            let card = appeared ? work : fallback
+            XCTAssertTrue(card.exists, query)
+            card.tap()
+            let site = app.descendants(matching: .any)["work-site"]
+            XCTAssertTrue(site.waitForExistence(timeout: 12))
+            let resolved = app.buttons["resolve"].waitForExistence(timeout: 25)
+            capture("detail-" + id)
+            XCTAssertTrue(resolved || site.exists, query)
+            app.terminate()
+        }
+    }
+
     func testRotationAndTabs() {
         continueAfterFailure = false
         let app = launch(["-FlowFixtures"])
@@ -73,6 +100,15 @@ final class FlowTests: XCTestCase {
             XCTAssertTrue(button.waitForExistence(timeout: 6))
             button.tap()
             XCTAssertTrue(app.navigationBars[tab].waitForExistence(timeout: 6))
+            if tab == "发现" {
+                XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 6))
+                let cards = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'work-'"))
+                if cards.firstMatch.waitForExistence(timeout: 20) {
+                    _ = cards.element(boundBy: 5).waitForExistence(timeout: 5)
+                } else {
+                    XCTAssertTrue(app.staticTexts["catalog-notice"].exists)
+                }
+            }
             capture(tab)
         }
     }

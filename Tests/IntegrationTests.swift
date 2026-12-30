@@ -51,8 +51,43 @@ final class IntegrationTests: XCTestCase {
         let matches = Match.merge([b, a, a])
         XCTAssertEqual(matches.count, 1)
         XCTAssertEqual(matches.first?.availableSources.count, 2)
-        XCTAssertEqual(matches.first?.availableSources.first?.source.id, "ggbases")
+        XCTAssertEqual(matches.first?.availableSources.first?.source.id, "kungal")
         XCTAssertThrowsError(try Catalog.parse(Data("{}".utf8)))
+    }
+
+    func testBilingualTitlesAndSafeMerge() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "sources", withExtension: "json"))
+        let catalog = try Catalog.parse(Data(contentsOf: url))
+        let gg = try XCTUnwrap(catalog.sources.first { $0.id == "ggbases" })
+        let kun = try XCTUnwrap(catalog.sources.first { $0.id == "kungal" })
+        let groups = try XCTUnwrap(catalog.titleGroups)
+        XCTAssertEqual(catalog.group(for: "千恋 * 万花")?.ggQuery, "千恋")
+        XCTAssertEqual(catalog.group(for: "千恋万花")?.title, "千恋＊万花")
+        XCTAssertEqual(catalog.group(for: "Sanoba Witch")?.ggQuery, "サノバウィッチ")
+        let other = Listing(source: gg, game: RemoteGame(id: "1", title: "未分级", textOnly: true))
+        let alias = Listing(source: gg, game: RemoteGame(id: "2", title: "[VN] サノバウィッチ FHD",
+                                                        cover: "https://example.org/hidden", textOnly: true))
+        let work = Listing(source: kun, game: RemoteGame(id: "53", title: "魔女的夜宴", work: true))
+        let partial = Match.merge([alias, other], groups: groups)
+        XCTAssertEqual(partial.count, 1)
+        XCTAssertNil(partial.first?.first.cover)
+        XCTAssertEqual(partial.first?.first.title, "魔女的夜宴")
+        let results = Match.merge([alias, work, other], groups: groups, term: "魔女的夜宴")
+        XCTAssertEqual(results.count, 1)
+        XCTAssertEqual(results.first?.availableSources.map(\.id), ["kungal/53", "ggbases/2"])
+        XCTAssertEqual(work.siteURL?.path, "/galgame/53")
+    }
+
+    func testWorkAndEditionIdentifiers() throws {
+        let parser = try Script(["providers"], object: "Parse")
+        let raw = #"{"items":[{"id":15,"display_name":"千恋＊万花","is_nsfw":false},{"id":20,"is_nsfw":true,"display_name":"隐藏"}]}"#
+        let rows = try parser.call("works", [raw, "false"])
+        let works = try JSONDecoder().decode([RemoteGame].self, from: Data(rows.utf8))
+        XCTAssertEqual(works.map(\.id), ["15"])
+        let resources = #"{"items":[{"id":23,"state":"valid","work":{"id":15}},{"id":32,"state":"valid","work":{"id":53}}]}"#
+        let versions = try parser.call("editions", [resources, "15"])
+        let editions = try JSONDecoder().decode([Edition].self, from: Data(versions.utf8))
+        XCTAssertEqual(editions.map(\.id), ["23"])
     }
 
     func testParserInJavaScriptCore() throws {

@@ -1,14 +1,22 @@
 {
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-30",
+  "titleGroups": [
+    { "title": "千恋＊万花", "ggQuery": "千恋",
+      "aliases": ["千恋万花", "千戀＊萬花", "Senren Banka", "せんれんばんか"] },
+    { "title": "魔女的夜宴", "ggQuery": "サノバウィッチ",
+      "aliases": ["魔女夜宴", "サノバウィッチ", "Sanoba Witch", "Sabbat of the Witch"] }
+  ],
   "sources": [
-    { "id": "ggbases", "name": "GGBases", "kind": "magnet", "priority": 10,
+    { "id": "ggbases", "name": "GGBases", "kind": "magnet", "priority": 20,
       "hosts": ["https://www.ggbases.com"], "mirrors": [], "status": "alive", "auth": "none",
       "options": { "searchPath": "/search.so", "viewPath": "/view.so", "magnetPath": "/magnet.so", "nsfw": true } },
 
-    { "id": "kungal", "name": "鲲 Galgame", "kind": "jsonfeed", "priority": 20,
+    { "id": "kungal", "name": "鲲 Galgame", "kind": "jsonfeed", "priority": 10,
       "hosts": ["https://www.kungal.com"], "mirrors": [], "status": "alive", "auth": "none",
       "options": { "feed": "/rss/galgame.json", "topicFeed": "/rss/topic.json", "includeNSFW": false,
+                   "searchPath": "/api/v1/search/works", "browsePath": "/api/v1/works",
+                   "viewPath": "/api/v1/works/{id}", "resourcePath": "/api/v1/works/{id}/resources",
                    "downloadPath": "/api/v1/galgame-resources/{id}/downloads" } },
 
     { "id": "nekogal", "name": "NekoGAL", "kind": "archive", "priority": 30,

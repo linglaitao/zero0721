@@ -1,55 +1,102 @@
 import SwiftUI
 
+private enum Genre: String, CaseIterable {
+    case all = "", romance = "84", fantasy = "55", sweet = "7944", branching = "986", comedy = "1323"
+
+    var label: String {
+        switch self {
+        case .all: return "全部"
+        case .romance: return "恋爱"
+        case .fantasy: return "奇幻"
+        case .sweet: return "甜作"
+        case .branching: return "多结局"
+        case .comedy: return "日常喜剧"
+        }
+    }
+}
+
 struct DiscoverScreen: View {
     @Environment(Discovery.self) private var model
     @Environment(Downloads.self) private var downloads
+    @Environment(\.dynamicTypeSize) private var size
     @Binding var tab: SectionTab
-    @State private var keyword = ""
+    @State private var keyword = DiscoverScreen.initialQuery
     @State private var selection: Match?
+    @State private var chart = Chart.popular
+    @State private var genre = Genre.all
+
+    private static var initialQuery: String {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-UITests"), let index = arguments.firstIndex(of: "-UITestTerm"),
+           arguments.indices.contains(index + 1) { return arguments[index + 1] }
+        #endif
+        return ""
+    }
+
+    private var charts: [Chart] {
+        var list: [Chart] = [.popular, .latest, .rating]
+        if model.adult && model.catalog.sources.contains(where: {
+            $0.kind == "magnet" && $0.status == "alive" && !model.disabled.contains($0.id)
+        }) { list.append(.magnet) }
+        return list
+    }
+
+    private var query: BrowseQuery {
+        let effective = charts.contains(chart) ? chart : .popular
+        return BrowseQuery(input: keyword, chart: effective, tag: effective == .magnet ? "" : genre.rawValue,
+                           adult: model.adult, disabled: model.disabled, version: model.catalog.version)
+    }
 
     var body: some View {
+        let request = query
         NavigationStack {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 18) {
-                    if !model.searched && !model.busy {
-                        Feature(cover: Sample.image, eyebrow: "零七二一  /  原创短篇",
-                                name: "七月的回信", action: "下载并导入  ·  3 MB") { getSample() }
-                        Text("从来源搜索").font(.title2.bold())
-                        Text("输入作品名称，搜索已启用的公开来源。鲲提供近期更新，部分资源需要到原站获取。")
-                            .foregroundStyle(.secondary)
-                        ForEach(model.catalog.sources.filter { $0.supported }) { source in
-                            LabeledContent(source.name, value: active(source) ? "已启用" : "已关闭")
-                            Divider()
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Color.clear.frame(height: 1).id("top")
+                        if !request.searching {
+                            controls
+                        } else {
+                            HStack {
+                                Text("搜索结果").font(.headline)
+                                Spacer()
+                                if model.busy { ProgressView() }
+                            }
                         }
-                    } else {
-                        if model.busy { ProgressView("正在查找作品…").frame(maxWidth: .infinity) }
-                        if !model.busy && model.matches.isEmpty {
-                            ContentUnavailableView("暂时没有匹配作品", systemImage: "magnifyingglass",
-                                                   description: Text("可更换关键词，或在设置中查看来源状态。"))
+                        if let notice = model.notice {
+                            HStack {
+                                Text(notice).font(.subheadline).foregroundStyle(.secondary)
+                                    .accessibilityIdentifier("catalog-notice")
+                                Spacer()
+                                Button("重试") { Task { await model.load(request, force: true) } }
+                            }
                         }
-                        ForEach(model.matches) { match in
-                            Button { selection = match } label: {
-                                HStack(spacing: 14) {
-                                    RemoteImage(url: match.first.cover).frame(width: 74, height: 94)
-                                    VStack(alignment: .leading, spacing: 6) {
-                                        Text(match.first.title).font(.headline).lineLimit(3)
-                                        Text(match.availableSources.map { $0.source.name }.joined(separator: " · "))
-                                            .font(.caption).foregroundStyle(.secondary)
-                                    }
-                                    Spacer()
-                                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
-                                }.contentShape(.rect)
-                            }.buttonStyle(.plain)
-                        }
+                        catalog(request)
                     }
-                }.padding(20).frame(maxWidth: 860)
+                    .padding(.horizontal, 18).padding(.bottom, 24)
+                    .frame(maxWidth: 1040)
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .onChange(of: request) { _, _ in proxy.scrollTo("top", anchor: .top) }
+                .refreshable { await model.load(request, force: true) }
             }
             .navigationTitle("发现")
-            .searchable(text: $keyword, prompt: "搜索公开来源")
-            .onSubmit(of: .search) { model.search(keyword) }
-            .onChange(of: keyword) { _, value in if value.isEmpty { model.clear() } }
+            .searchable(text: $keyword, placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: "搜索中文名、日文名或英文名")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Button("下载《七月的回信》", systemImage: "arrow.down.circle", action: getSample)
+                        Button("刷新作品", systemImage: "arrow.clockwise") {
+                            Task { await model.load(request, force: true) }
+                        }
+                    } label: { Label("更多", systemImage: "ellipsis.circle") }
+                }
+            }
+            .task(id: request) { await model.load(request) }
             .sheet(item: $selection) { match in
-                RemoteInfo(match: match) { name, url in
+                RemoteInfo(match: model.matches.first(where: { $0.id == match.id }) ?? match) { name, url in
                     downloads.enqueue(name: name, url: url)
                     selection = nil
                     tab = .downloads
@@ -58,9 +105,77 @@ struct DiscoverScreen: View {
         }
     }
 
-    private func active(_ source: Source) -> Bool {
-        source.status == "alive" && !model.disabled.contains(source.id) &&
-            (model.adult || source.options.nsfw != true)
+    private var controls: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Picker("排行榜", selection: Binding(get: { query.chart }, set: { chart = $0 })) {
+                ForEach(charts, id: \.self) { Text($0.label).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .sensoryFeedback(.selection, trigger: chart)
+            if query.chart != .magnet {
+                ScrollView(.horizontal) {
+                    HStack(spacing: 8) {
+                        ForEach(Genre.allCases, id: \.self) { item in
+                            Button {
+                                genre = item
+                            } label: {
+                                Text(item.label).font(.subheadline.weight(item == genre ? .bold : .medium))
+                                    .foregroundStyle(item == genre ? Color.accentColor : Color.primary)
+                                    .padding(.horizontal, 14).padding(.vertical, 7)
+                                    .background(item == genre ? Color.accentColor.opacity(0.14) : Color.secondary.opacity(0.09),
+                                                in: .capsule)
+                                    .frame(minHeight: 44)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(item == genre ? .isSelected : [])
+                        }
+                    }
+                }.scrollIndicators(.hidden)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func catalog(_ request: BrowseQuery) -> some View {
+        let columns = [GridItem(.adaptive(minimum: size.isAccessibilitySize ? 175 : 102, maximum: 205), spacing: 12)]
+        if model.matches.isEmpty && model.busy {
+            LazyVGrid(columns: columns, spacing: 20) {
+                ForEach(0..<9, id: \.self) { _ in
+                    VStack(alignment: .leading, spacing: 8) {
+                        RoundedRectangle(cornerRadius: 12).fill(.quaternary).aspectRatio(0.71, contentMode: .fit)
+                        Capsule().fill(.quaternary).frame(height: 11).padding(.trailing, 14)
+                    }
+                }
+            }.accessibilityHidden(true)
+        } else if model.matches.isEmpty {
+            ContentUnavailableView {
+                Label(request.searching ? "没有匹配的作品" : "暂无作品", systemImage: "books.vertical")
+            } description: {
+                Text(request.searching ? "可尝试原名、简称，或在设置里检查内容筛选。" : "试试其他分类，或下拉刷新。")
+            } actions: {
+                if request.searching {
+                    Button("返回发现") { keyword = "" }
+                } else {
+                    Button("下载《七月的回信》", action: getSample)
+                }
+            }
+        } else {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 20) {
+                ForEach(model.matches) { match in
+                    Button { selection = match } label: {
+                        CatalogTile(game: match.first, source: match.availableSources[0].source.name)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("work-" + match.availableSources[0].id)
+                }
+            }
+            if model.busy && !request.searching {
+                ProgressView().frame(maxWidth: .infinity)
+            } else if model.canLoadMore {
+                Button("加载更多") { Task { await model.load(request, next: true) } }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+        }
     }
 
     private func getSample() {
@@ -70,111 +185,46 @@ struct DiscoverScreen: View {
     }
 }
 
-private struct RemoteImage: View {
+private struct CatalogTile: View {
+    let game: RemoteGame
+    let source: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            RemoteImage(url: game.cover, title: game.title)
+                .aspectRatio(0.71, contentMode: .fit)
+                .overlay(alignment: .bottomTrailing) {
+                    if let score = game.score {
+                        Label(score, systemImage: "star.fill").font(.caption2.bold()).foregroundStyle(.white)
+                            .padding(.horizontal, 7).padding(.vertical, 4)
+                            .background(.black.opacity(0.74), in: .capsule).padding(6)
+                    }
+                }
+            Text(game.title).font(.subheadline.weight(.semibold)).lineLimit(2, reservesSpace: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(game.maker ?? game.year ?? source).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        }.contentShape(.rect)
+    }
+}
+
+struct RemoteImage: View {
     let url: String?
+    let title: String
+
     var body: some View {
         let address = url.flatMap { URL(string: $0) }
         Color.secondary.opacity(0.1)
             .overlay {
-                AsyncImage(url: address?.scheme == "https" ? address : nil) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: { Image(systemName: "book.closed").foregroundStyle(.secondary) }
-            }.clipShape(.rect(cornerRadius: 10)).accessibilityHidden(true)
-    }
-}
-
-private struct RemoteInfo: View {
-    @Environment(\.dismiss) private var dismiss
-    let match: Match
-    let download: (String, URL) -> Void
-    @State private var selected = ""
-    @State private var game: RemoteGame?
-    @State private var destination: Destination?
-    @State private var error: String?
-    @State private var busy = false
-    @State private var copied = false
-
-    private var item: Listing {
-        match.availableSources.first(where: { $0.id == selected }) ?? match.availableSources[0]
-    }
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if let cover = item.game.cover {
-                        RemoteImage(url: cover).aspectRatio(1.6, contentMode: .fit)
-                    }
-                    Text(item.game.title).font(.title2.bold())
-                    if match.availableSources.count > 1 {
-                        Menu(item.source.name, systemImage: "arrow.triangle.swap") {
-                            ForEach(match.availableSources) { row in
-                                Button(row.source.name + " · " + row.game.id) { selected = row.id }
-                            }
-                        }
-                    } else { Text(item.source.name).foregroundStyle(.secondary) }
-                    Text(game?.summary ?? item.game.summary ?? "").textSelection(.enabled)
-                    if let error { Label(error, systemImage: "exclamationmark.circle").foregroundStyle(.secondary) }
-                    if busy { ProgressView() }
-                    else if let destination {
-                        switch destination {
-                        case .zip(let url):
-                            Button("下载并导入", systemImage: "arrow.down") { download(item.game.title, url) }.mainAction()
-                        case .web(let url):
-                            Link("在浏览器打开 \(url.host ?? "来源")", destination: url)
-                            Text("若需登录或手动获取，请在原站完成后从游戏库导入文件。").font(.footnote)
-                        case .share(let url, let code, let password):
-                            Link("打开 \(url.host ?? "资源链接")", destination: url)
-                            if !code.isEmpty { LabeledContent("提取码", value: code).textSelection(.enabled) }
-                            if !password.isEmpty { LabeledContent("解压密码", value: password).textSelection(.enabled) }
-                            Text("请在原站获取并解压后，回到游戏库导入文件夹。").font(.footnote)
-                        case .magnet(let value):
-                            Button(copied ? "已复制" : "复制磁力链接", systemImage: "doc.on.doc") {
-                                UIPasteboard.general.string = value
-                                copied = true
-                            }.mainAction()
-                            Text("需要外部磁力客户端。").font(.footnote)
-                        }
-                    } else if let game {
-                        Button("查看获取方式", systemImage: "link") { Task { await resolve(game) } }.mainAction()
+                AsyncImage(url: address?.scheme == "https" ? address : nil) { phase in
+                    if let image = phase.image {
+                        image.resizable().scaledToFill()
                     } else {
-                        Button("重试") { Task { await fetch() } }
+                        Artwork(url: nil, title: title)
                     }
-                    Text("请只获取自己有权使用的资源。").font(.caption).foregroundStyle(.secondary)
-                }.padding(20)
+                }
             }
-            .navigationTitle("作品详情").navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("关闭") { dismiss() } }
-            .task(id: item.id) { await fetch() }
-        }
-    }
-
-    private func fetch() async {
-        let row = item
-        busy = true
-        game = nil
-        copied = false
-        error = nil
-        destination = nil
-        defer { if row.id == item.id { busy = false } }
-        do {
-            let detail = try await row.source.provider.detail(row.game)
-            if row.id == item.id { game = detail }
-        } catch {
-            guard row.id == item.id else { return }
-            self.error = error.localizedDescription
-            if row.game.download?.isEmpty == false { game = row.game }
-        }
-    }
-
-    private func resolve(_ value: RemoteGame) async {
-        let row = item
-        busy = true
-        error = nil
-        defer { if row.id == item.id { busy = false } }
-        do {
-            let result = try await row.source.provider.resolveDownload(value)
-            if row.id == item.id { destination = result }
-        } catch { if row.id == item.id { self.error = error.localizedDescription } }
+            .clipShape(.rect(cornerRadius: 12))
+            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.primary.opacity(0.08), lineWidth: 0.5) }
+            .accessibilityHidden(true)
     }
 }

@@ -18,7 +18,9 @@ var Parse = (() => {
             const title = clean(m[2])
             if (!title || seen.has(m[1])) continue
             seen.add(m[1])
-            rows.push({ id: m[1], title })
+            const tag = m[0].slice(0, m[0].indexOf(">"))
+            const image = tag.match(/\sc=["'](https:\/\/[^"' ]+)["']/i)
+            rows.push({ id: m[1], title, cover: image ? clean(image[1]) : undefined })
         }
         if (!rows.length && !/<title>\s*GGBases/i.test(html)) throw Error("无法识别搜索页面")
         return toJSON(rows)
@@ -59,6 +61,55 @@ var Parse = (() => {
         }
         return toJSON(rows)
     }
+    function key(text) {
+        return String(text || "").normalize("NFKC").toLowerCase()
+            .replace(/[\s*＊·・~!！?？：:—＿_.,，。/()[\]【】\-]+/g, "")
+    }
+    function localized(item) {
+        const names = item.localized || {}
+        const cn = names["zh-Hans"] || names["zh-Hant"]
+        return clean(cn && cn.value || item.display_name)
+    }
+    function works(data, adult) {
+        const list = JSON.parse(data).items
+        if (!Array.isArray(list)) throw Error("缺少作品列表")
+        const rows = []
+        for (const item of list) {
+            if (!item || !/^\d+$/.test(item.id) || item.is_published === false) continue
+            if (adult !== "true" && item.is_nsfw !== false) continue
+            const title = localized(item)
+            if (!title) continue
+            const art = item.cover_sfw || (adult === "true" || (item.cover && item.cover.sexual === "safe") ? item.cover : null)
+            const maker = item.maker && localized(item.maker)
+            const year = String(item.release_date || "").slice(0,4)
+            const score = Number(item.rating_score)
+            rows.push({id:String(item.id), title, original:clean(item.display_name), work:true,
+                path:"/galgame/" + item.id, cover:art && art.url, maker:maker || undefined,
+                year:year || undefined, score:score > 0 ? score.toFixed(1) : undefined})
+        }
+        return toJSON(rows)
+    }
+    function workSummary(data) {
+        const work = JSON.parse(data)
+        if (!work.id) throw Error("没有作品详情")
+        const intros = work.intros || []
+        const intro = intros.find(i => i.locale === "zh-Hans") || intros.find(i => i.locale === "zh-Hant")
+            || intros.find(i => i.locale === "ja") || intros[0]
+        return clean(intro && intro.value).slice(0, 3500)
+    }
+    function editions(data, workID) {
+        const list = JSON.parse(data).items
+        if (!Array.isArray(list)) throw Error("缺少资源列表")
+        const items = list.filter(r => r && r.state === "valid" && /^\d+$/.test(r.id) &&
+            (!r.work || String(r.work.id) === String(workID)))
+        const names = {win:"Windows",ios:"iOS",and:"Android",mac:"macOS","zh-cn":"简中","zh-tw":"繁中","ja-jp":"日文","en-us":"英文"}
+        const rank = r => (r.resource_type === "game" ? 0 : 10) + ((r.resource_languages || []).includes("zh-cn") ? 0 : 1)
+        return toJSON(items.sort((a,b) => rank(a)-rank(b)).map(r => ({
+            id:String(r.id), title:clean(r.title || r.version_label || "资源 " + r.id),
+            info:[...(r.resource_platforms || []), ...(r.resource_languages || []), r.size,
+                ...(r.provider_names || [])].filter(Boolean).map(x => names[x] || x).join(" · ")
+        })))
+    }
     function kunDownload(data) {
         const value = JSON.parse(data)
         const expired = new Set(value.expired_download_urls || [])
@@ -67,5 +118,5 @@ var Parse = (() => {
         return toJSON({ url: urls.find(u => /\.zip(?:\?|$)/i.test(u)) || urls[0],
             code: value.extraction_code || "", password: value.archive_password || "" })
     }
-    return { searchGG, detail, magnetPath, magnet, feed, link, kunDownload }
+    return { key, searchGG, detail, magnetPath, magnet, feed, link, works, workSummary, editions, kunDownload }
 })()

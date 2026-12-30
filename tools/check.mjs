@@ -40,15 +40,44 @@ assert.equal(Parse.link("下载 https://pan.quark.cn/s/abc 。"), "https://pan.q
 assert.equal(JSON.parse(Parse.feed('{"items":[{"id":"https://test/galgame/1","title":"测试","content_text":"工具 https://test.com/a.zip"}]}','测'))[0].download, "")
 assert.equal(JSON.parse(Parse.kunDownload(JSON.stringify({download_urls:["https://test/a","https://test/b"],expired_download_urls:["https://test/a"]}))).url, "https://test/b")
 assert.throws(() => Parse.kunDownload('{"download_urls":[]}'))
-console.log("PASS source fixtures · HTML, JSON Feed, fallback paths")
+const {sources:catalog, titleGroups} = JSON.parse(read("sources.json"))
+const expected = [["千恋万花","15"],["魔女的夜宴","53"]]
+assert.equal(Parse.key("千 恋＊万花"), Parse.key("千恋万花"))
+assert.equal(Parse.key("千恋*万花"), Parse.key("千恋万花"))
+const groupFor = title => titleGroups.find(group =>
+    [group.title, ...group.aliases].some(alias => Parse.key(alias) === Parse.key(title)))
+assert.equal(groupFor("Ｓａｎｏｂａ Witch").title, "魔女的夜宴")
+const fixtures = {items:[
+    {id:12, is_nsfw:false, display_name:"サノバウィッチ", localized:{"zh-Hans":{value:"魔女的夜宴"}},
+        cover_sfw:{url:"https://test/safe"}, cover:{url:"https://test/unclassified"}},
+    {id:13, is_nsfw:true, display_name:"Restricted"}, {id:14, display_name:"Unclassified"}
+]}
+const safe = JSON.parse(Parse.works(JSON.stringify(fixtures),"false"))
+assert.equal(safe.length, 1)
+assert.equal(safe[0].cover, "https://test/safe")
+assert.equal(safe[0].title, "魔女的夜宴")
+assert.equal(safe[0].original, "サノバウィッチ")
+assert.throws(() => Parse.works("{}", "false"))
+const versions = JSON.parse(Parse.editions(JSON.stringify({items:[
+    {id:99,state:"valid",work:{id:12}}, {id:33,state:"valid",work:{id:15}}, {id:28,state:"invalid",work:{id:12}}
+]}),"12"))
+assert.deepEqual(versions.map(x => x.id),["99"])
+console.log("PASS source fixtures · HTML, JSON Feed, title aliases, safe covers, valid editions, fallback paths")
 
 if (process.argv.includes("--live")) {
-    const catalog = JSON.parse(read("sources.json")).sources
     const pause = () => new Promise(ok => setTimeout(ok, 1050))
     async function get(url, init) {
-        const result = await fetch(url, {...init, signal: AbortSignal.timeout(12000)})
-        assert(result.ok, "HTTP " + result.status)
-        return [await result.text(), result.url, result.headers]
+        for (let attempt=0; ; attempt++) {
+            try {
+                const result = await fetch(url, {...init, signal: AbortSignal.timeout(16000)})
+                assert(result.ok, "HTTP " + result.status)
+                return [await result.text(), result.url, result.headers]
+            } catch (error) {
+                if (attempt || init?.method === "POST" || error.code === "ERR_ASSERTION") throw error
+                console.warn("Retrying GET on",new URL(url).hostname)
+                await pause()
+            }
+        }
     }
     async function gg() {
         const {hosts:[base], options:o} = catalog.find(x => x.id==="ggbases")
@@ -71,6 +100,20 @@ if (process.argv.includes("--live")) {
         }
         assert(value.startsWith("magnet:?xt=urn:btih:"))
         console.log("PASS GGBases · search",items.length,"detail + magnet (metadata only)")
+        await pause()
+        const browse = JSON.parse(Parse.searchGG((await get(base + o.searchPath + "?title=&p=0"))[0]))
+        assert(browse.length > 0)
+        console.log("PASS GGBases · browse", browse.length)
+        for (const [term] of expected) {
+            const group = groupFor(term)
+            await pause()
+            const hits = JSON.parse(Parse.searchGG((await get(base + o.searchPath + "?title=" + encodeURIComponent(group.ggQuery) + "&p=0"))[0]))
+            const hit = hits.find(row => [group.title,...group.aliases].some(x => Parse.key(row.title).includes(Parse.key(x))))
+            assert(hit, term)
+            await pause()
+            assert(Parse.detail((await get(base + o.viewPath + "?id=" + hit.id))[0]))
+            console.log("PASS GGBases ·", term, "via",group.ggQuery, hits.length, "rows + original site")
+        }
     }
     async function kun() {
         const {hosts:[base], options:o} = catalog.find(x => x.id==="kungal")
@@ -87,6 +130,31 @@ if (process.argv.includes("--live")) {
         const destination = JSON.parse(Parse.kunDownload(response))
         assert(new URL(destination.url).protocol === "https:")
         console.log("PASS Kun · feed",rows.length,"keyword + detail + resource API, valid HTTPS destination")
+        for (const sort of ["view_7d_desc","resource_updated_desc","rating_desc"]) {
+            await pause()
+            const filters = sort === "rating_desc" ? "&tag_ids=84" : ""
+            const [data] = await get(base + o.browsePath + "?page=1&limit=24&include_nsfw=false&sort=" + sort + filters)
+            const games = JSON.parse(Parse.works(data,"false"))
+            assert(games.length > 0 && games.some(x => x.cover?.startsWith("https://")), sort)
+            console.log("PASS Kun ·",sort + filters,games.length,"works,",games.filter(x=>x.cover).length,"covers")
+        }
+        for (const [term,id] of expected) {
+            await pause()
+            const [results] = await get(base + o.searchPath + "?q=" + encodeURIComponent(groupFor(term).title) + "&limit=30&include_nsfw=false")
+            const game = JSON.parse(Parse.works(results,"false")).find(x => Parse.key(x.title) === Parse.key(term))
+            assert.equal(game?.id,id)
+            assert(game.cover?.startsWith("https://"))
+            await pause()
+            assert(Parse.workSummary((await get(base + o.viewPath.replace("{id}",id)))[0]))
+            await pause()
+            const [raw] = await get(base + o.resourcePath.replace("{id}",id) + "?state=valid&limit=50")
+            const editions = JSON.parse(Parse.editions(raw,id))
+            assert(editions.length && editions[0].id !== id)
+            await pause()
+            const [page] = await get(base + game.path)
+            assert(Parse.detail(page))
+            console.log("PASS Kun ·",term,"→ work",id,"→ detail +",editions.length,"editions + original site")
+        }
     }
     await Promise.all([gg(),kun()])
 }

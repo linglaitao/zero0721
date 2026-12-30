@@ -98,7 +98,7 @@ struct SettingsScreen: View {
             Form {
                 Section("阅读") { Toggle("大号对白", isOn: $large) }
                 Section {
-                    Toggle("显示成人来源与内容", isOn: $settings.adult)
+                    Toggle("显示成人内容与未分级列表", isOn: $settings.adult)
                     ForEach(model.catalog.sources.filter(\.supported)) { source in
                         Toggle(isOn: Binding(get: { !model.disabled.contains(source.id) }, set: { enabled in
                             if enabled { model.disabled.remove(source.id) } else { model.disabled.insert(source.id) }
@@ -107,12 +107,12 @@ struct SettingsScreen: View {
                                 Text(source.name)
                                 Text(sourceStatus(source)).font(.caption).foregroundStyle(.secondary)
                             }
-                        }.disabled(source.status != "alive" || (!model.adult && source.options.nsfw == true))
+                        }.disabled(source.status != "alive")
                     }
                     LabeledContent("清单 v\(model.catalog.version)", value: model.status)
                     Button("更新来源清单", systemImage: "arrow.clockwise") { Task { await model.refresh() } }
                 } header: { Text("来源") } footer: {
-                    Text("搜索词会发送到已启用的来源。磁力和网盘资源需在外部取得。")
+                    Text("搜索词或对应译名会发送到已启用的来源。默认只从 GGBases 匹配已知标题，隐藏其未分级封面和简介。外部站点有各自的内容分级。")
                 }
                 Section("兼容性") {
                     LabeledContent("可运行", value: "Ink · inkjs 2.4.1")
@@ -136,8 +136,9 @@ struct SettingsScreen: View {
     }
 
     private func sourceStatus(_ source: Source) -> String {
-        if !model.adult && source.options.nsfw == true { return "成人来源已关闭" }
+        if model.disabled.contains(source.id) { return "已停用" }
         if model.unstable.contains(source.id) { return "暂不可用，下次搜索重试" }
+        if !model.adult && source.options.nsfw == true { return "仅匹配已知标题" }
         return source.hosts.first ?? source.status
     }
 }
