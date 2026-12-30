@@ -86,12 +86,9 @@ struct DiscoverScreen: View {
                         prompt: "搜索中文名、日文名或英文名")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Menu {
-                        Button("下载《七月的回信》", systemImage: "arrow.down.circle", action: getSample)
-                        Button("刷新作品", systemImage: "arrow.clockwise") {
-                            Task { await model.load(request, force: true) }
-                        }
-                    } label: { Label("更多", systemImage: "ellipsis.circle") }
+                    Button("刷新作品", systemImage: "arrow.clockwise") {
+                        Task { await model.load(request, force: true) }
+                    }.disabled(model.busy)
                 }
             }
             .task(id: request) { await model.load(request) }
@@ -107,10 +104,13 @@ struct DiscoverScreen: View {
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Picker("排行榜", selection: Binding(get: { query.chart }, set: { chart = $0 })) {
+            Picker("排行榜", selection: $chart) {
                 ForEach(charts, id: \.self) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
+            .onChange(of: charts, initial: true) { _, options in
+                if !options.contains(chart) { chart = .popular }
+            }
             .sensoryFeedback(.selection, trigger: chart)
             if query.chart != .magnet {
                 ScrollView(.horizontal) {
@@ -155,8 +155,8 @@ struct DiscoverScreen: View {
             } actions: {
                 if request.searching {
                     Button("返回发现") { keyword = "" }
-                } else {
-                    Button("下载《七月的回信》", action: getSample)
+                } else if model.canLoadMore {
+                    Button("加载更多") { Task { await model.load(request, next: true) } }
                 }
             }
         } else {
@@ -178,20 +178,16 @@ struct DiscoverScreen: View {
         }
     }
 
-    private func getSample() {
-        guard let url = URL(string: Discovery.remote + "Assets/July.zip"), let digest = Sample.checksum else { return }
-        downloads.enqueue(name: "七月的回信", url: url, digest: digest)
-        tab = .downloads
-    }
 }
 
 private struct CatalogTile: View {
     let game: RemoteGame
     let source: String
+    @State private var rendered = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            RemoteImage(url: game.cover, title: game.title)
+            RemoteImage(url: game.cover, title: game.title, onReady: { rendered = true })
                 .aspectRatio(0.71, contentMode: .fit)
                 .overlay(alignment: .bottomTrailing) {
                     if let score = game.score {
@@ -200,31 +196,41 @@ private struct CatalogTile: View {
                             .background(.black.opacity(0.74), in: .capsule).padding(6)
                     }
                 }
-            Text(game.title).font(.subheadline.weight(.semibold)).lineLimit(2, reservesSpace: true)
+            Text(game.title).font(.subheadline.weight(.semibold)).lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(game.maker ?? game.year ?? source).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-        }.contentShape(.rect)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(rendered ? "封面已载入" : "")
     }
 }
 
 struct RemoteImage: View {
     let url: String?
     let title: String
+    var onReady: (() -> Void)? = nil
+    @State private var bitmap: CGImage?
 
     var body: some View {
-        let address = url.flatMap { URL(string: $0) }
         Color.secondary.opacity(0.1)
             .overlay {
-                AsyncImage(url: address?.scheme == "https" ? address : nil) { phase in
-                    if let image = phase.image {
-                        image.resizable().scaledToFill()
-                    } else {
-                        Artwork(url: nil, title: title)
-                    }
+                if let bitmap {
+                    Image(decorative: bitmap, scale: 1).resizable().scaledToFill()
+                } else {
+                    Artwork(url: nil, title: title)
                 }
             }
             .clipShape(.rect(cornerRadius: 12))
             .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.primary.opacity(0.08), lineWidth: 0.5) }
             .accessibilityHidden(true)
+            .task(id: url) {
+                bitmap = nil
+                guard let url, let address = URL(string: url),
+                      let cover = await CoverThumbnails.shared.load(address), !Task.isCancelled else { return }
+                bitmap = cover
+                onReady?()
+            }
     }
 }

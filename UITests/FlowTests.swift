@@ -5,6 +5,12 @@ final class FlowTests: XCTestCase {
     private func launch(_ flags: [String] = []) -> XCUIApplication {
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
+        if flags.contains("-TestImport") || flags.contains("-FlowFixtures") {
+            if let file = Bundle(for: FlowTests.self).url(forResource: "probe", withExtension: "zip"),
+               let data = try? Data(contentsOf: file) {
+                app.launchEnvironment["ZERO_TEST_ARCHIVE"] = data.base64EncodedString()
+            } else { XCTFail("缺少导入测试数据") }
+        }
         app.launchArguments = ["-UITests", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + flags
         app.launch()
         return app
@@ -19,10 +25,10 @@ final class FlowTests: XCTestCase {
 
     func testImportAndPlay() throws {
         continueAfterFailure = false
-        let app = launch()
-        XCTAssertTrue(app.buttons["sample"].waitForExistence(timeout: 30))
+        let app = launch(["-TestImport"])
+        XCTAssertTrue(app.buttons["select-file"].waitForExistence(timeout: 30))
         capture("01-library-empty")
-        app.buttons["sample"].tap()
+        app.buttons["select-file"].tap()
         let tile = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'game-'")).firstMatch
         XCTAssertTrue(tile.waitForExistence(timeout: 30))
         capture("02-library-import")
@@ -31,14 +37,14 @@ final class FlowTests: XCTestCase {
         app.buttons["launch"].tap()
         let line = app.buttons["dialogue"]
         XCTAssertTrue(line.waitForExistence(timeout: 10))
-        XCTAssertTrue(line.label.contains("渡轮"))
+        XCTAssertTrue(line.label.contains("步骤一"))
         capture("03-player")
         line.tap()
-        let letter = NSPredicate(format: "label CONTAINS '邮戳'")
-        let wait = XCTNSPredicateExpectation(predicate: letter, object: line)
+        let step = NSPredicate(format: "label CONTAINS '步骤二'")
+        let wait = XCTNSPredicateExpectation(predicate: step, object: line)
         XCTAssertEqual(XCTWaiter.wait(for: [wait], timeout: 5), .completed)
         line.tap()
-        XCTAssertTrue(app.buttons["把信递给她"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["选择甲"].waitForExistence(timeout: 5))
         capture("04-choices")
     }
 
@@ -104,12 +110,18 @@ final class FlowTests: XCTestCase {
                 XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 6))
                 let cards = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'work-'"))
                 if cards.firstMatch.waitForExistence(timeout: 20) {
-                    _ = cards.element(boundBy: 5).waitForExistence(timeout: 5)
+                    let covers = cards.matching(NSPredicate(format: "value == %@", "封面已载入"))
+                    _ = covers.firstMatch.waitForExistence(timeout: 8)
                 } else {
                     XCTAssertTrue(app.staticTexts["catalog-notice"].exists)
                 }
             }
             capture(tab)
         }
+        // Re-enter the populated grid and leave it while cached thumbnails are being attached.
+        app.tabBars.buttons["发现"].tap()
+        XCTAssertTrue(app.navigationBars["发现"].waitForExistence(timeout: 6))
+        app.tabBars.buttons["下载"].tap()
+        XCTAssertTrue(app.navigationBars["下载"].waitForExistence(timeout: 6))
     }
 }

@@ -91,9 +91,7 @@ struct LibraryScreen: View {
             #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("-FlowFixtures"), !testing {
                 testing = true
-                await installSample()
-                await installSample()
-                await installSample()
+                for _ in 0..<3 { await importTestArchive() }
                 library.selected = games.dropFirst().first?.key
             }
             #endif
@@ -105,15 +103,14 @@ struct LibraryScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     if games.isEmpty {
-                        Feature(cover: Sample.image, eyebrow: "短篇  /  01", name: "七月的回信", action: "导入随附短篇") {
-                            Task { await installSample() }
-                        }.accessibilityIdentifier("sample")
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("从这里开始").font(.title2.bold())
-                            Text("已有自己的游戏？选择文件夹、ZIP 或已编译的 .ink.json，导入后即可查看兼容性。")
-                                .font(.body).foregroundStyle(.secondary)
-                            Button("从文件导入", systemImage: "folder.badge.plus") { importing = true }.mainAction()
-                        }
+                        ContentUnavailableView {
+                            Label("导入第一部游戏", systemImage: "books.vertical")
+                        } description: {
+                            Text("从「文件」选择游戏文件夹、ZIP 或已编译的 Ink JSON，导入后即可查看兼容性。")
+                        } actions: {
+                            Button("从文件导入", systemImage: "folder.badge.plus", action: selectFile)
+                                .mainAction().accessibilityIdentifier("select-file")
+                        }.padding(.top, 48)
                     } else if visible.isEmpty {
                         ContentUnavailableView("没有匹配的游戏", systemImage: "magnifyingglass",
                                                description: Text("试试其他名称或分类。"))
@@ -159,12 +156,29 @@ struct LibraryScreen: View {
         detail = game
     }
 
-    private func installSample() async {
+    private func selectFile() {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-TestImport") {
+            Task { await importTestArchive() }
+            return
+        }
+        #endif
+        importing = true
+    }
+
+    #if DEBUG
+    private func importTestArchive() async {
+        let info = ProcessInfo.processInfo
+        guard info.arguments.contains("-UITests"), let raw = info.environment["ZERO_TEST_ARCHIVE"],
+              let data = Data(base64Encoded: raw) else { return }
+        let file = URL.temporaryDirectory.appending(path: UUID().uuidString + ".zip")
+        defer { try? FileManager.default.removeItem(at: file) }
         do {
-            guard let url = Sample.archive, let sha = Sample.checksum else { throw AppIssue("缺少短篇资源") }
-            _ = try await library.install(url, digest: sha)
+            try data.write(to: file, options: .atomic)
+            _ = try await library.install(file)
         } catch { library.message = error.localizedDescription }
     }
+    #endif
 }
 
 private struct GameTile: View {

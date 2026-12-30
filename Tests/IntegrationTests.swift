@@ -16,7 +16,7 @@ final class IntegrationTests: XCTestCase {
     }
 
     func testDigestRejectsMismatch() throws {
-        let url = try XCTUnwrap(Sample.archive)
+        let url = try XCTUnwrap(Bundle(for: IntegrationTests.self).url(forResource: "probe", withExtension: "zip"))
         XCTAssertThrowsError(try Package.verify(url, expected: String(repeating: "a", count: 64)))
     }
 
@@ -24,14 +24,15 @@ final class IntegrationTests: XCTestCase {
     func testInstalledGameBootAndRoundTrip() async throws {
         let container = try ModelContainer(for: Game.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let library = Library(container: container)
-        let game = try await library.install(XCTUnwrap(Sample.archive), digest: XCTUnwrap(Sample.checksum))
+        let url = try XCTUnwrap(Bundle(for: IntegrationTests.self).url(forResource: "probe", withExtension: "zip"))
+        let game = try await library.install(url, digest: "9e6d4963f0b9b7d925f80d5ad8648172ca75228ab0c2ebeef00f80a94963dc52")
         defer { try? FileManager.default.removeItem(at: game.folder) }
         XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Game>()), 1)
         XCTAssertNil(game.problem)
         XCTAssertEqual(game.engineName, "Ink")
         let runtime = try Engine.ink.runtime()
         let first = try await runtime.open(Paths.member(game.entry, in: game.folder))
-        XCTAssertTrue(first.text.contains("渡轮"))
+        XCTAssertEqual(first.text, "步骤一")
         XCTAssertTrue(FileManager.default.fileExists(atPath: try Paths.member(first.bg, in: game.resourceRoot).path))
         _ = try await runtime.next(choice: -1)
         let fork = try await runtime.next(choice: -1)

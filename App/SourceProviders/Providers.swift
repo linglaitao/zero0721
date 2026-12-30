@@ -35,6 +35,7 @@ struct RemoteGame: Codable, Sendable {
     var year: String?
     var score: String?
     var work: Bool?
+    var browseSafe: Bool?
     var editions: [Edition]?
     var selectedResource: String?
     var textOnly: Bool?

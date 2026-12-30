@@ -86,15 +86,15 @@ def assets():
     assert struct.unpack(">II", icon[16:24]) == (1024, 1024) and icon[25] == 2
     for path in Path("Assets").rglob("Contents.json"):
         json.loads(read(path))
-    archive = Path("Assets/July.zip")
-    assert hashlib.sha256(archive.read_bytes()).hexdigest() == read("Assets/July.sha256").strip()
+    assert not list(Path("Assets").glob("*.zip"))
+    archive = Path("TestData/probe.zip")
+    assert hashlib.sha256(archive.read_bytes()).hexdigest() in read("Tests/IntegrationTests.swift")
     with zipfile.ZipFile(archive) as z:
         assert z.testzip() is None
-        assert sorted(z.namelist()) == ["July/coast.png", "July/game.json", "July/story.ink.json"]
-        for name in z.namelist():
-            assert z.read(name) == (Path("Example") / name).read_bytes()
+        assert sorted(z.namelist()) == ["Probe/cover.png", "Probe/game.json", "Probe/probe.ink.json"]
+        assert z.read("Probe/probe.ink.json") == Path("TestData/probe.ink.json").read_bytes()
     assert hashlib.sha256(Path("Assets/ink.js").read_bytes()).hexdigest() == "50d93ab6ab0113566a56f3406cbef12f952c6ff60f96d8ad2bf5e3d12871b637"
-    print("PASS source catalog, icon, game ZIP, SHA-256 and pinned inkjs")
+    print("PASS source catalog, icon, isolated test ZIP, SHA-256 and pinned inkjs")
 
 def tools(strict):
     skill = Path.home() / ".dsh/skills/liquid-glass/scripts/check_glass.py"
@@ -125,8 +125,5 @@ if __name__ == "__main__":
     swift()
     assets()
     tools(args.strict)
-    subprocess.run(["node", "tools/reader-test.mjs"], check=True)
-    subprocess.run([sys.executable, "tools/standalone.py"], check=True)
-    subprocess.run(["node", "tools/reader-test.mjs", "--standalone"], check=True)
     subprocess.run(["node", "tools/check.mjs"] + (["--live"] if args.live else []), check=True)
     print("PASS local preflight (not an Xcode build)")

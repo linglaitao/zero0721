@@ -1,15 +1,6 @@
 import SwiftUI
 import ImageIO
 
-enum Sample {
-    static var archive: URL? { Bundle.main.url(forResource: "July", withExtension: "zip") }
-    static var image: URL? { Bundle.main.url(forResource: "coast", withExtension: "png") }
-    static var checksum: String? {
-        guard let file = Bundle.main.url(forResource: "July", withExtension: "sha256") else { return nil }
-        return try? String(contentsOf: file, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-}
-
 extension View {
     @ViewBuilder
     func mainAction() -> some View {

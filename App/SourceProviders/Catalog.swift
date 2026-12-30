@@ -163,7 +163,7 @@ final class Discovery {
             }
         }
         let safeCache = !query.searching && !query.adult && active.count == 1 && query.chart != .magnet
-        let disk = URL.cachesDirectory.appending(path: "works-\(query.version)-\(query.chart.rawValue)-\(query.tag).json")
+        let disk = URL.cachesDirectory.appending(path: "safe-works-\(query.version)-\(query.chart.rawValue)-\(query.tag).json")
         if !next && !query.searching {
             if !previous.isEmpty {
                 matches = Match.merge(previous)
@@ -195,13 +195,21 @@ final class Discovery {
                 succeeded = true
                 unstable.remove(source.id)
                 let existing = Set(fetched.map(\.id))
-                let additions = games.map { Listing(source: source, game: $0) }.filter { !existing.contains($0.id) }
+                // The API's cover_sfw may still be marked suggestive. Do not auto-promote those covers.
+                let visible = games.compactMap { game -> RemoteGame? in
+                    guard !query.searching && !query.adult else { return game }
+                    if game.work == true { return game.browseSafe == true ? game : nil }
+                    var fallback = game
+                    fallback.cover = nil
+                    return fallback
+                }
+                let additions = visible.map { Listing(source: source, game: $0) }.filter { !existing.contains($0.id) }
                 fetched += additions
                 matches = Match.merge(fetched, groups: groups, term: term)
                 if !query.searching {
                     page = requested
-                    canLoadMore = !additions.isEmpty && games.count >= (source.kind == "magnet" ? 50 : 24)
-                    if safeCache && requested == 1, let data = try? JSONEncoder().encode(games) {
+                    canLoadMore = (visible.isEmpty || !additions.isEmpty) && games.count >= (source.kind == "magnet" ? 50 : 24)
+                    if safeCache && requested == 1, let data = try? JSONEncoder().encode(visible) {
                         try? data.write(to: disk, options: .atomic)
                     }
                 }

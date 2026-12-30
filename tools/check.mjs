@@ -10,9 +10,9 @@ for (const name of ["ink", "player", "providers"]) {
     vm.runInContext(read("Assets/" + name + ".js"), context, {timeout: 3000})
 }
 const {Player, Parse} = context
-const first = JSON.parse(Player.open(read("Example/July/story.ink.json")))
-assert.match(first.text, /渡轮/)
-assert.equal(first.bg, "coast.png")
+const first = JSON.parse(Player.open(read("TestData/probe.ink.json")))
+assert.equal(first.text, "步骤一")
+assert.equal(first.bg, "cover.png")
 Player.next(-1)
 const junction = Player.next(-1)
 assert.equal(JSON.parse(junction).choices.length, 2)
@@ -23,9 +23,9 @@ function end(index) {
     assert(result.ended)
     return result.text
 }
-assert.match(end(0), /日历/)
+assert.equal(end(0), "结束甲")
 assert.equal(Player.load(save), junction)
-assert.match(end(1), /等我/)
+assert.equal(end(1), "结束乙")
 assert.throws(() => Player.open("{}"))
 const loop = {inkVersion:21,root:[[{"->":"loop"},["done",{"#n":"g-0"}],null],"done",{"loop":[{"->":".^"},null]}],listDefs:{}}
 context.endless = JSON.stringify(loop)
@@ -55,6 +55,11 @@ const fixtures = {items:[
 const safe = JSON.parse(Parse.works(JSON.stringify(fixtures),"false"))
 assert.equal(safe.length, 1)
 assert.equal(safe[0].cover, "https://test/safe")
+assert.equal(safe[0].browseSafe, false)
+fixtures.items[0].cover_sfw.sexual = "suggestive"
+assert.equal(JSON.parse(Parse.works(JSON.stringify(fixtures),"false"))[0].browseSafe, false)
+fixtures.items[0].cover_sfw.sexual = "safe"
+assert.equal(JSON.parse(Parse.works(JSON.stringify(fixtures),"false"))[0].browseSafe, true)
 assert.equal(safe[0].title, "魔女的夜宴")
 assert.equal(safe[0].original, "サノバウィッチ")
 assert.throws(() => Parse.works("{}", "false"))
@@ -136,7 +141,9 @@ if (process.argv.includes("--live")) {
             const [data] = await get(base + o.browsePath + "?page=1&limit=24&include_nsfw=false&sort=" + sort + filters)
             const games = JSON.parse(Parse.works(data,"false"))
             assert(games.length > 0 && games.some(x => x.cover?.startsWith("https://")), sort)
-            console.log("PASS Kun ·",sort + filters,games.length,"works,",games.filter(x=>x.cover).length,"covers")
+            const eligible = games.filter(x => x.browseSafe)
+            assert(eligible.length > 0)
+            console.log("PASS Kun ·",sort + filters,games.length,"works,",eligible.length,"automatic covers")
         }
         for (const [term,id] of expected) {
             await pause()

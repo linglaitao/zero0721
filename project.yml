@@ -22,9 +22,9 @@ targets:
       - path: App
       - path: Assets
         buildPhase: resources
+        excludes:
+          - AppIcon-source.jpg
       - path: sources.json
-        buildPhase: resources
-      - path: Example/July/coast.png
         buildPhase: resources
     dependencies:
       - package: ZIPFoundation
@@ -54,7 +54,10 @@ targets:
   ZeroTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [Tests]
+    sources:
+      - path: Tests
+      - path: TestData/probe.zip
+        buildPhase: resources
     dependencies:
       - target: Zero0721
     settings:
@@ -66,7 +69,10 @@ targets:
   ZeroUITests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [UITests]
+    sources:
+      - path: UITests
+      - path: TestData/probe.zip
+        buildPhase: resources
     dependencies:
       - target: Zero0721
     settings:

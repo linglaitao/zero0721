@@ -84,7 +84,8 @@ var Parse = (() => {
             const year = String(item.release_date || "").slice(0,4)
             const score = Number(item.rating_score)
             rows.push({id:String(item.id), title, original:clean(item.display_name), work:true,
-                path:"/galgame/" + item.id, cover:art && art.url, maker:maker || undefined,
+                path:"/galgame/" + item.id, cover:art && art.url, browseSafe:!!art && art.sexual === "safe",
+                maker:maker || undefined,
                 year:year || undefined, score:score > 0 ? score.toFixed(1) : undefined})
         }
         return toJSON(rows)
