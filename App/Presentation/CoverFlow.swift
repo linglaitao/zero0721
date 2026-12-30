@@ -113,22 +113,31 @@ struct CoverFlow: View {
     private func dragOrSelect(in span: CGFloat, step: CGFloat, width: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 0)
             .updating($drag) { value, state, _ in state = value.translation.width }
-            .onEnded { value in
-                let dx = value.translation.width
-                let dy = value.translation.height
-                let projected = CGFloat(index) - dx / (step * 0.8) - value.velocity.width * 0.002
-                if abs(dx) < 10 && abs(dy) < 10 {
-                    let x = value.startLocation.x - span / 2
-                    if abs(x) < width / 2 {
-                        open(games[index])
-                    } else {
-                        let count = max(1, Int((1 + (abs(x) * 1.2 / step - 1) / 0.4).rounded()))
-                        choose(index + (x < 0 ? -count : count))
-                    }
-                } else if abs(dx) > abs(dy) {
-                    choose(Int(projected.rounded()))
-                }
+            .onEnded { (value: DragGesture.Value) in
+                finishDrag(value, span: span, step: step, width: width)
             }
+    }
+
+    private func finishDrag(_ value: DragGesture.Value, span: CGFloat, step: CGFloat, width: CGFloat) {
+        guard step > 0, !games.isEmpty else { return }
+        let dx = value.translation.width
+        let dy = value.translation.height
+        if abs(dx) < 10 && abs(dy) < 10 {
+            let x = value.startLocation.x - span / 2
+            if abs(x) < width / 2 {
+                open(games[index])
+                return
+            }
+            let distance: CGFloat = abs(x) * 1.2 / step
+            let position: CGFloat = 1 + (distance - 1) / 0.4
+            let count = max(1, Int(position.rounded()))
+            choose(index + (x < 0 ? -count : count))
+        } else if abs(dx) > abs(dy) {
+            let displacement: CGFloat = dx / (step * 0.8)
+            let momentum: CGFloat = value.velocity.width * 0.002
+            let projected = CGFloat(index) - displacement - momentum
+            choose(Int(projected.rounded()))
+        }
     }
 
     private func choose(_ position: Int) {
