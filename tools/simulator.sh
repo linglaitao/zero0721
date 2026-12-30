@@ -11,6 +11,7 @@ print(max(candidates)[2])')
 echo "Testing on $device"
 xcrun simctl boot "$device" || xcrun simctl bootstatus "$device" -b
 xcrun simctl bootstatus "$device" -b
+mkdir -p build/shots
 for appearance in light dark; do
   xcrun simctl ui "$device" appearance "$appearance"
   xcodebuild -scheme Zero0721 -project Zero0721.xcodeproj -configuration Debug \

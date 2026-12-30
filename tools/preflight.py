@@ -38,6 +38,7 @@ def project():
     jobs = workflow["jobs"]
     assert set(jobs["release"]["needs"]) == {"device", "simulator"}
     assert jobs["device"]["runs-on"] == "macos-15-intel"
+    assert "shasum -a 256 -c -" in read("tools/xcode.sh")
     assert "CODE_SIGNING_ALLOWED=NO" in read("tools/ipa.sh")
     assert "tools/check_ipa.py" in read("tools/ipa.sh")
     assert "xcrun xcresulttool export attachments" in read("tools/simulator.sh")
