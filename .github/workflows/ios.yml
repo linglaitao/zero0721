@@ -20,7 +20,8 @@ jobs:
       - run: python3 -m pip install -r tools/requirements.txt
       - run: python3 tools/preflight.py
       - name: Run Suika2 native core tests
-        run: cc -std=gnu11 -O2 Native/S2Bridge.c Native/Suika/*.c tools/test_suika.c -o /tmp/suika-check && /tmp/suika-check
+        run: |
+          bash tools/report.sh -c 'cc -std=gnu11 -O2 Native/S2Bridge.c Native/Suika/*.c tools/test_suika.c -o /tmp/suika-check && /tmp/suika-check'
   device:
     needs: verify
     runs-on: macos-15-intel
