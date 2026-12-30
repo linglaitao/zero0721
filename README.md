@@ -4,11 +4,13 @@
 
 零七二一是 iOS 17+ 的视觉小说游戏库。可以从「文件」导入游戏，也可以在「发现」搜索公开来源，下载有权使用的 ZIP。游戏库会标明作品能否启动。
 
+[build-11 未签名 IPA](https://github.com/linglaitao/zero0721/releases/download/build-11/Zero0721-unsigned.ipa) · [校验文件](https://github.com/linglaitao/zero0721/releases/download/build-11/SHA256SUMS) · [实测记录与截图](docs/验收.md)
+
 ## 第一次运行
 
 1. 在「发现」的 Suika2 分类打开《零点之后》，点「下载并自动导入」。也可把 [midnight.zip](Catalog/midnight.zip) 从「文件」导入。作品独立托管，IPA 不预装游戏。
 2. 下载完成后直接点「开始游戏」。在天文台场景轻触推进，选方向，菜单可存档和读档。游戏库卡片、详情和横屏封面流显示累计前台游玩时长。
-3. 进入「设置」选择跟随系统、浅色或深色。长按游戏卡片或在详情点垃圾桶，确认后删除安装文件和记录。已有存档可选择保留。
+3. 进入「设置」选择跟随系统、浅色或深色。长按游戏卡片或在详情点垃圾桶，确认后删除安装文件和记录。已有存档可选择保留。存档随安装副本编号保存，目前重新导入不会自动关联旧存档。
 4. 默认启用直链和磁力来源。搜索「千恋万花」「魔女的夜宴」会向 GGBases 查询对应标题。选择版本后可复制磁力，外部客户端处理种子。鲲的站内搜索和网盘资源需在设置中单独打开。
 
 ## 编译与测试
@@ -28,7 +30,7 @@ open Zero0721.xcodeproj
 选 Zero0721 scheme 和 iPhone 模拟器运行。也可以运行 `bash tools/simulator.sh` 做两种外观的 XCTest 和 XCUITest，或 `bash tools/ipa.sh` 生成 `build/Zero0721-unsigned.ipa`。本地再次跑模拟器前请移出旧的 `build/*.xcresult`。
 
 - 一条命令复查本机全部项目用 `python tools/preflight.py --strict --live`。严格模式要求本机有 Actionlint、Bash 和 Liquid Glass 技能脚本。没有这些工具可去掉 `--strict`，缺少项会列为 SKIP。
-- `--live` 访问两站并解析一条资源，可能计入站点下载统计。它不会获取第三方作品文件。默认预检仅用本地数据，避免因站点波动阻断构建。
+- `--live` 访问 GGBases、Csze、鲲和 IF Archive，解析磁力与资源元数据，并读取 IF Archive 的 Arkuwar ZIP 验证格式。请求可能计入站点下载统计。默认预检仅用本地数据，避免因站点波动阻断构建。
 - Swift 的静态语法检查不覆盖 SDK 类型检查。发布前需同时核对 [验收清单](docs/验收.md)、Actions 和实际设备表现。
 - 推送 main 的代码变动或手动运行 iOS workflow，先预检，再并行运行模拟器和真机编译。可从 unsigned artifact 取得设备包。两项通过后生成 `build-N` 预发布版和 SHA256SUMS，自动在更新清单顶部追加记录。未签名的 IPA 需另行签名，安装时效由所用签名方式决定。
 
@@ -36,7 +38,7 @@ open Zero0721.xcodeproj
 
 | 功能 | 实现与限制 |
 | --- | --- |
-| 游戏库 | SwiftData 保存元数据、分类、版本、收藏、启动次数与上次游玩时间。支持搜索、筛选、列表和网格。再次导入会新增独立副本。 |
+| 游戏库 | SwiftData 保存元数据、分类、版本、收藏、启动次数、上次游玩时间与累计时长。游戏画面打开后按前台时间累计，切到后台暂停，返回后续计。不到 1 分钟显示秒数，满 1 分钟显示小时和分钟。支持搜索、筛选、列表和网格。再次导入会新增独立副本。 |
 | 作品运行 | 主引擎采用 Suika2 原生脚本核心，支持单入口对白、背景、单立绘、选择、数值变量和跳转。SwiftUI 呈现场景，暂不支持完整音视频、转场、跨脚本和插件。Ink 作为轻量剧情核心，支持已编译 JSON 和部分标准 Web 导出包。 |
 | 格式识别 | Ren’Py、ONScripter、KiriKiri 仅识别格式。导入会尝试读取首帧，后续出现不支持的指令仍可能停止。 |
 | 发现 | 项目直链目录、IF Archive 的 Ink ZIP、GGBases 搜索与磁力、Csze 游戏区近期标题及磁力。鲲可选。TouchGal 仅原站入口，官方元数据接口不提供下载地址。 |
