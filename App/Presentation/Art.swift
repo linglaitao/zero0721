@@ -35,6 +35,7 @@ struct Artwork: View {
     var title = ""
     var maxPixel = 780
     var fit = false
+    var onReady: (() -> Void)? = nil
     @State private var bitmap: CGImage?
 
     var body: some View {
@@ -70,7 +71,10 @@ struct Artwork: View {
                 guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
                 return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
             }.value
-            if !Task.isCancelled { bitmap = decoded }
+            if !Task.isCancelled {
+                bitmap = decoded
+                if decoded != nil { onReady?() }
+            }
         }
     }
 }

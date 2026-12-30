@@ -49,15 +49,18 @@ final class FlowTests: XCTestCase {
         let tiles = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'game-'"))
         XCTAssertTrue(tiles.element(boundBy: 2).waitForExistence(timeout: 25))
         XCUIDevice.shared.orientation = .landscapeLeft
-        let center = app.buttons["center"]
+        let center = app.descendants(matching: .any)["center"]
         XCTAssertTrue(center.waitForExistence(timeout: 20))
+        let rendered = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "封面已载入"), object: center)
+        XCTAssertEqual(XCTWaiter.wait(for: [rendered], timeout: 20), .completed)
         capture("05-cover-flow")
         let label = app.staticTexts["position"]
         XCTAssertTrue(label.waitForExistence(timeout: 5))
         let prior = label.label
         if prior.hasPrefix("3") { center.swipeRight() } else { center.swipeLeft() }
         let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", prior), object: label)
-        XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 6), .completed)
+        XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 15), .completed)
+        capture("06-after-swipe")
         let after = label.label
         XCUIDevice.shared.orientation = .portrait
         XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: 6))

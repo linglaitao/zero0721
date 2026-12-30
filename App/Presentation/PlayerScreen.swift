@@ -54,14 +54,17 @@ struct PlayerScreen: View {
                                 if !frame.speaker.isEmpty {
                                     Text(frame.speaker).font(.headline).foregroundStyle(.orange)
                                 }
-                                Button { Task { await advance(-1) } } label: {
+                                Button {
+                                    guard !frame.ended, frame.choices.isEmpty else { return }
+                                    Task { await advance(-1) }
+                                } label: {
                                     Text(frame.text)
                                         .font(large ? .title2 : .body).lineSpacing(5)
                                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                                         .contentShape(.rect)
                                 }
                                 .buttonStyle(.plain)
-                                .disabled(busy || frame.ended || !frame.choices.isEmpty)
+                                .allowsHitTesting(!busy && !frame.ended && frame.choices.isEmpty)
                                 .accessibilityIdentifier("dialogue")
                                 ForEach(Array(frame.choices.enumerated()), id: \.offset) { item in
                                     Button { Task { await advance(item.offset) } } label: {
