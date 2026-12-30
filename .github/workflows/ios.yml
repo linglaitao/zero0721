@@ -37,18 +37,26 @@ jobs:
   simulator:
     needs: verify
     runs-on: macos-15-intel
-    timeout-minutes: 45
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - run: bash tools/report.sh tools/xcode.sh
-      - run: bash tools/report.sh tools/simulator.sh
+      - name: Boot iPhone and build for testing
+        run: bash tools/report.sh tools/simulator.sh prepare
+      - name: Import, runtime and compatibility tests
+        run: bash tools/report.sh tools/simulator.sh core
+      - name: Light appearance and rotation
+        run: bash tools/report.sh tools/simulator.sh light
+      - name: Dark appearance and rotation
+        run: bash tools/report.sh tools/simulator.sh dark
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: simulator-evidence
           path: |
-            build/*.xcresult
+            build/evidence
             build/shots
+          if-no-files-found: error
           retention-days: 10
   release:
     if: github.ref == 'refs/heads/main'

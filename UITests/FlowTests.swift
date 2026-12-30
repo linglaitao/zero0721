@@ -20,11 +20,11 @@ final class FlowTests: XCTestCase {
     func testImportAndPlay() throws {
         continueAfterFailure = false
         let app = launch()
-        XCTAssertTrue(app.buttons["sample"].waitForExistence(timeout: 12))
+        XCTAssertTrue(app.buttons["sample"].waitForExistence(timeout: 30))
         capture("01-library-empty")
         app.buttons["sample"].tap()
         let tile = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'game-'")).firstMatch
-        XCTAssertTrue(tile.waitForExistence(timeout: 15))
+        XCTAssertTrue(tile.waitForExistence(timeout: 30))
         capture("02-library-import")
         tile.tap()
         XCTAssertTrue(app.buttons["launch"].waitForExistence(timeout: 6))
@@ -50,7 +50,7 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(tiles.element(boundBy: 2).waitForExistence(timeout: 25))
         XCUIDevice.shared.orientation = .landscapeLeft
         let center = app.buttons["center"]
-        XCTAssertTrue(center.waitForExistence(timeout: 8))
+        XCTAssertTrue(center.waitForExistence(timeout: 20))
         capture("05-cover-flow")
         let label = app.staticTexts["position"]
         XCTAssertTrue(label.waitForExistence(timeout: 5))

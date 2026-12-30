@@ -12,6 +12,7 @@ struct ZeroApp: App {
 
     init() {
         do {
+            try FileManager.default.createDirectory(at: Paths.root, withIntermediateDirectories: true)
             let config = ModelConfiguration(isStoredInMemoryOnly: ProcessInfo.processInfo.arguments.contains("-UITests"))
             let store = Library(container: try ModelContainer(for: Game.self, configurations: config))
             library = store
