@@ -67,6 +67,11 @@ const versions = JSON.parse(Parse.editions(JSON.stringify({items:[
     {id:99,state:"valid",work:{id:12}}, {id:33,state:"valid",work:{id:15}}, {id:28,state:"invalid",work:{id:12}}
 ]}),"12"))
 assert.deepEqual(versions.map(x => x.id),["99"])
+const archiveRows = JSON.parse(Parse.archive('<dt><a href="/if-archive/games/ink/A.zip">A.zip</a><dd><p>A, by Test.</p>'))
+assert.equal(archiveRows[0].path, "/if-archive/games/ink/A.zip")
+assert.equal(archiveRows[0].title,"A")
+assert.throws(()=>Parse.archive('<dt><a href="https://elsewhere.invalid/foo.zip">A.zip</a>'))
+assert.equal(JSON.parse(Parse.csze('<a href="display.php?id=10">Entry</a>'))[0].id,"10")
 console.log("PASS source fixtures · HTML, JSON Feed, title aliases, safe covers, valid editions, fallback paths")
 
 if (process.argv.includes("--live")) {
@@ -163,5 +168,25 @@ if (process.argv.includes("--live")) {
             console.log("PASS Kun ·",term,"→ work",id,"→ detail +",editions.length,"editions + original site")
         }
     }
-    await Promise.all([gg(),kun()])
+    async function direct() {
+        const {hosts:[base],options:o} = catalog.find(s=>s.kind==="ifarchive")
+        const records = JSON.parse(Parse.archive((await get(base+o.browsePath))[0]))
+        const row = records.find(r=>Parse.key(r.title)==="arkuwar")
+        assert(row && row.cover)
+        await pause()
+        const result = await fetch(base+row.path,{signal:AbortSignal.timeout(20000)})
+        const zip = Buffer.from(await result.arrayBuffer())
+        assert(result.ok && zip.readUInt32LE(0)===0x04034b50 && zip.includes("Arkuwar.js"))
+        console.log("PASS IF Archive ·",records.length,"titles → Arkuwar → HTTPS ZIP",zip.length)
+    }
+    async function csze() {
+        const {hosts:[base],options:o}=catalog.find(s=>s.kind==="csze")
+        const items=JSON.parse(Parse.csze((await get(base+o.browsePath+"?BoardID=5&Page=1"))[0]))
+        assert(items.length>0)
+        await pause()
+        const [page]=await get(base+items[0].path)
+        assert(Parse.magnet(page).startsWith("magnet:?xt=urn:btih:"))
+        console.log("PASS Csze ·",items.length,"list rows → detail → magnet metadata")
+    }
+    await Promise.all([gg(),kun(),direct(),csze()])
 }

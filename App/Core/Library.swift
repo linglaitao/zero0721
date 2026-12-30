@@ -60,6 +60,7 @@ final class Game {
     var imported: Date
     var lastPlayed: Date?
     var plays = 0
+    var playedSeconds: Double = 0
     var favorite = false
 
     init(_ result: Installation) {
@@ -81,10 +82,26 @@ final class Game {
     var folder: URL { Paths.install(key) }
     var resourceRoot: URL {
         guard !entry.isEmpty, let file = try? Paths.member(entry, in: folder) else { return folder }
-        return file.deletingLastPathComponent()
+        let parent = file.deletingLastPathComponent()
+        return engineName == Engine.suika.rawValue ? parent.deletingLastPathComponent() : parent
     }
     var cover: URL? { try? Paths.member(coverPath, in: resourceRoot) }
     var status: String { problem == nil ? "已安装" : "仅识别" }
+    var saveURL: URL { Paths.root.appending(path: key.uuidString + ".save") }
+    var playtime: String {
+        let seconds = Int(playedSeconds)
+        return seconds > 0 && seconds < 60 ? "已玩 \(seconds) 秒" : "已玩 \(seconds / 3600) 小时 \(seconds / 60 % 60) 分"
+    }
+}
+
+struct PlayClock {
+    private var start: TimeInterval?
+
+    mutating func transition(active: Bool, now: TimeInterval = ProcessInfo.processInfo.systemUptime) -> Double {
+        let elapsed = start.map { max(0, now - $0) } ?? 0
+        start = active ? now : nil
+        return elapsed
+    }
 }
 
 @MainActor @Observable
@@ -125,6 +142,32 @@ final class Library {
             let game = try await install(url)
             message = "\(game.title) 已入库。" + (game.problem ?? "可从封面进入游戏。")
         } catch { message = error.localizedDescription }
+    }
+
+    func remove(_ game: Game, includingSave: Bool) throws {
+        let manager = FileManager.default
+        let context = container.mainContext
+        let key = game.key
+        let targets = includingSave ? [game.folder, game.saveURL] : [game.folder]
+        let trash = Paths.root.appending(path: ".remove-" + UUID().uuidString)
+        try manager.createDirectory(at: trash, withIntermediateDirectories: false)
+        var moved = [(URL, URL)]()
+        do {
+            for file in targets where manager.fileExists(atPath: file.path) {
+                let temporary = trash.appending(path: file.lastPathComponent)
+                try manager.moveItem(at: file, to: temporary)
+                moved.append((temporary, file))
+            }
+            context.delete(game)
+            try context.save()
+        } catch {
+            context.rollback()
+            for pair in moved.reversed() { try manager.moveItem(at: pair.0, to: pair.1) }
+            try? manager.removeItem(at: trash)
+            throw error
+        }
+        if selected == key { selected = nil }
+        try manager.removeItem(at: trash)
     }
 
     func persist() {

@@ -32,6 +32,7 @@ final class WakeDelegate: NSObject, UIApplicationDelegate {
 final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
     private(set) var jobs = [Transfer]()
     private let library: Library
+    @ObservationIgnored private let status = DownloadStatus()
     private let stateFile = Paths.root.appending(path: "transfers.json")
     @ObservationIgnored private var active = [UUID: URLSessionDownloadTask]()
     @ObservationIgnored private var processing = Set<UUID>()
@@ -56,6 +57,7 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
     }
 
     private func persist() {
+        updateActivities()
         do { try JSONEncoder().encode(jobs).write(to: stateFile, options: .atomic) }
         catch { library.message = "下载状态保存失败。\(error.localizedDescription)" }
     }
@@ -74,7 +76,10 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
                 fail(job.id, "传输中断，可重试")
             }
         }
+        updateActivities()
     }
+
+    func updateActivities() { status.reconcile(jobs) }
 
     func enqueue(name: String, url: URL, digest: String? = nil) {
         guard url.scheme == "https", url.host != nil, url.user == nil, url.password == nil else {
@@ -128,6 +133,7 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
 
     func remove(_ job: Transfer) {
         guard !processing.contains(job.id) else { return }
+        status.end(job.id)
         active.removeValue(forKey: job.id)?.cancel()
         try? FileManager.default.removeItem(at: job.partial)
         try? FileManager.default.removeItem(at: job.archive)
@@ -177,6 +183,7 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
         }
         jobs[i].received = totalBytesWritten
         jobs[i].total = totalBytesExpectedToWrite
+        status.sync(jobs[i])
     }
 
     func urlSession(_ session: URLSession, downloadTask task: URLSessionDownloadTask,

@@ -3,6 +3,8 @@ import SwiftUI
 struct PlayerScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(Library.self) private var library
+    @Environment(\.scenePhase) private var phase
+    @State private var clock = PlayClock()
     @Environment(\.accessibilityReduceMotion) private var reduced
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage("largeDialogue") private var large = false
@@ -12,7 +14,7 @@ struct PlayerScreen: View {
     @State private var dialog: String?
     let game: Game
 
-    private var saveURL: URL { Paths.root.appending(path: game.key.uuidString + ".save") }
+    private var saveURL: URL { game.saveURL }
     private var picture: URL? {
         guard let path = frame?.bg, !path.isEmpty else { return game.cover }
         return try? Paths.member(path, in: game.resourceRoot)
@@ -26,6 +28,12 @@ struct PlayerScreen: View {
                 VStack(spacing: 0) {
                     Artwork(url: picture, title: game.title, maxPixel: 2200, fit: true)
                         .aspectRatio(CGFloat(game.ratio), contentMode: .fit)
+                        .overlay {
+                            if let path = frame?.character, !path.isEmpty,
+                               let asset = try? Paths.member(path, in: game.resourceRoot) {
+                                Artwork(url: asset, maxPixel: 1600, fit: true)
+                            }
+                        }
                         .frame(maxWidth: .infinity, maxHeight: wide ? .infinity : geometry.size.height * 0.46)
                     if !wide { Spacer(minLength: 0) }
                 }
@@ -89,11 +97,27 @@ struct PlayerScreen: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
-        .task { await start() }
+        .environment(\.colorScheme, .dark)
+        .task {
+            await start()
+            while !Task.isCancelled {
+                do { try await Task.sleep(for: .seconds(15)) } catch { return }
+                account(phase == .active)
+            }
+        }
+        .onChange(of: phase) { _, new in account(new == .active) }
+        .onDisappear { account(false) }
         .alert("游戏", isPresented: Binding(get: { dialog != nil }, set: { if !$0 { dialog = nil } })) {
             Button("好") { dialog = nil }
         } message: { Text(dialog ?? "") }
+    }
+
+    private func account(_ active: Bool) {
+        let delta = clock.transition(active: active && runtime != nil)
+        if delta > 0 {
+            game.playedSeconds += delta
+            library.persist()
+        }
     }
 
     private func start() async {
@@ -104,7 +128,9 @@ struct PlayerScreen: View {
             let adapter = try engine.runtime()
             let entry = try Paths.member(game.entry, in: game.folder)
             frame = try await adapter.open(entry)
+            guard !Task.isCancelled else { return }
             runtime = adapter
+            account(phase == .active)
             game.lastPlayed = .now
             game.plays += 1
             library.persist()

@@ -11,6 +11,13 @@ def verify(path, build):
         assert package.testzip() is None
         info = plistlib.loads(package.read(prefix + "Info.plist"))
         assert info["CFBundleIdentifier"] == "app.linglaitao.zero0721"
+        assert info["NSSupportsLiveActivities"] is True
+        widget = prefix + "PlugIns/DownloadIsland.appex/"
+        extension = plistlib.loads(package.read(widget + "Info.plist"))
+        assert extension["CFBundleIdentifier"] == info["CFBundleIdentifier"] + ".island"
+        assert extension["NSExtension"]["NSExtensionPointIdentifier"] == "com.apple.widgetkit-extension"
+        assert str(extension["CFBundleVersion"]) == build
+        assert package.getinfo(widget + extension["CFBundleExecutable"]).file_size > 0
         assert str(info["CFBundleVersion"]) == build
         assert info["MinimumOSVersion"].split(".")[0] == "17"
         assert info["CFBundleSupportedPlatforms"] == ["iPhoneOS"]
@@ -19,7 +26,7 @@ def verify(path, build):
         assert prefix + "embedded.mobileprovision" not in package.namelist()
         assert prefix + "_CodeSignature/CodeResources" not in package.namelist()
         for name in ["ink.js", "player.js", "providers.js",
-                     "sources.json", "Assets.car", "Ink-LICENSE.md", "ZIP-LICENSE.md"]:
+                     "Suika-LICENSE.md", "CoverFlow-LICENSE.md", "sources.json", "Assets.car", "Ink-LICENSE.md", "ZIP-LICENSE.md"]:
             assert package.getinfo(prefix + name).file_size > 0, name
         assert not any(name.lower().endswith((".zip", ".ink.json", ".ink", ".sha256", "appicon-source.jpg")) for name in package.namelist())
     print("Verified unsigned device IPA", build, hashlib.sha256(Path(path).read_bytes()).hexdigest())

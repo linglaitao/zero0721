@@ -9,6 +9,8 @@ struct ZeroApp: App {
     private let downloads: Downloads?
     private let failure: String?
     @State private var discovery = Discovery()
+    @AppStorage("appearance") private var appearance = "system"
+    @Environment(\.scenePhase) private var phase
 
     init() {
         do {
@@ -29,10 +31,14 @@ struct ZeroApp: App {
         WindowGroup {
             if let library, let downloads {
                 Home()
+                    .preferredColorScheme(appearance == "dark" ? .dark : appearance == "light" ? .light : nil)
                     .modelContainer(library.container)
                     .environment(library)
                     .environment(downloads)
                     .environment(discovery)
+                    .onChange(of: phase) { _, next in
+                        if next == .active { downloads.updateActivities() }
+                    }
                     .task {
                         if !ProcessInfo.processInfo.arguments.contains("-UITests") { await discovery.refresh() }
                     }

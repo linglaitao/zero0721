@@ -6,13 +6,17 @@ enum Chart: String, CaseIterable, Sendable {
     case latest = "resource_updated_desc"
     case rating = "rating_desc"
     case magnet = "magnet"
+    case direct = "direct"
+    case featured = "featured"
 
     var label: String {
         switch self {
         case .popular: return "热门"
         case .latest: return "最新"
         case .rating: return "高分"
-        case .magnet: return "GGBases"
+        case .magnet: return "磁力"
+        case .direct: return "直链"
+        case .featured: return "精选"
         }
     }
 }
@@ -20,11 +24,24 @@ enum Chart: String, CaseIterable, Sendable {
 struct TitleGroup: Decodable, Sendable {
     let title, ggQuery: String
     let aliases: [String]
+    let cover: String?
     static func key(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .widthInsensitive, .diacriticInsensitive],
                      locale: Locale(identifier: "en_US_POSIX"))
             .components(separatedBy: CharacterSet.alphanumerics.inverted).joined()
     }
+    static func terms(_ input: String) -> [String] {
+        let raw = input.precomposedStringWithCompatibilityMapping.trimmingCharacters(in: .whitespacesAndNewlines)
+        let parts = raw.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { $0.count >= 2 }
+        let compact = parts.joined()
+        var words = [raw, compact] + parts
+        if compact.count >= 4, compact.unicodeScalars.prefix(2).allSatisfy({ (0x3400...0x9fff).contains(Int($0.value)) }) {
+            words.append(String(compact.prefix(2)))
+        }
+        var seen = Set<String>()
+        return Array(words.filter { !$0.isEmpty && seen.insert($0).inserted }.prefix(3))
+    }
+
     var keys: [String] { ([title] + aliases).map(Self.key).filter { !$0.isEmpty } }
 }
 
@@ -83,7 +100,7 @@ final class Discovery {
         didSet { UserDefaults.standard.set(adult, forKey: "adult"); clear() }
     }
     var matches = [Match]()
-    var unstable = Set<String>()
+    var failures = [String: String]()
     var busy = false
     var canLoadMore = false
     var notice: String?
@@ -95,8 +112,13 @@ final class Discovery {
         let cached = try? Catalog.parse(Data(contentsOf: Paths.root.appending(path: "catalog.json")))
         catalog = [local, cached].compactMap { $0 }.max(by: { $0.version < $1.version }) ??
             Catalog(version: 0, sources: [], titleGroups: nil)
-        disabled = Set(UserDefaults.standard.stringArray(forKey: "disabled") ?? [])
         adult = UserDefaults.standard.bool(forKey: "adult")
+        disabled = Set(UserDefaults.standard.stringArray(forKey: "disabled") ?? [])
+        if !UserDefaults.standard.bool(forKey: "directDefaultsV8") {
+            disabled.formUnion(catalog.sources.filter { $0.options.defaultOff == true }.map(\.id))
+            UserDefaults.standard.set(Array(disabled), forKey: "disabled")
+            UserDefaults.standard.set(true, forKey: "directDefaultsV8")
+        }
         if cached?.version == catalog.version { status = "上次可用清单" }
     }
 
@@ -128,7 +150,7 @@ final class Discovery {
         canLoadMore = false
         notice = nil
         matches = []
-        unstable = []
+        failures = [:]
     }
 
     func load(_ query: BrowseQuery, next: Bool = false, force: Bool = false) async {
@@ -147,8 +169,13 @@ final class Discovery {
         let groups = catalog.titleGroups ?? []
         let active = catalog.sources.filter {
             guard $0.status == "alive", $0.supported, !query.disabled.contains($0.id) else { return false }
-            if query.searching { return true }
-            return query.chart == .magnet ? ($0.kind == "magnet" && query.adult) : $0.kind == "jsonfeed"
+            if query.searching { return $0.kind != "csze" || query.adult }
+            switch query.chart {
+            case .magnet: return $0.magnetic && query.adult
+            case .direct, .featured: return $0.direct && (query.tag.isEmpty || query.tag == $0.kind)
+            case .latest where query.disabled.contains("kungal"): return $0.direct && (query.tag.isEmpty || query.tag == $0.kind)
+            default: return $0.kind == "jsonfeed"
+            }
         }
         guard !active.isEmpty else {
             notice = "未启用可用来源，请在设置中检查来源开关。"
@@ -162,7 +189,7 @@ final class Discovery {
                 if Task.isCancelled { last = nil }
             }
         }
-        let safeCache = !query.searching && !query.adult && active.count == 1 && query.chart != .magnet
+        let safeCache = !query.searching && !query.adult && active.count == 1 && active.first?.kind == "jsonfeed"
         let disk = URL.cachesDirectory.appending(path: "safe-works-\(query.version)-\(query.chart.rawValue)-\(query.tag).json")
         if !next && !query.searching {
             if !previous.isEmpty {
@@ -175,29 +202,33 @@ final class Discovery {
             do { try await Task.sleep(for: .milliseconds(400)) } catch { return }
         }
         guard generation == current, !Task.isCancelled else { return }
-        var succeeded = false
-        await withTaskGroup(of: (Source, [RemoteGame]?).self) { tasks in
+        await withTaskGroup(of: (Source, [RemoteGame], String?).self) { tasks in
             for source in active {
                 tasks.addTask {
-                    if query.searching {
-                        let keyword = source.kind == "magnet" ? group?.ggQuery ?? query.keyword : term
-                        let result = try? await source.provider.search(keyword: keyword, adult: query.adult)
-                        return (source, result)
-                    }
-                    let result = try? await source.provider.browse(query.chart, tag: query.tag,
-                                                                   page: requested, adult: query.adult)
-                    return (source, result)
+                    do {
+                        if query.searching {
+                            let keyword = source.magnetic ? group?.ggQuery ?? query.keyword : term
+                            var items = try await source.provider.search(keyword: keyword, adult: query.adult)
+                            if items.isEmpty, source.kind == "magnet", group != nil, keyword != term {
+                                items = try await source.provider.search(keyword: term, adult: query.adult)
+                            }
+                            return (source, items, nil)
+                        }
+                        let items = try await source.provider.browse(query.chart, tag: query.tag,
+                                                                    page: requested, adult: query.adult)
+                        return (source, items, nil)
+                    } catch { return (source, [], error.localizedDescription) }
                 }
             }
-            for await (source, games) in tasks {
+            for await (source, games, error) in tasks {
                 guard generation == current, !Task.isCancelled else { tasks.cancelAll(); return }
-                guard let games else { unstable.insert(source.id); continue }
-                succeeded = true
-                unstable.remove(source.id)
+                failures[source.id] = error
+                notice = failures.isEmpty ? nil : failures.values.sorted().joined(separator: "\n")
+                if error != nil { continue }
                 let existing = Set(fetched.map(\.id))
                 // The API's cover_sfw may still be marked suggestive. Do not auto-promote those covers.
                 let visible = games.compactMap { game -> RemoteGame? in
-                    guard !query.searching && !query.adult else { return game }
+                    guard !source.direct && !query.searching && !query.adult else { return game }
                     if game.work == true { return game.browseSafe == true ? game : nil }
                     var fallback = game
                     fallback.cover = nil
@@ -208,7 +239,7 @@ final class Discovery {
                 matches = Match.merge(fetched, groups: groups, term: term)
                 if !query.searching {
                     page = requested
-                    canLoadMore = (visible.isEmpty || !additions.isEmpty) && games.count >= (source.kind == "magnet" ? 50 : 24)
+                    canLoadMore = !source.direct && !games.isEmpty && (visible.isEmpty || !additions.isEmpty) && (source.magnetic || games.count >= 24)
                     if safeCache && requested == 1, let data = try? JSONEncoder().encode(visible) {
                         try? data.write(to: disk, options: .atomic)
                     }
@@ -216,8 +247,5 @@ final class Discovery {
             }
         }
         guard generation == current, !Task.isCancelled else { return }
-        if !succeeded || (matches.isEmpty && !unstable.isEmpty) {
-            notice = matches.isEmpty ? "来源暂时无法连接，请稍后重试。" : "刷新失败，暂时保留上次的作品。"
-        }
     }
 }

@@ -3,7 +3,7 @@ import SwiftUI
 struct RemoteInfo: View {
     @Environment(\.dismiss) private var dismiss
     let match: Match
-    let download: (String, URL) -> Void
+    let download: (String, URL, String?) -> Void
     @State private var selected = ""
     @State private var game: RemoteGame?
     @State private var editionID = ""
@@ -35,7 +35,7 @@ struct RemoteInfo: View {
                             Label("来源　\(item.source.name)", systemImage: "arrow.triangle.swap")
                         }
                     }
-                    if let url = item.siteURL {
+                    if !item.source.direct, let url = item.siteURL {
                         Link(destination: url) {
                             Label("前往\(item.source.name)原站获取", systemImage: "arrow.up.right.square")
                         }.accessibilityIdentifier("work-site")
@@ -49,7 +49,13 @@ struct RemoteInfo: View {
                         if let choice = edition {
                             editions(game.editions ?? [], current: choice)
                         }
-                        if let destination {
+                        if item.source.direct, let url = game.download.flatMap({ URL(string: $0) }) {
+                            Button {
+                                download(game.title, url, game.digest)
+                            } label: {
+                                Label("下载并自动导入", systemImage: "arrow.down.circle").frame(maxWidth: .infinity)
+                            }.mainAction().accessibilityIdentifier("direct-download")
+                        } else if let destination {
                             resolved(destination)
                         } else if game.work != true || edition != nil {
                             Button { Task { await resolve(game) } } label: {
@@ -124,7 +130,7 @@ struct RemoteInfo: View {
     private func resolved(_ destination: Destination) -> some View {
         switch destination {
         case .zip(let url):
-            Button("下载并导入", systemImage: "arrow.down") { download(item.game.title, url) }.mainAction()
+            Button("下载并导入", systemImage: "arrow.down") { download(item.game.title, url, game?.digest) }.mainAction()
         case .web(let url):
             Link("在浏览器打开 \(url.host ?? "来源")", destination: url)
             Text("若需手动获取，请在原站完成后从游戏库导入文件。").font(.footnote)

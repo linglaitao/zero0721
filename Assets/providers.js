@@ -119,5 +119,33 @@ var Parse = (() => {
         return toJSON({ url: urls.find(u => /\.zip(?:\?|$)/i.test(u)) || urls[0],
             code: value.extraction_code || "", password: value.archive_password || "" })
     }
-    return { key, searchGG, detail, magnetPath, magnet, feed, link, works, workSummary, editions, kunDownload }
+    function archive(html) {
+        const rows = []
+        for (const block of html.split(/<dt\b/i)) {
+            const match = block.match(/href="(\/if-archive\/games\/ink\/([^"/?#]+\.zip))">([^<]+)<\/a>/i)
+            if (!match || !/^[\w%+.'()~!&-]+$/i.test(match[2])) continue
+            const description = block.match(/<dd>\s*<p>([\s\S]*?)<\/p>/i)
+            const ifdb = block.match(/https:\/\/ifdb\.org\/viewgame\?id=([a-z0-9]+)/i)
+            const date = block.match(/class="Date">\[(.*?)\]/)
+            const summary = description ? clean(description[1]) : ""
+            const maker = summary.match(/\bby\s+([^.]+)/i)
+            rows.push({id:match[2], title:clean(match[3]).replace(/\.zip$/i,"").replace(/_/g," "),
+                path:match[1], cover:ifdb ? "https://ifdb.org/coverart?id=" + ifdb[1] : undefined, maker:maker ? maker[1] : "IF Archive", summary, year:date && date[1].slice(-4)})
+        }
+        if (!rows.length) throw Error("IF Archive 目录格式异常")
+        return toJSON(rows)
+    }
+    function csze(html) {
+        const rows = [], seen = new Set()
+        const re = /<a\b[^>]*href=["'](?:\.\/)?display\.php\?id=(\d+)["'][^>]*>([\s\S]*?)<\/a>/gi
+        for (let m; (m = re.exec(html)); ) {
+            const title = clean(m[2])
+            if (!title || seen.has(m[1])) continue
+            seen.add(m[1])
+            rows.push({id:m[1],title,path:"/view.php?id="+m[1]})
+        }
+        if (!rows.length && !/Torrent List/i.test(html)) throw Error("Csze 目录格式异常")
+        return toJSON(rows)
+    }
+    return { key, searchGG, detail, magnetPath, magnet, feed, link, works, workSummary, editions, kunDownload, archive, csze }
 })()

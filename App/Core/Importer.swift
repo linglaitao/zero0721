@@ -38,9 +38,33 @@ actor Importer {
                 }
             }
         }
+        // The Ink web exporter wraps compiled data in a single assignment.
+        // Accept only a complete JSON object. Never execute a downloaded script.
+        if detected == nil {
+            for path in paths.sorted() where path.lowercased().hasSuffix(".js") {
+                let input = try Paths.member(path, in: work)
+                guard (try input.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) <= 16_777_216 else { continue }
+                let handle = try FileHandle(forReadingFrom: input)
+                defer { try? handle.close() }
+                let prefix = String(decoding: try handle.read(upToCount: 120) ?? Data(), as: UTF8.self)
+                guard prefix.contains("storyContent"), prefix.contains("inkVersion") else { continue }
+                let source = try String(contentsOf: input, encoding: .utf8)
+                guard let start = source.range(of: #"^\s*(?:var|let|const)\s+storyContent\s*=\s*"#, options: .regularExpression) else { continue }
+                var json = source[start.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+                if json.hasSuffix(";") { json.removeLast() }
+                let data = Data(json.utf8)
+                guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      object["inkVersion"] is Int, object["root"] is [Any] else { continue }
+                let name = path + ".ink.json"
+                try data.write(to: Paths.member(name, in: work), options: .withoutOverwriting)
+                detected = (.ink, name)
+                break
+            }
+        }
         guard let (engine, entry) = detected else { throw AppIssue("没有找到支持的游戏文件，请选择完整目录或 ZIP。") }
         let file = try Paths.member(entry, in: work)
-        let directory = file.deletingLastPathComponent()
+        let parent = file.deletingLastPathComponent()
+        let directory = engine == .suika ? parent.deletingLastPathComponent() : parent
         let manifest = directory.appending(path: "game.json")
         var meta = Metadata()
         if fm.fileExists(atPath: manifest.path) {

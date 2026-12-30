@@ -6,10 +6,10 @@
 
 ## 第一次运行
 
-1. 打开「发现」浏览热门、最新、高分和分类封面。搜索「千恋万花」或「魔女的夜宴」，点开封面查看简介和获取入口。[搜索说明和验收步骤](docs/交接.md)
-2. 在「游戏库」点「从文件导入」或右上角的加号，选择自己有权使用的文件夹、ZIP 或编译后的 Ink JSON。也可在下载页添加 HTTPS ZIP 直链，完成校验后自动导入。
-3. 点开已安装的作品。能运行的 Ink 作品会显示「开始游戏」。轻触画面或对白继续，在菜单里可以存档、读档、切换大号对白和重新开始。
-4. 导入多部作品后横置手机可进入 Cover Flow。滑动切换或点两侧，点中央封面进入详情。
+1. 在「发现」的 Suika2 分类打开《零点之后》，点「下载并自动导入」。也可把 [midnight.zip](Catalog/midnight.zip) 从「文件」导入。作品独立托管，IPA 不预装游戏。
+2. 下载完成后直接点「开始游戏」。在天文台场景轻触推进，选方向，菜单可存档和读档。游戏库卡片、详情和横屏封面流显示累计前台游玩时长。
+3. 进入「设置」选择跟随系统、浅色或深色。长按游戏卡片或在详情点垃圾桶，确认后删除安装文件和记录。已有存档可选择保留。
+4. 默认启用直链和磁力来源。搜索「千恋万花」「魔女的夜宴」会向 GGBases 查询对应标题。选择版本后可复制磁力，外部客户端处理种子。鲲的站内搜索和网盘资源需在设置中单独打开。
 
 ## 编译与测试
 
@@ -37,11 +37,11 @@ open Zero0721.xcodeproj
 | 功能 | 实现与限制 |
 | --- | --- |
 | 游戏库 | SwiftData 保存元数据、分类、版本、收藏、启动次数与上次游玩时间。支持搜索、筛选、列表和网格。再次导入会新增独立副本。 |
-| 作品运行 | 通过 JavaScriptCore 运行随包的 inkjs 2.4.1。支持已编译 Ink JSON、静态场景、对白、选择和每部一个本地存档。脚本源码需先编译。外部函数、专用插件、音视频演出未适配。 |
-| 格式识别 | Ren’Py、ONScripter、Suika2、KiriKiri 仅识别文件特征，暂不能启动。Ink 也必须成功读取首帧才能启用启动按钮。 |
-| 发现 | 鲲作品榜单、分类与全站作品搜索。GGBases 并发匹配已知标题，开启未分级列表后可独立浏览。按作品汇总来源，按版本选择资源。磁力复制到外部客户端。NekoGAL、Discuz 仅有模板。 |
-| 下载 | 直连 HTTPS ZIP，后台 URLSession，进度、暂停、继续、取消、重试、CRC 和可选 SHA-256、自动入库。续传取决于系统与服务端。网盘需外部操作。无内置 BT、RAR、7z 或加密 ZIP 解包。 |
-| 界面 | 竖屏四个标签页，游戏库横屏 Cover Flow。iOS 26 使用系统玻璃导航和按钮，较早版本使用原生边框按钮。支持深浅外观、动态字体和减少动态效果。 |
+| 作品运行 | 主引擎采用 Suika2 原生脚本核心，支持单入口对白、背景、单立绘、选择、数值变量和跳转。SwiftUI 呈现场景，暂不支持完整音视频、转场、跨脚本和插件。Ink 作为轻量剧情核心，支持已编译 JSON 和部分标准 Web 导出包。 |
+| 格式识别 | Ren’Py、ONScripter、KiriKiri 仅识别格式。导入会尝试读取首帧，后续出现不支持的指令仍可能停止。 |
+| 发现 | 项目直链目录、IF Archive 的 Ink ZIP、GGBases 搜索与磁力、Csze 游戏区近期标题及磁力。鲲可选。TouchGal 仅原站入口，官方元数据接口不提供下载地址。 |
+| 下载 | 后台 URLSession、进度、暂停续传、取消、CRC、可选 SHA-256、ZIP 自动解压入库。支持 Live Activity、灵动岛和下载后启动。无内置 BT、分卷、加密 ZIP、RAR 或 7z。|
+| 界面 | 四个标签页，三档外观，横屏封面流移植自 [ashishgogula/coverflow](https://github.com/ashishgogula/coverflow)。iOS 26 使用系统玻璃材质。|
 
 ## 代码位置
 
@@ -49,10 +49,12 @@ open Zero0721.xcodeproj
 - `App/Core` 管理 SwiftData、目录复制、导入和元数据。
 - `App/DownloadSystem` 管理后台传输、校验与 ZIPFoundation 解压。
 - `App/SourceProviders` 与 `Assets/providers.js` 负责来源配置、网络调度和解析。域名与功能状态在 [sources.json](sources.json) 维护。
-- `App/EngineRuntime` 与 `Assets/player.js` 处理引擎匹配、脚本执行及存档。[架构决策和扩展方法](docs/架构.md) 说明了如何新增作品、引擎和来源。
+- App/EngineRuntime、Native/Suika 和 Assets/player.js 处理引擎和存档。[架构决策](docs/架构.md) 及 [交接记录](docs/交接.md) 包含实现边界。
 
 ## 许可与数据
 
 本项目以 [MIT](LICENSE) 开源，基础功能免费。只导入或获取有权使用的内容。第三方站点的内容、授权和可用性由各站负责。应用不预装游戏。打开「发现」会向已启用的榜单来源请求作品，封面由对应图片主机提供。输入的搜索词或对应译名会发送到已启用的搜索站点，可在设置分别关闭。启动时从本仓库读取来源清单。游戏与存档保留在设备应用目录。
 
 [inkjs](https://github.com/y-lohse/inkjs) 使用 [MIT](Assets/Ink-LICENSE.md)，[ZIPFoundation](https://github.com/weichsel/ZIPFoundation) 使用 [MIT](Assets/ZIP-LICENSE.md)。应用图标由项目方提供，原图保存在 Assets/AppIcon-source.jpg。
+
+Suika2 和 Cover Flow 的许可分别见 [Suika-LICENSE](Assets/Suika-LICENSE.md)、[CoverFlow-LICENSE](Assets/CoverFlow-LICENSE.md)。签名时需同时签署主应用和 PlugIns/DownloadIsland.appex，保留扩展标识前缀关系。

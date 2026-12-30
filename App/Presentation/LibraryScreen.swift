@@ -15,6 +15,7 @@ struct LibraryScreen: View {
     @State private var pendingLaunch: Game?
     @State private var playing: Game?
     @State private var testing = false
+    @State private var removal: Game?
 
     private var visible: [Game] {
         let results = games.filter { game in
@@ -81,6 +82,7 @@ struct LibraryScreen: View {
             GameInfo(game: game) { pendingLaunch = game; detail = nil }
         }
         .fullScreenCover(item: $playing) { game in PlayerScreen(game: game) }
+        .modifier(RemoveGameDialog(game: $removal))
         .overlay {
             if library.busy > 0 {
                 ProgressView("正在导入").padding(24).background(.background, in: .rect(cornerRadius: 20))
@@ -136,6 +138,9 @@ struct LibraryScreen: View {
                                     GameTile(game: game, row: rows, chosen: game.key == library.selected)
                                 }
                                 .buttonStyle(.plain).id(game.key)
+                                .contextMenu {
+                                    Button("删除游戏", systemImage: "trash", role: .destructive) { removal = game }
+                                }
                                 .accessibilityIdentifier("game-" + game.key.uuidString)
                             }
                         }
@@ -197,6 +202,8 @@ private struct GameTile: View {
                     if game.favorite { Image(systemName: "heart.fill").foregroundStyle(.tint).accessibilityLabel("已收藏") }
                 }
                 Text(game.studio).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                Text(game.playtime).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("playtime")
                 Label(game.status, systemImage: game.problem == nil ? "checkmark.circle" : "info.circle")
                     .font(.caption).foregroundStyle(.secondary)
             }.frame(maxWidth: .infinity, alignment: .leading)
@@ -209,6 +216,7 @@ struct GameInfo: View {
     @Environment(\.dismiss) private var dismiss
     let game: Game
     let launch: () -> Void
+    @State private var removal: Game?
 
     var body: some View {
         NavigationStack {
@@ -217,6 +225,8 @@ struct GameInfo: View {
                     Artwork(url: game.cover, title: game.title, maxPixel: 1300)
                         .aspectRatio(1.6, contentMode: .fit).clipShape(.rect(cornerRadius: 20))
                     Text(game.title).font(.largeTitle.bold()).fontDesign(.serif)
+                    Label(game.playtime, systemImage: "clock").font(.headline.monospacedDigit())
+                        .accessibilityIdentifier("game-time")
                     Text("\(game.studio) · \(game.category) · \(game.version)").foregroundStyle(.secondary)
                     if !game.synopsis.isEmpty { Text(game.synopsis) }
                     if let issue = game.problem {
@@ -241,7 +251,43 @@ struct GameInfo: View {
                         library.persist()
                     }.sensoryFeedback(.selection, trigger: game.favorite)
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("删除游戏", systemImage: "trash", role: .destructive) { removal = game }
+                        .accessibilityIdentifier("remove-game")
+                }
             }
+            .modifier(RemoveGameDialog(game: $removal, after: { dismiss() }))
         }
+    }
+}
+
+private struct RemoveGameDialog: ViewModifier {
+    @Environment(Library.self) private var library
+    @Environment(Downloads.self) private var downloads
+    @Binding var game: Game?
+    var after: () -> Void = {}
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog("删除游戏？", isPresented: Binding(
+            get: { game != nil }, set: { if !$0 { game = nil } }
+        ), titleVisibility: .visible, presenting: game) { target in
+            let hasSave = FileManager.default.fileExists(atPath: target.saveURL.path)
+            Button(hasSave ? "删除游戏，保留存档" : "确认删除", role: .destructive) { remove(target, false) }
+            if hasSave {
+                Button("同时删除游戏和存档", role: .destructive) { remove(target, true) }
+            }
+            Button("取消", role: .cancel) {}
+        } message: { target in
+            Text("将移除《\(target.title)》的安装文件和游戏库记录。原始导入文件不受影响。")
+        }
+    }
+
+    private func remove(_ game: Game, _ includingSave: Bool) {
+        do {
+            let id = game.key
+            try library.remove(game, includingSave: includingSave)
+            if let job = downloads.jobs.first(where: { $0.id == id && $0.phase == .done }) { downloads.remove(job) }
+            after()
+        } catch { library.message = error.localizedDescription }
     }
 }

@@ -54,7 +54,7 @@ def project():
 
 def swift():
     parser = Parser(Language(tree_sitter_swift.language()))
-    files = [p for folder in ["App", "Tests", "UITests"] for p in Path(folder).rglob("*.swift")]
+    files = [p for folder in ["App", "Shared", "Island", "Tests", "UITests"] for p in Path(folder).rglob("*.swift")]
     for path in files:
         body = path.read_bytes()
         tree = parser.parse(body)
@@ -82,6 +82,15 @@ def assets():
         assert all(host.startswith("https://") for host in src["hosts"] + src["mirrors"])
     assert sources["ggbases"]["options"]["nsfw"] is True
     assert sources["kungal"]["options"]["includeNSFW"] is False
+    assert sources["kungal"]["options"]["defaultOff"] is True
+    assert sources["ggbases"]["options"]["timeout"] == 15
+    assert sources["ifarchive"]["auth"] == "none" and sources["csze"]["auth"] == "none"
+    item = json.loads(read("Catalog/index.json"))[0]
+    assert hashlib.sha256(Path("Catalog/midnight.zip").read_bytes()).hexdigest() == item["digest"]
+    with zipfile.ZipFile("Catalog/midnight.zip") as z:
+        assert z.testzip() is None
+        for name in z.namelist():
+            assert z.read(name) == (Path("Catalog") / Path(name).name).read_bytes()
     icon = Path("Assets/Art.xcassets/AppIcon.appiconset/Icon.png").read_bytes()
     assert struct.unpack(">II", icon[16:24]) == (1024, 1024) and icon[25] == 2
     for path in Path("Assets").rglob("Contents.json"):
@@ -97,6 +106,10 @@ def assets():
     print("PASS source catalog, icon, isolated test ZIP, SHA-256 and pinned inkjs")
 
 def tools(strict):
+    if os.name == "nt" and Path(".local/zig/ziglang/zig.exe").exists():
+        files = ["Native/S2Bridge.c", "tools/test_suika.c"] + [str(p) for p in Path("Native/Suika").glob("*.c")]
+        subprocess.run([".local/zig/ziglang/zig.exe", "cc", "-std=gnu11", "-O1", *files, "-o", ".local/suikatest.exe"], check=True)
+        subprocess.run([".local/suikatest.exe"], check=True)
     skill = Path.home() / ".dsh/skills/liquid-glass/scripts/check_glass.py"
     lint = ROOT / ".local/actionlint.exe"
     actionlint = shutil.which("actionlint") or (str(lint) if lint.exists() else None)

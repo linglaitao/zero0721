@@ -1,10 +1,13 @@
 import SwiftUI
 
 private enum Genre: String, CaseIterable {
+    case native = "direct", ink = "ifarchive"
     case all = "", romance = "84", fantasy = "55", sweet = "7944", branching = "986", comedy = "1323"
 
     var label: String {
         switch self {
+        case .native: return "Suika2"
+        case .ink: return "Ink"
         case .all: return "全部"
         case .romance: return "恋爱"
         case .fantasy: return "奇幻"
@@ -22,7 +25,7 @@ struct DiscoverScreen: View {
     @Binding var tab: SectionTab
     @State private var keyword = DiscoverScreen.initialQuery
     @State private var selection: Match?
-    @State private var chart = Chart.popular
+    @State private var chart = Chart.featured
     @State private var genre = Genre.all
 
     private static var initialQuery: String {
@@ -35,16 +38,21 @@ struct DiscoverScreen: View {
     }
 
     private var charts: [Chart] {
-        var list: [Chart] = [.popular, .latest, .rating]
+        var list: [Chart] = model.disabled.contains("kungal") ? [.featured, .latest] : [.direct, .popular, .latest, .rating]
         if model.adult && model.catalog.sources.contains(where: {
-            $0.kind == "magnet" && $0.status == "alive" && !model.disabled.contains($0.id)
+            $0.magnetic && $0.status == "alive" && !model.disabled.contains($0.id)
         }) { list.append(.magnet) }
         return list
     }
 
+    private var genres: [Genre] {
+        if model.disabled.contains("kungal") || chart == .direct || chart == .featured { return [.all, .native, .ink] }
+        return [.all, .romance, .fantasy, .sweet, .branching, .comedy]
+    }
+
     private var query: BrowseQuery {
-        let effective = charts.contains(chart) ? chart : .popular
-        return BrowseQuery(input: keyword, chart: effective, tag: effective == .magnet ? "" : genre.rawValue,
+        let effective = charts.contains(chart) ? chart : (charts.first ?? .featured)
+        return BrowseQuery(input: keyword, chart: effective, tag: effective == .magnet || !genres.contains(genre) ? "" : genre.rawValue,
                            adult: model.adult, disabled: model.disabled, version: model.catalog.version)
     }
 
@@ -93,8 +101,8 @@ struct DiscoverScreen: View {
             }
             .task(id: request) { await model.load(request) }
             .sheet(item: $selection) { match in
-                RemoteInfo(match: model.matches.first(where: { $0.id == match.id }) ?? match) { name, url in
-                    downloads.enqueue(name: name, url: url)
+                RemoteInfo(match: model.matches.first(where: { $0.id == match.id }) ?? match) { name, url, digest in
+                    downloads.enqueue(name: name, url: url, digest: digest)
                     selection = nil
                     tab = .downloads
                 }
@@ -109,13 +117,14 @@ struct DiscoverScreen: View {
             }
             .pickerStyle(.segmented)
             .onChange(of: charts, initial: true) { _, options in
-                if !options.contains(chart) { chart = .popular }
+                if !options.contains(chart) { chart = options.first ?? .featured }
             }
+            .onChange(of: chart) { _, _ in genre = .all }
             .sensoryFeedback(.selection, trigger: chart)
             if query.chart != .magnet {
                 ScrollView(.horizontal) {
                     HStack(spacing: 8) {
-                        ForEach(Genre.allCases, id: \.self) { item in
+                        ForEach(genres, id: \.self) { item in
                             Button {
                                 genre = item
                             } label: {
@@ -166,6 +175,7 @@ struct DiscoverScreen: View {
                         CatalogTile(game: match.first, source: match.availableSources[0].source.name)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(match.first.title)
                     .accessibilityIdentifier("work-" + match.availableSources[0].id)
                 }
             }
@@ -190,7 +200,11 @@ private struct CatalogTile: View {
             RemoteImage(url: game.cover, title: game.title, onReady: { rendered = true })
                 .aspectRatio(0.71, contentMode: .fit)
                 .overlay(alignment: .bottomTrailing) {
-                    if let score = game.score {
+                    if game.download != nil {
+                        Label("直链", systemImage: "arrow.down").font(.caption2.bold()).foregroundStyle(.white)
+                            .padding(.horizontal, 7).padding(.vertical, 4)
+                            .background(.black.opacity(0.68), in: .capsule).padding(6)
+                    } else if let score = game.score {
                         Label(score, systemImage: "star.fill").font(.caption2.bold()).foregroundStyle(.white)
                             .padding(.horizontal, 7).padding(.vertical, 4)
                             .background(.black.opacity(0.74), in: .capsule).padding(6)

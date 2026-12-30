@@ -13,6 +13,7 @@ enum Engine: String, Sendable {
         func first(_ test: (String) -> Bool) -> String? {
             files.first { test($0.lowercased()) }
         }
+        if let entry = first({ ("/" + $0).hasSuffix("/txt/init.txt") }) { return (.suika, entry) }
         if let entry = first({ $0.hasSuffix(".ink.json") }) { return (.ink, entry) }
         if let entry = first({ $0.hasSuffix(".rpy") || $0.hasSuffix(".rpyc") || $0.hasSuffix(".rpa") }) {
             return (.renpy, entry)
@@ -31,6 +32,7 @@ enum Engine: String, Sendable {
 
     func runtime() throws -> any Runtime {
         switch self {
+        case .suika: return SuikaRuntime()
         case .ink: return InkRuntime()
         default: throw AppIssue("识别为 \(rawValue) 格式，当前没有匹配的运行核心。")
         }
@@ -43,6 +45,7 @@ struct Frame: Codable, Equatable, Sendable {
     let bg: String
     let choices: [String]
     let ended: Bool
+    var character: String? = nil
 }
 
 protocol Runtime: Actor {

@@ -10,13 +10,17 @@ struct Source: Codable, Identifiable, Sendable {
         var feed: String?
         var downloadPath: String?
         var nsfw: Bool?
+        var defaultOff: Bool?
+        var timeout: Double?
     }
     let id, name, kind, auth: String
     let hosts, mirrors: [String]
     let priority: Int
     let status: String
     let options: Options
-    var supported: Bool { ["magnet", "jsonfeed"].contains(kind) && auth == "none" }
+    var supported: Bool { ["magnet", "jsonfeed", "direct", "ifarchive", "csze"].contains(kind) && auth == "none" }
+    var direct: Bool { kind == "direct" || kind == "ifarchive" }
+    var magnetic: Bool { kind == "magnet" || kind == "csze" }
 }
 
 struct Edition: Codable, Identifiable, Sendable {
@@ -39,6 +43,7 @@ struct RemoteGame: Codable, Sendable {
     var editions: [Edition]?
     var selectedResource: String?
     var textOnly: Bool?
+    var digest: String?
 
     var subtitle: String {
         [maker, year].compactMap { $0 }.joined(separator: " · ")
@@ -51,6 +56,7 @@ struct Listing: Identifiable, Sendable {
     var id: String { source.id + "/" + game.id }
     var siteURL: URL? {
         guard let host = source.hosts.first else { return nil }
+        if source.direct { return URL(string: host + (source.options.browsePath ?? "/")) }
         if source.kind == "magnet" {
             return URL(string: host + (source.options.viewPath ?? "/view.so") + "?id=" + game.id)
         }
@@ -84,6 +90,12 @@ struct Match: Identifiable, Sendable {
                         (original.count >= 4 && base.contains(original))
                 }
                 if known == nil, let related { key = related.id }
+                if let alias, record.textOnly != true {
+                    let original = record.title
+                    record.title = alias.1
+                    record.original = original
+                    record.cover = groups.first { $0.title == alias.1 }?.cover ?? record.cover
+                }
                 if record.textOnly == true {
                     // The unclassified index can supplement a known title, never supply unfiltered artwork.
                     guard let safeTitle = alias?.1 ?? related?.first.title else { continue }
@@ -125,8 +137,8 @@ actor Transport {
 
     init() {
         let config = URLSessionConfiguration.ephemeral
-        config.timeoutIntervalForRequest = 10
-        config.timeoutIntervalForResource = 16
+        config.timeoutIntervalForRequest = 15
+        config.timeoutIntervalForResource = 25
         config.httpMaximumConnectionsPerHost = 2
         session = URLSession(configuration: config)
     }
@@ -136,13 +148,13 @@ actor Transport {
         let url: URL
     }
 
-    func send(_ url: URL, source: String, referer: URL? = nil, post: Bool = false) async throws -> Page {
+    func send(_ url: URL, source: String, referer: URL? = nil, post: Bool = false, timeout: Double = 15) async throws -> Page {
         while let slot = slots[source], slot > ContinuousClock.now {
             try await ContinuousClock().sleep(until: slot)
         }
         try Task.checkCancellation()
         slots[source] = ContinuousClock.now.advanced(by: .seconds(1))
-        var request = URLRequest(url: url, timeoutInterval: 10)
+        var request = URLRequest(url: url, timeoutInterval: timeout)
         if post {
             request.httpMethod = "POST"
             request.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -154,6 +166,9 @@ actor Transport {
             request.setValue("XMLHttpRequest", forHTTPHeaderField: "X-Requested-With")
         }
         let (data, response) = try await session.data(for: request)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            throw AppIssue("HTTP \(http.statusCode)" + (http.statusCode == 403 ? " · 站点拒绝访问或要求验证" : ""))
+        }
         guard let http = response as? HTTPURLResponse, 200..<300 ~= http.statusCode,
               let final = http.url, final.scheme == "https", data.count <= 4_000_000,
               let text = String(data: data, encoding: .utf8) else {
@@ -168,6 +183,8 @@ extension GameSourceProvider {
 
     func request<T>(path: String, query: [URLQueryItem] = [], post: Bool = false,
                     parse: (Transport.Page) throws -> T) async throws -> T {
+        var reason = "响应格式异常"
+        let timeout = min(20, max(5, source.options.timeout ?? 10))
         for host in source.hosts + source.mirrors {
             do {
                 guard var parts = URLComponents(string: host), path.hasPrefix("/"), !path.hasPrefix("//") else {
@@ -176,10 +193,26 @@ extension GameSourceProvider {
                 parts.path = path
                 parts.queryItems = query.isEmpty ? nil : query
                 guard let url = parts.url, url.scheme == "https" else { throw URLError(.badURL) }
-                return try parse(try await Transport.shared.send(url, source: source.id, post: post))
-            } catch { try Task.checkCancellation() }
+                return try parse(try await Transport.shared.send(url, source: source.id, post: post, timeout: timeout))
+            } catch {
+                try Task.checkCancellation()
+                reason = Self.reason(error, timeout: timeout)
+            }
         }
-        throw AppIssue("\(source.name) 暂时不可用，请稍后再试或切换来源。")
+        throw AppIssue("\(source.name) · \(reason)")
+    }
+
+    static func reason(_ error: Error, timeout: Double) -> String {
+        if let url = error as? URLError {
+            switch url.code {
+            case .timedOut: return "连接超时（\(Int(timeout)) 秒）"
+            case .notConnectedToInternet: return "网络未连接"
+            case .cannotFindHost, .dnsLookupFailed: return "无法解析域名"
+            case .cannotConnectToHost: return "无法连接服务器"
+            default: return url.localizedDescription
+            }
+        }
+        return error is DecodingError ? "站点数据格式异常" : error.localizedDescription
     }
 
     func decode(_ method: String, _ arguments: [String]) throws -> [RemoteGame] {
@@ -192,7 +225,16 @@ struct MagnetProvider: GameSourceProvider {
     let source: Source
 
     func search(keyword: String, adult: Bool) async throws -> [RemoteGame] {
-        try await list(keyword, page: 0, adult: adult)
+        for term in TitleGroup.terms(keyword) {
+            let found = try await list(term, page: 0, adult: adult)
+            if !found.isEmpty {
+                if term == keyword || TitleGroup.key(term) == TitleGroup.key(keyword) { return found }
+                let normalized = TitleGroup.key(keyword)
+                let exact = found.filter { TitleGroup.key($0.title).contains(normalized) }
+                if !exact.isEmpty { return exact }
+            }
+        }
+        return []
     }
 
     func browse(_ chart: Chart, tag: String, page: Int, adult: Bool) async throws -> [RemoteGame] {
@@ -344,6 +386,8 @@ extension Source {
         switch kind {
         case "magnet": return MagnetProvider(source: self)
         case "jsonfeed": return FeedProvider(source: self)
+        case "ifarchive", "direct": return DirectProvider(source: self)
+        case "csze": return CszeProvider(source: self)
         case "discuz": return DiscuzTemplate(source: self)
         default: return ArchiveTemplate(source: self)
         }

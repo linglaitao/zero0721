@@ -56,16 +56,12 @@ final class FlowTests: XCTestCase {
             let tab = app.tabBars.buttons["发现"]
             XCTAssertTrue(tab.waitForExistence(timeout: 30))
             tab.tap()
-            let work = app.buttons["work-kungal/" + id]
-            let appeared = work.waitForExistence(timeout: 24)
+            let work = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'work-ggbases/'")).firstMatch
+            let appeared = work.waitForExistence(timeout: 38)
             capture("search-" + id)
-            if !appeared, app.staticTexts["catalog-notice"].exists {
-                throw XCTSkip("实时来源连接失败，保留截图。")
-            }
-            let fallback = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'work-ggbases/'")).firstMatch
-            let card = appeared ? work : fallback
-            XCTAssertTrue(card.exists, query)
-            card.tap()
+            XCTAssertTrue(appeared, query)
+            XCTAssertTrue(work.label.replacingOccurrences(of: "＊", with: "").contains(query))
+            work.tap()
             let site = app.descendants(matching: .any)["work-site"]
             XCTAssertTrue(site.waitForExistence(timeout: 12))
             let resolved = app.buttons["resolve"].waitForExistence(timeout: 25)
@@ -73,6 +69,45 @@ final class FlowTests: XCTestCase {
             XCTAssertTrue(resolved || site.exists, query)
             app.terminate()
         }
+    }
+
+    func testDirectInstallAndDelete() throws {
+        continueAfterFailure = false
+        let app = launch()
+        let discover = app.tabBars.buttons["发现"]
+        XCTAssertTrue(discover.waitForExistence(timeout: 30))
+        discover.tap()
+        let card = app.buttons["work-direct/midnight"]
+        XCTAssertTrue(card.waitForExistence(timeout: 35))
+        card.tap()
+        let button = app.buttons["direct-download"]
+        XCTAssertTrue(button.waitForExistence(timeout: 12))
+        capture("direct-zip")
+        button.tap()
+        let play = app.buttons["download-launch"].firstMatch
+        XCTAssertTrue(play.waitForExistence(timeout: 70))
+        capture("import-complete")
+        play.tap()
+        let line = app.buttons["dialogue"]
+        XCTAssertTrue(line.waitForExistence(timeout: 12))
+        XCTAssertTrue(line.label.contains("天文台"))
+        capture("suika2")
+        app.buttons["exit"].tap()
+        let library = app.tabBars.buttons["游戏库"]
+        XCTAssertTrue(library.waitForExistence(timeout: 10))
+        library.tap()
+        let tile = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'game-'")).firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 12))
+        capture("played")
+        tile.tap()
+        let remove = app.buttons["remove-game"]
+        XCTAssertTrue(remove.waitForExistence(timeout: 10))
+        remove.tap()
+        let confirm = app.buttons["确认删除"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        confirm.tap()
+        XCTAssertTrue(app.buttons["select-file"].waitForExistence(timeout: 14))
+        capture("removed")
     }
 
     func testRotationAndTabs() {
@@ -117,6 +152,15 @@ final class FlowTests: XCTestCase {
                 }
             }
             capture(tab)
+            if tab == "设置" {
+                for mode in ["深色", "浅色", "跟随系统"] {
+                    let option = app.segmentedControls.buttons[mode].firstMatch
+                    XCTAssertTrue(option.waitForExistence(timeout: 8))
+                    option.tap()
+                    XCTAssertTrue(app.navigationBars["设置"].waitForExistence(timeout: 6))
+                    capture("appearance-" + mode)
+                }
+            }
         }
         // Re-enter the populated grid and leave it while cached thumbnails are being attached.
         app.tabBars.buttons["发现"].tap()

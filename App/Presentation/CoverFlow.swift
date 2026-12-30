@@ -1,5 +1,31 @@
 import SwiftUI
 
+// SwiftUI port of ashishgogula/coverflow 0b28b27 (MIT, see CoverFlow-LICENSE).
+// Interpolate the relative index itself so the rotation and depth curves also run during snapping.
+private struct CoverTransform: AnimatableModifier {
+    var position: CGFloat
+    let gap: CGFloat
+    let spacing: CGFloat
+    let reduced: Bool
+    var animatableData: CGFloat {
+        get { position }
+        set { position = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let distance = abs(position)
+        let x = min(1, distance) * gap + max(0, distance - 1) * spacing
+        let angle = reduced ? 0.0 : -50.0 * Double(max(-1, min(1, position * 2)))
+        let z = reduced ? CGFloat.zero : -min(200, distance * 400)
+        let scale = 1000 / (1000 - z)
+        content
+            .brightness(-Double(min(0.5, distance)) * 0.58)
+            .rotation3DEffect(.degrees(angle), axis: (x: 0, y: 1, z: 0), perspective: 0.46)
+            .scaleEffect(scale)
+            .offset(x: (position < 0 ? -x : x) * scale)
+    }
+}
+
 struct CoverFlow: View {
     let games: [Game]
     let open: (Game) -> Void
@@ -14,12 +40,12 @@ struct CoverFlow: View {
     var body: some View {
         GeometryReader { geo in
             if !games.isEmpty {
-                let height = max(96, geo.size.height - 72)
+                let height = max(96, (geo.size.height - 58) * 0.84)
                 let width = height * 0.72
-                let step = width * 0.9
-                let offset = reduced ? 0 : max(-1, min(1, drag / step))
+                let step = min(geo.size.width * 0.32, height * 0.96)
+                let offset = reduced ? 0 : max(CGFloat(index + 1 - games.count), min(CGFloat(index), drag / (step * 0.8)))
                 let current = games[index]
-                let cards = games.enumerated().filter { abs($0.offset - index) <= 4 }
+                let cards = games.enumerated().filter { abs(CGFloat($0.offset - index) + offset) <= 6 }
                 ZStack {
                     if !opaque {
                         Artwork(url: current.cover, title: current.title, maxPixel: 128)
@@ -29,17 +55,22 @@ struct CoverFlow: View {
                         ZStack {
                             ForEach(cards, id: \.element.key) { position, game in
                                 let distance = CGFloat(position - index) + offset
-                                let amount = min(1, abs(distance))
-                                Artwork(url: game.cover, title: game.title, onReady: { _ = loaded.insert(game.key) })
-                                .frame(width: width, height: height)
-                                .overlay(Color.black.opacity(amount * 0.35))
-                                .clipShape(.rect(cornerRadius: 14))
-                                .shadow(color: .black.opacity(0.22), radius: 12, y: 8)
-                                .scaleEffect(1 - amount * 0.18)
-                                .rotation3DEffect(.degrees(reduced ? 0 : Double(max(-1, min(1, distance))) * -54),
-                                                  axis: (x: 0, y: 1, z: 0), perspective: 0.72)
-                                .offset(x: step * (distance * 0.55 + max(-1, min(1, distance)) * 0.45))
-                                .zIndex(5 - Double(abs(distance)))
+                                let cover = Artwork(url: game.cover, title: game.title, onReady: { _ = loaded.insert(game.key) })
+                                    .frame(width: width, height: height)
+                                    .clipShape(.rect(cornerRadius: 10))
+                                cover
+                                    .shadow(color: .black.opacity(0.26), radius: 10, y: 6)
+                                    .overlay(alignment: .bottom) {
+                                        if !opaque {
+                                            cover.scaleEffect(x: 1, y: -1)
+                                                .mask(LinearGradient(colors: [.white.opacity(0.38), .clear], startPoint: .top,
+                                                                     endPoint: UnitPoint(x: 0.5, y: 0.18)))
+                                                .offset(y: height + 3)
+                                                .accessibilityHidden(true)
+                                        }
+                                    }
+                                    .modifier(CoverTransform(position: distance, gap: step, spacing: step * 0.4, reduced: reduced))
+                                    .zIndex(1000 - Double(abs(distance)) * 10)
                             }
                         }
                         .frame(maxWidth: .infinity).frame(height: height)
@@ -57,12 +88,13 @@ struct CoverFlow: View {
                                     choose(index + (direction == .increment ? 1 : -1))
                                 }
                         }
+                        Spacer().frame(height: height * 0.07)
                         HStack(spacing: 12) {
                             Button("上一部", systemImage: "chevron.left") { choose(index - 1) }
                                 .frame(minWidth: 44, minHeight: 44).disabled(index == 0)
                             VStack(spacing: 2) {
                                 Text(current.title).font(.headline).lineLimit(1)
-                                Text("\(index + 1) / \(games.count)   ·   \(current.status)")
+                                Text("\(index + 1) / \(games.count)   ·   \(current.playtime)")
                                     .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                                     .accessibilityIdentifier("position")
                             }.frame(maxWidth: 280)
@@ -84,25 +116,26 @@ struct CoverFlow: View {
             .onEnded { value in
                 let dx = value.translation.width
                 let dy = value.translation.height
-                let predicted = value.predictedEndTranslation.width
+                let projected = CGFloat(index) - dx / (step * 0.8) - value.velocity.width * 0.002
                 if abs(dx) < 10 && abs(dy) < 10 {
                     let x = value.startLocation.x - span / 2
                     if abs(x) < width / 2 {
                         open(games[index])
                     } else {
-                        let count = max(1, Int(((abs(x) / step - 0.45) / 0.55).rounded()))
+                        let count = max(1, Int((1 + (abs(x) * 1.2 / step - 1) / 0.4).rounded()))
                         choose(index + (x < 0 ? -count : count))
                     }
-                } else if abs(dx) > abs(dy), max(abs(dx), abs(predicted)) > step * 0.2 {
-                    choose(index + (dx < 0 ? 1 : -1))
+                } else if abs(dx) > abs(dy) {
+                    choose(Int(projected.rounded()))
                 }
             }
     }
 
     private func choose(_ position: Int) {
-        guard games.indices.contains(position) else { return }
-        withAnimation(reduced ? nil : .spring(duration: 0.4, bounce: 0.16)) {
-            library.selected = games[position].key
+        guard !games.isEmpty else { return }
+        let target = min(games.count - 1, max(0, position))
+        withAnimation(reduced ? nil : .interpolatingSpring(mass: 1, stiffness: 150, damping: 30, initialVelocity: 0)) {
+            library.selected = games[target].key
         }
     }
 }

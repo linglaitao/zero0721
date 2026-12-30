@@ -1,8 +1,98 @@
 import XCTest
 import SwiftData
+import ActivityKit
 @testable import Zero0721
 
 final class IntegrationTests: XCTestCase {
+    func testSearchTermsAndDefaults() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "sources", withExtension: "json"))
+        let catalog = try Catalog.parse(Data(contentsOf: url))
+        let enabled = catalog.sources.filter { $0.supported && $0.options.defaultOff != true }
+        XCTAssertTrue(enabled.allSatisfy { $0.direct || $0.magnetic })
+        XCTAssertEqual(enabled.count, 4)
+        XCTAssertTrue(TitleGroup.terms("千恋万花").contains("千恋"))
+        XCTAssertEqual(catalog.group(for: "Ｓｅｎｒｅｎ　Ｂａｎｋａ")?.ggQuery, "千恋")
+        XCTAssertEqual(catalog.group(for: "魔女 的 夜宴")?.title, "魔女的夜宴")
+        XCTAssertEqual(MagnetProvider.reason(URLError(.timedOut), timeout: 15), "连接超时（15 秒）")
+    }
+
+    @MainActor
+    func testSuikaInstallSaveClockAndRemoval() async throws {
+        let container = try ModelContainer(for: Game.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let library = Library(container: container)
+        let zip = try XCTUnwrap(Bundle(for: IntegrationTests.self).url(forResource: "midnight", withExtension: "zip"))
+        let game = try await library.install(zip)
+        XCTAssertNil(game.problem)
+        XCTAssertEqual(game.engineName, "Suika2")
+        let script = try Paths.member(game.entry, in: game.folder)
+        let engine = try Engine.suika.runtime()
+        let intro = try await engine.open(script)
+        XCTAssertEqual(intro.speaker, "澄")
+        XCTAssertEqual(intro.bg, "bg/night.jpg")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: try Paths.member(intro.bg, in: game.resourceRoot).path))
+        _ = try await engine.next(choice: -1)
+        _ = try await engine.next(choice: -1)
+        let choice = try await engine.next(choice: -1)
+        XCTAssertEqual(choice.choices.count, 2)
+        let save = game.saveURL
+        try await engine.save(to: save)
+        let east = try await engine.next(choice: 0)
+        XCTAssertTrue(east.text.contains("3"))
+        let sunrise = try await engine.next(choice: -1)
+        XCTAssertEqual(sunrise.bg, "bg/dawn.jpg")
+        let restored = try await engine.load(from: save)
+        XCTAssertEqual(restored, choice)
+        let waiting = try await engine.next(choice: 1)
+        XCTAssertTrue(waiting.text.contains("第二次"))
+
+        var clock = PlayClock()
+        game.playedSeconds += clock.transition(active: true, now: 0)
+        game.playedSeconds += clock.transition(active: true, now: 30)
+        game.playedSeconds += clock.transition(active: false, now: 60)
+        game.playedSeconds += clock.transition(active: false, now: 180)
+        game.playedSeconds += clock.transition(active: true, now: 300)
+        game.playedSeconds += clock.transition(active: false, now: 3900)
+        library.persist()
+        let reloaded = ModelContext(container)
+        let stored = try XCTUnwrap(reloaded.fetch(FetchDescriptor<Game>()).first)
+        XCTAssertEqual(stored.playtime, "已玩 1 小时 1 分")
+        let folder = game.folder
+        try library.remove(game, includingSave: true)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: save.path))
+        XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Game>()), 0)
+        let second = try await library.install(zip)
+        let kept = second.saveURL
+        try await engine.save(to: kept)
+        defer { try? FileManager.default.removeItem(at: kept) }
+        try library.remove(second, includingSave: false)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: kept.path))
+    }
+
+    @MainActor
+    func testIslandLifecycle() async throws {
+        let widget = DownloadStatus()
+        let url = try XCTUnwrap(URL(string: "https://example.org/test.zip"))
+        var job = Transfer(id: UUID(), name: "进度验证", url: url, sha256: nil)
+        job.received = 42
+        job.total = 100
+        XCTAssertEqual(DownloadStatus.state(job).label, "42%")
+        let presented = widget.sync(job)
+        print("ActivityKit request returned", presented, "enabled", ActivityAuthorizationInfo().areActivitiesEnabled)
+        if presented {
+            let activity = try XCTUnwrap(Activity<DownloadAttributes>.activities.first { $0.attributes.id == job.id })
+            XCTAssertEqual(activity.content.state.percent, 42)
+            job.phase = .checking
+            widget.sync(job)
+            try await Task.sleep(for: .milliseconds(600))
+            print("ActivityKit progress", activity.content.state.label)
+            job.phase = .done
+            widget.sync(job)
+            try await Task.sleep(for: .milliseconds(600))
+            print("ActivityKit end", String(describing: activity.activityState))
+        }
+    }
+
     func testDetection() throws {
         XCTAssertEqual(Engine.detect(["game/script.rpyc"])?.0, .renpy)
         XCTAssertEqual(Engine.detect(["novel/0.txt"])?.0, .ons)
