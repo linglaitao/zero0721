@@ -141,6 +141,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           pattern: port-*
@@ -149,17 +150,28 @@ jobs:
       - name: Publish prebuilt engine bundles and SHA-256 manifest
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.publish_tag || 'engines-v1' }}
         run: |
           set -euo pipefail
           cd dist
           ls -lh
           for name in krkr renios ons; do
-            for target in device simulator; do test -s "$name-$target.tar.gz"; done
+            for target in device simulator; do
+              test -s "$name-$target.tar.gz" || { echo "::error::Missing bundle $name-$target.tar.gz"; exit 1; }
+            done
           done
           sha256sum *.tar.gz > SHA256SUMS
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "零七二一 引擎运行库预编译包 ($TAG)" \
-              --notes "KiriKiri Z / Renios 8.5.3 / ONScripterYuri prebuilt device (arm64) and simulator (x86_64) bundles. Unsigned; re-signed when embedding into Zero0721."
+            if ! create_out=$(gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "零七二一 引擎运行库预编译包 ($TAG)" \
+              --notes "KiriKiri Z / Renios 8.5.3 / ONScripterYuri prebuilt device (arm64) and simulator (x86_64) bundles. Unsigned; re-signed when embedding into Zero0721." 2>&1); then
+              echo "::error::gh release create failed: $create_out"
+              exit 1
+            fi
+            echo "$create_out"
           fi
-          gh release upload "$TAG" --clobber *.tar.gz SHA256SUMS
+          if ! upload_out=$(gh release upload "$TAG" --clobber *.tar.gz SHA256SUMS 2>&1); then
+            echo "::error::gh release upload failed: $upload_out"
+            exit 1
+          fi
+          echo "$upload_out"
