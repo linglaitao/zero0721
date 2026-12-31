@@ -24,7 +24,8 @@ import json
 p='ios-config.json'
 d=json.load(open(p))
 d.update(deploymentTarget='17.0',repl=False,a11y=False,elements=False)
-d['cmake']['plugins']=['menu','KAGParserEx','json']
+# menu plugin is Windows-only (Main.cpp/WindowMenu.h include <windows.h>); exclude on iOS.
+d['cmake']['plugins']=['KAGParserEx','json']
 d['assetPack']['sources'][0]['from']='${KRKRZ_BASE}/krkrz_dev/script/KAG3/data'
 json.dump(d,open(p,'w'))
 PY
