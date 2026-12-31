@@ -89,12 +89,29 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(play.waitForExistence(timeout: 70))
         capture("import-complete")
         play.tap()
-        let line = app.buttons["dialogue"]
-        XCTAssertTrue(line.waitForExistence(timeout: 12))
-        XCTAssertTrue(line.label.contains("天文台"))
-        capture("suika2")
-        // Record at least one real foreground second, independently of the simulator's speed.
-        Thread.sleep(forTimeInterval: 1.2)
+        let stage = app.descendants(matching: .any)["suika-stage"]
+        func expectStage(_ predicate: String) {
+            let wait = XCTNSPredicateExpectation(predicate: NSPredicate(format: predicate), object: stage)
+            XCTAssertEqual(XCTWaiter.wait(for: [wait], timeout: 22), .completed, predicate)
+        }
+        XCTAssertTrue(stage.waitForExistence(timeout: 20))
+        expectStage("label CONTAINS '天文台' AND value CONTAINS 'PCM'")
+        capture("native-night")
+        app.buttons["s2-save"].tap()
+        expectStage("value CONTAINS 'Saved'")
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        expectStage("label CONTAINS '天文台'")
+        capture("native-landscape")
+        stage.tap()
+        Thread.sleep(forTimeInterval: 0.65)
+        capture("native-fade")
+        expectStage("label CONTAINS '天亮了' AND value CONTAINS 'dawn.txt'")
+        capture("native-dawn")
+        app.buttons["s2-load"].tap()
+        expectStage("label CONTAINS '天文台' AND value CONTAINS 'Loaded' AND value CONTAINS 'init.txt'")
+        capture("native-restored")
+        XCUIDevice.shared.orientation = .portrait
         app.buttons["exit"].tap()
         let library = app.tabBars.buttons["游戏库"]
         XCTAssertTrue(library.waitForExistence(timeout: 10))
@@ -113,7 +130,7 @@ final class FlowTests: XCTestCase {
         let remove = app.buttons["remove-game"]
         XCTAssertTrue(remove.waitForExistence(timeout: 10))
         remove.tap()
-        let confirm = app.buttons["确认删除"]
+        let confirm = app.buttons["同时删除游戏和存档"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 10))
         confirm.tap()
         XCTAssertTrue(app.buttons["select-file"].waitForExistence(timeout: 14))

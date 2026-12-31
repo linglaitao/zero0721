@@ -20,7 +20,9 @@ targets:
     platform: iOS
     sources:
       - path: App
-      - path: Native
+      - path: Native/S2Bridge.m
+      - path: Native/Software.c
+      - path: Native/Suika/apple/GameRenderer.m
       - path: Shared
       - path: Assets
         buildPhase: resources
@@ -29,11 +31,31 @@ targets:
       - path: sources.json
         buildPhase: resources
     dependencies:
+      - sdk: AudioToolbox.framework
+      - sdk: AVFoundation.framework
+      - sdk: MetalKit.framework
+      - sdk: Metal.framework
       - package: ZIPFoundation
       - target: DownloadIsland
         embed: true
+    preBuildScripts:
+      - name: Compile Suika2 and codecs
+        script: |
+          set -eu
+          cd "$SRCROOT"
+          python3 tools/build_suika.py
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(DERIVED_FILE_DIR)/libsuika.a
     settings:
+      configs:
+        Debug:
+          GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) DEBUG=1"
       base:
+        CLANG_ENABLE_MODULES: YES
+        CLANG_ENABLE_OBJC_ARC: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        OTHER_LDFLAGS: "$(inherited) -L$(DERIVED_FILE_DIR) -lsuika"
         PRODUCT_BUNDLE_IDENTIFIER: app.linglaitao.zero0721
         SWIFT_OBJC_BRIDGING_HEADER: Native/S2Bridge.h
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

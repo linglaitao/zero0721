@@ -64,7 +64,7 @@ actor Importer {
         guard let (engine, entry) = detected else { throw AppIssue("没有找到支持的游戏文件，请选择完整目录或 ZIP。") }
         let file = try Paths.member(entry, in: work)
         let parent = file.deletingLastPathComponent()
-        let directory = engine == .suika ? parent.deletingLastPathComponent() : parent
+        let directory = engine == .suika && file.lastPathComponent != "data01.arc" ? parent.deletingLastPathComponent() : parent
         let manifest = directory.appending(path: "game.json")
         var meta = Metadata()
         if fm.fileExists(atPath: manifest.path) {
@@ -83,8 +83,27 @@ actor Importer {
         }
         var problem: String?
         do {
-            let runtime = try engine.runtime()
-            _ = try await runtime.open(file)
+            if engine == .suika {
+                // Do not initialize the global engine during a background import.
+                if file.lastPathComponent == "data01.arc" {
+                    let handle = try FileHandle(forReadingFrom: file)
+                    defer { try? handle.close() }
+                    let bytes = try handle.read(upToCount: 8) ?? Data()
+                    let entries = bytes.reversed().reduce(UInt64.zero) { ($0 << 8) | UInt64($1) }
+                    guard bytes.count == 8, entries > 0, entries <= 65536,
+                          try handle.seekToEnd() >= 8 + entries * 272 else {
+                        throw AppIssue("Suika2 资源包头无效")
+                    }
+                } else {
+                    guard fm.fileExists(atPath: directory.appending(path: "conf/config.txt").path),
+                          fm.fileExists(atPath: directory.appending(path: "txt/init.txt").path) else {
+                        throw AppIssue("缺少 conf/config.txt 或 txt/init.txt，请导入完整 Suika2 游戏。")
+                    }
+                }
+            } else {
+                let runtime = try engine.runtime()
+                _ = try await runtime.open(file)
+            }
         } catch { problem = error.localizedDescription }
         try Task.checkCancellation()
         let destination = Paths.install(id)

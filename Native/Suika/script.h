@@ -1,77 +1,102 @@
 /* -*- coding: utf-8; tab-width: 8; indent-tabs-mode: t; -*- */
 
 /*
- * Suika 2
- * Copyright (C) 2001-2023, TABATA Keiichi. All rights reserved.
+ * Suika2
+ * Copyright (C) 2001-2023, Keiichi Tabata. All rights reserved.
  */
 
 /*
+ * Scenario Script Model
+ *
  * [Changes]
- *  - 2016/06/01 作成
- *  - 2017/08/14 スイッチに対応
- *  - 2018/07/21 @gosubに対応
- *  - 2019/09/17 @newsに対応
- *  - 2021/06/05 @menuのボタン数を増やした
- *  - 2021/06/10 @chにエフェクトとオフセットとアルファを追加
- *  - 2021/06/10 @chaに対応
- *  - 2021/06/12 @shakeに対応
- *  - 2021/06/15 @setsaveに対応
- *  - 2021/07/07 @goto $SAVEに対応
- *  - 2021/07/19 @chsに対応
- *  - 2022/05/11 @videoに対応
- *  - 2022/06/17 @chooseに対応
- *  - 2022/07/04 @chapterに対応
- *  - 2022/07/29 @guiに対応
- *  - 2023/01/06 利用されていないパラメータインデックスを削除
- *  - 2023/01/14 スタートアップファイル/ラインに対応
+ *  - 2016-06-01 Created
+ *  - 2017-08-14 Added @switch
+ *  - 2018-07-21 Added @gosub
+ *  - 2019-09-17 Added @news
+ *  - 2021-06-05 Added effects to @bg
+ *  - 2021-06-05 Added system wide volumes to @vol
+ *  - 2021-06-05 Added @menu button count
+ *  - 2021-06-06 Added voice output to @se
+ *  - 2021-06-10 Added the mask effect to @bg and @ch
+ *  - 2021-06-10 Added effect, offset and alpha parameters to @ch
+ *  - 2021-06-10 Added @cha
+ *  - 2021-06-12 Added @shake
+ *  - 2021-06-15 Added @setsave
+ *  - 2021-07-07 Added @goto $SAVE
+ *  - 2021-07-19 Added @chs
+ *  - 2022-05-11 Added @video
+ *  - 2022-06-05 Added @skip
+ *  - 2022-06-06 Added the debugger support
+ *  - 2022-06-17 Added @choose
+ *  - 2022-07-04 Added @chapter
+ *  - 2022-07-29 Added @gui
+ *  - 2022-10-19 Added locales
+ *  - 2023-01-06 Removed unused parameter indices
+ *  - 2023-01-06 Added Japanese command names, parameter names and quotations
+ *  - 2023-01-14 Added startup file and line (later removed)
+ *  - 2023-08-14 Added using
+ *  - 2022-08-14 Added @ichoose
+ *  - 2023-08-20 Added @anime
+ *  - 2023-08-27 Added structured syntax (SMODE)
+ *  - 2023-08-27 Added @setconfig
+ *  - 2023-08-31 Added @chsx
+ *  - 2023-09-14 Added @pencil
+ *  - 2023-10-21 Supported dynamic update of script model
  */
 
 #ifndef SUIKA_SCRIPT_H
 #define SUIKA_SCRIPT_H
 
-#include <stdint.h>
-#include <stdbool.h>
+#include "types.h"
 
-/* コマンドの最大数 */
-#define SCRIPT_CMD_SIZE	(16384)
+/* Maximum command number. */
+#define SCRIPT_CMD_SIZE	(65536)
 
 /* コマンド構造体 */
 struct command;
 
 /* コマンドの種類 */
 enum command_type {
-	COMMAND_MIN,		/* invalid value */
+	COMMAND_INVALID = 0,	/* invalid value */
+	COMMAND_NULL,		/* NULL command (for reparse internal) */
 	COMMAND_LABEL,
 	COMMAND_SERIF,
 	COMMAND_MESSAGE,
+	COMMAND_ANIME,
 	COMMAND_BG,
 	COMMAND_BGM,
 	COMMAND_CH,
+	COMMAND_CHA,
+	COMMAND_CHS,
+	COMMAND_CHSX,
 	COMMAND_CLICK,
+	COMMAND_LAYER,
+	COMMAND_PENCIL,
 	COMMAND_WAIT,
 	COMMAND_GOTO,
 	COMMAND_LOAD,
 	COMMAND_VOL,
 	COMMAND_SET,
 	COMMAND_IF,
-	COMMAND_SELECT,
 	COMMAND_SE,
-	COMMAND_MENU,
-	COMMAND_RETROSPECT,
-	COMMAND_SWITCH,
 	COMMAND_GOSUB,
 	COMMAND_RETURN,
-	COMMAND_NEWS,
-	COMMAND_CHA,
 	COMMAND_SHAKE,
-	COMMAND_SETSAVE,
-	COMMAND_CHS,
 	COMMAND_VIDEO,
-	COMMAND_SKIP,
 	COMMAND_CHOOSE,
-	COMMAND_CHAPTER,
+	COMMAND_ICHOOSE,
+	COMMAND_MCHOOSE,
+	COMMAND_MICHOOSE,
+	COMMAND_SWITCH,
+	COMMAND_NEWS,
 	COMMAND_GUI,
 	COMMAND_WMS,
+	COMMAND_CHAPTER,
+	COMMAND_SKIP,
+	COMMAND_SETSAVE,
+	COMMAND_SETCONFIG,
+	COMMAND_UNLESS,
+	COMMAND_LABELEDGOTO,
 	COMMAND_MAX		/* invalid value */
 };
 
@@ -97,6 +122,8 @@ enum bg_command_param {
 	BG_PARAM_FILE = 1,
 	BG_PARAM_SPAN,
 	BG_PARAM_METHOD,
+	BG_PARAM_X,
+	BG_PARAM_Y,
 };
 
 /* bgmコマンドのパラメータ */
@@ -119,6 +146,7 @@ enum ch_command_param {
 /* waitコマンドのパラメータ */
 enum wait_command_param {
 	WAIT_PARAM_SPAN = 1,
+	WAIT_PARAM_OPT,
 };
 
 /* gotoコマンドのパラメータ */
@@ -129,6 +157,7 @@ enum goto_command_param {
 /* loadコマンドのパラメータ */
 enum load_command_param {
 	LOAD_PARAM_FILE = 1,
+	LOAD_PARAM_LABEL,
 };
 
 /* volコマンドのパラメータ */
@@ -167,151 +196,6 @@ enum select_command_param {
 enum se_command_param {
 	SE_PARAM_FILE = 1,
 	SE_PARAM_OPTION,
-};
-
-/* menuコマンドのパラメータ */
-enum menu_command_param {
-	MENU_PARAM_BG_FILE = 1,
-	MENU_PARAM_FG_FILE,
-	MENU_PARAM_LABEL1,
-	MENU_PARAM_X1,
-	MENU_PARAM_Y1,
-	MENU_PARAM_W1,
-	MENU_PARAM_H1,
-	MENU_PARAM_LABEL2,
-	MENU_PARAM_X2,
-	MENU_PARAM_Y2,
-	MENU_PARAM_W2,
-	MENU_PARAM_H2,
-	MENU_PARAM_LABEL3,
-	MENU_PARAM_X3,
-	MENU_PARAM_Y3,
-	MENU_PARAM_W3,
-	MENU_PARAM_H3,
-	MENU_PARAM_LABEL4,
-	MENU_PARAM_X4,
-	MENU_PARAM_Y4,
-	MENU_PARAM_W4,
-	MENU_PARAM_H4,
-	MENU_PARAM_LABEL5,
-	MENU_PARAM_X5,
-	MENU_PARAM_Y5,
-	MENU_PARAM_W5,
-	MENU_PARAM_H5,
-	MENU_PARAM_LABEL6,
-	MENU_PARAM_X6,
-	MENU_PARAM_Y6,
-	MENU_PARAM_W6,
-	MENU_PARAM_H6,
-	MENU_PARAM_LABEL7,
-	MENU_PARAM_X7,
-	MENU_PARAM_Y7,
-	MENU_PARAM_W7,
-	MENU_PARAM_H7,
-	MENU_PARAM_LABEL8,
-	MENU_PARAM_X8,
-	MENU_PARAM_Y8,
-	MENU_PARAM_W8,
-	MENU_PARAM_H8,
-	MENU_PARAM_LABEL9,
-	MENU_PARAM_X9,
-	MENU_PARAM_Y9,
-	MENU_PARAM_W9,
-	MENU_PARAM_H9,
-	MENU_PARAM_LABEL10,
-	MENU_PARAM_X10,
-	MENU_PARAM_Y10,
-	MENU_PARAM_W10,
-	MENU_PARAM_H10,
-	MENU_PARAM_LABEL11,
-	MENU_PARAM_X11,
-	MENU_PARAM_Y11,
-	MENU_PARAM_W11,
-	MENU_PARAM_H11,
-	MENU_PARAM_LABEL12,
-	MENU_PARAM_X12,
-	MENU_PARAM_Y12,
-	MENU_PARAM_W12,
-	MENU_PARAM_H12,
-	MENU_PARAM_LABEL13,
-	MENU_PARAM_X13,
-	MENU_PARAM_Y13,
-	MENU_PARAM_W13,
-	MENU_PARAM_H13,
-	MENU_PARAM_LABEL14,
-	MENU_PARAM_X14,
-	MENU_PARAM_Y14,
-	MENU_PARAM_W14,
-	MENU_PARAM_H14,
-	MENU_PARAM_LABEL15,
-	MENU_PARAM_X15,
-	MENU_PARAM_Y15,
-	MENU_PARAM_W15,
-	MENU_PARAM_H15,
-	MENU_PARAM_LABEL16,
-	MENU_PARAM_X16,
-	MENU_PARAM_Y16,
-	MENU_PARAM_W16,
-	MENU_PARAM_H16,
-};
-
-/* retrospectコマンドのパラメータ */
-enum retrospect_command_param {
-	RETROSPECT_PARAM_BG_FILE = 1,
-	RETROSPECT_PARAM_FG_FILE,
-	RETROSPECT_PARAM_HIDE_R,
-	RETROSPECT_PARAM_HIDE_G,
-	RETROSPECT_PARAM_HIDE_B,
-	RETROSPECT_PARAM_WIDTH,
-	RETROSPECT_PARAM_HEIGHT,
-	RETROSPECT_PARAM_LABEL1,
-	RETROSPECT_PARAM_FLAG1,
-	RETROSPECT_PARAM_X1,
-	RETROSPECT_PARAM_Y1,
-	RETROSPECT_PARAM_LABEL2,
-	RETROSPECT_PARAM_FLAG2,
-	RETROSPECT_PARAM_X2,
-	RETROSPECT_PARAM_Y2,
-	RETROSPECT_PARAM_LABEL3,
-	RETROSPECT_PARAM_FLAG3,
-	RETROSPECT_PARAM_X3,
-	RETROSPECT_PARAM_Y3,
-	RETROSPECT_PARAM_LABEL4,
-	RETROSPECT_PARAM_FLAG4,
-	RETROSPECT_PARAM_X4,
-	RETROSPECT_PARAM_Y4,
-	RETROSPECT_PARAM_LABEL5,
-	RETROSPECT_PARAM_FLAG5,
-	RETROSPECT_PARAM_X5,
-	RETROSPECT_PARAM_Y5,
-	RETROSPECT_PARAM_LABEL6,
-	RETROSPECT_PARAM_FLAG6,
-	RETROSPECT_PARAM_X6,
-	RETROSPECT_PARAM_Y6,
-	RETROSPECT_PARAM_LABEL7,
-	RETROSPECT_PARAM_FLAG7,
-	RETROSPECT_PARAM_X7,
-	RETROSPECT_PARAM_Y7,
-	RETROSPECT_PARAM_LABEL8,
-	RETROSPECT_PARAM_FLAG8,
-	RETROSPECT_PARAM_X8,
-	RETROSPECT_PARAM_Y8,
-	RETROSPECT_PARAM_LABEL9,
-	RETROSPECT_PARAM_FLAG9,
-	RETROSPECT_PARAM_X9,
-	RETROSPECT_PARAM_Y9,
-	RETROSPECT_PARAM_LABEL10,
-	RETROSPECT_PARAM_FLAG10,
-	RETROSPECT_PARAM_X10,
-	RETROSPECT_PARAM_Y10,
-	RETROSPECT_PARAM_LABEL11,
-	RETROSPECT_PARAM_FLAG11,
-	RETROSPECT_PARAM_X11,
-	RETROSPECT_PARAM_Y11,
-	RETROSPECT_PARAM_LABEL12,
-	RETROSPECT_PARAM_FLAG12,
-	RETROSPECT_PARAM_X12,
-	RETROSPECT_PARAM_Y12,
 };
 
 /* switchコマンドのパラメータ */
@@ -454,7 +338,7 @@ enum switch_command_param {
 	SWITCH_PARAM_CHILD8_M8,
 };
 
-/* chooseコマンドのパラメータ */
+/* choose/ichooseコマンドのパラメータ */
 enum choose_command_param {
 	CHOOSE_PARAM_LABEL1 = 1,
 	CHOOSE_PARAM_TEXT1,
@@ -472,6 +356,34 @@ enum choose_command_param {
 	CHOOSE_PARAM_TEXT7,
 	CHOOSE_PARAM_LABEL8,
 	CHOOSE_PARAM_TEXT8,
+};
+
+/* mchooseコマンドのパラメータ */
+enum mchoose_command_param {
+	MCHOOSE_PARAM_LABEL1 = 1,
+	MCHOOSE_PARAM_COND1,
+	MCHOOSE_PARAM_TEXT1,
+	MCHOOSE_PARAM_LABEL2,
+	MCHOOSE_PARAM_COND2,
+	MCHOOSE_PARAM_TEXT2,
+	MCHOOSE_PARAM_LABEL3,
+	MCHOOSE_PARAM_COND3,
+	MCHOOSE_PARAM_TEXT3,
+	MCHOOSE_PARAM_LABEL4,
+	MCHOOSE_PARAM_COND4,
+	MCHOOSE_PARAM_TEXT4,
+	MCHOOSE_PARAM_LABEL5,
+	MCHOOSE_PARAM_COND5,
+	MCHOOSE_PARAM_TEXT5,
+	MCHOOSE_PARAM_LABEL6,
+	MCHOOSE_PARAM_COND6,
+	MCHOOSE_PARAM_TEXT6,
+	MCHOOSE_PARAM_LABEL7,
+	MCHOOSE_PARAM_COND7,
+	MCHOOSE_PARAM_TEXT7,
+	MCHOOSE_PARAM_LABEL8,
+	MCHOOSE_PARAM_COND8,
+	MCHOOSE_PARAM_TEXT8,
 };
 
 /* gosubコマンドのパラメータ */
@@ -516,6 +428,7 @@ enum chs_command_param {
 /* videoコマンドのパラメータ */
 enum video_command_param {
 	VIDEO_PARAM_FILE = 1,
+	VIDEO_PARAM_OPTIONS,
 };
 
 /* skipコマンドのパラメータ */
@@ -531,7 +444,7 @@ enum chapter_command_param {
 /* guiコマンドのパラメータ */
 enum gui_command_param {
 	GUI_PARAM_FILE = 1,
-	GUI_PARAM_RIGHTCLICKCANCEL,
+	GUI_PARAM_OPTIONS,
 };
 
 /* wmsコマンドのパラメータ */
@@ -539,14 +452,90 @@ enum wms_command_param {
 	WMS_PARAM_FILE = 1,
 };
 
+/* animeコマンドのパラメータ */
+enum anime_command_param {
+	ANIME_PARAM_FILE = 1,
+	ANIME_PARAM_SPEC,
+};
+
+/* unlessコマンドのパラメータ */
+enum unless_command_param {
+	UNLESS_PARAM_LHS = 1,
+	UNLESS_PARAM_OP,
+	UNLESS_PARAM_RHS,
+	UNLESS_PARAM_LABEL,
+	UNLESS_PARAM_FINALLY,
+};
+
+/* labeledgotoコマンドのパラメータ */
+enum labeledgoto_command_param {
+	LABELEDGOTO_PARAM_LABEL = 1,
+	LABELEDGOTO_PARAM_GOTO,
+};
+
+/* setconfigコマンドのパラメータ */
+enum setconfig_command_param {
+	SETCONFIG_PARAM_KEY = 1,
+	SETCONFIG_PARAM_VALUE,
+};
+
+/* chsxコマンドのパラメータ */
+enum chsx_command_param {
+	CHSX_PARAM_CENTER = 1,
+	CHSX_PARAM_CX,
+	CHSX_PARAM_CY,
+	CHSX_PARAM_CA,
+	CHSX_PARAM_CD,
+	CHSX_PARAM_RIGHT,
+	CHSX_PARAM_RX,
+	CHSX_PARAM_RY,
+	CHSX_PARAM_RA,
+	CHSX_PARAM_RD,
+	CHSX_PARAM_RIGHT_CENTER,
+	CHSX_PARAM_RCX,
+	CHSX_PARAM_RCY,
+	CHSX_PARAM_RCA,
+	CHSX_PARAM_RCD,
+	CHSX_PARAM_LEFT,
+	CHSX_PARAM_LX,
+	CHSX_PARAM_LY,
+	CHSX_PARAM_LA,
+	CHSX_PARAM_LD,
+	CHSX_PARAM_LEFT_CENTER,
+	CHSX_PARAM_LCX,
+	CHSX_PARAM_LCY,
+	CHSX_PARAM_LCA,
+	CHSX_PARAM_LCD,
+	CHSX_PARAM_BACK,
+	CHSX_PARAM_BX,
+	CHSX_PARAM_BY,
+	CHSX_PARAM_BA,
+	CHSX_PARAM_BD,
+	CHSX_PARAM_BG,
+	CHSX_PARAM_BGX,
+	CHSX_PARAM_BGY,
+	CHSX_PARAM_SPAN,
+	CHSX_PARAM_METHOD,
+};
+
+/* pencilコマンドのパラメータ */
+enum pencil_command_param {
+	PENCIL_PARAM_LAYER = 1,
+	PENCIL_PARAM_TEXT,
+};
+
+/* layerコマンドのパラメータ */
+enum layer_command_param {
+	LAYER_PARAM_NAME = 1,
+	LAYER_PARAM_FILE,
+	LAYER_PARAM_X,
+	LAYER_PARAM_Y,
+	LAYER_PARAM_A,
+};
+
 /*
  * 初期化
  */
-
-#ifdef USE_DEBUGGER
-/* スタートアップファイル/ラインを設定する */
-bool set_startup_file_and_line(const char *file, int line);
-#endif
 
 /* 初期スクリプトを読み込む */
 bool init_script(void);
@@ -576,8 +565,14 @@ bool move_to_next_command(void);
 /* ラベルへ移動する */
 bool move_to_label(const char *label);
 
+/* ラベルへ移動する(なければfinallyラベルにジャンプする) */
+bool move_to_label_finally(const char *label, const char *finally_label);
+
 /* gosubによるリターンポイントを記録する(gosub用) */
 void push_return_point(void);
+
+/* gosubによるリターンポイントを記録する(カスタムSYSMENUのgosub用) */
+void push_return_point_minus_one(void);
 
 /* gosubによるリターンポイントを取得する(return用) */
 int pop_return_point(void);
@@ -618,24 +613,44 @@ int get_line_count(void);
 /* コマンドの数を取得する */
 int get_command_count(void);
 
-#ifdef USE_DEBUGGER
-/* スタートアップファイルが指定されたか */
-bool has_startup_file(void);
+/*
+ * For Suika2 Pro
+ */
+#if defined(USE_EDITOR)
+
+/* using展開後のコマンドの行番号を取得する(ログ用) */
+int get_expanded_line_num(void);
 
 /* 指定した行番号以降の最初のコマンドインデックスを取得する */
-int get_command_index_from_line_number(int line);
+int get_command_index_from_line_num(int line);
 
 /* 指定した行番号の行全体を取得する */
 const char *get_line_string_at_line_num(int line);
 
-/*  デバッグ用に1コマンドだけ書き換える */
-bool update_command(int index, const char *cmd_str);
-
-/* エラー時のコマンドを設定する */
-void set_error_command(int index, char *text);
+/* エラー時に@コマンドを'!'で始まるメッセージに変換する */
+void translate_command_to_message_for_runtime_error(int index);
 
 /* デバッグ用の仮のスクリプトをロードする */
 bool load_debug_script(void);
-#endif
+
+/* スクリプトの行を挿入する */
+bool insert_script_line(int line, const char *text);
+
+/* スクリプトの行を更新する */
+bool update_script_line(int line, const char *text);
+
+/* スクリプトの行を削除する */
+bool delete_script_line(int line);
+
+/* スクリプトモデルを元にスクリプトファイルを保存する */
+bool save_script(void);
+
+/* スクリプトの拡張構文を再度パースする */
+bool reparse_script_for_structured_syntax(void);
+
+/* コマンド名からコマンドタイプを返す */
+int get_command_type_from_name(const char *name);
+
+#endif /* defined(USE_EDITOR) */
 
 #endif

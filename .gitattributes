@@ -2,3 +2,7 @@
 *.png binary
 *.zip binary
 Assets/ink.js -text
+*.gz binary
+*.ttf binary
+*.ogg binary
+*.jpg binary

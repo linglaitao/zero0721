@@ -1,6 +1,18 @@
 import SwiftUI
 
 struct PlayerScreen: View {
+    let game: Game
+
+    var body: some View {
+        if game.engineName == Engine.suika.rawValue {
+            SuikaScreen(game: game)
+        } else {
+            InkScreen(game: game)
+        }
+    }
+}
+
+private struct InkScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(Library.self) private var library
     @Environment(\.scenePhase) private var phase

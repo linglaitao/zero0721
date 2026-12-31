@@ -1,38 +1,127 @@
-// Minimal iOS host headers for the vendored Suika2 scenario core.
-#pragma once
+/* -*- coding: utf-8; tab-width: 8; indent-tabs-mode: t; -*- */
+
+/*
+ * Suika2
+ * Copyright (C) 2001-2023, Keiichi Tabata. All rights reserved.
+ */
+
+/*
+ * [Changes]
+ *  - 2016-05-27 Created.
+ *  - 2023-12-08 Refactored.
+ */
+
+#ifndef SUIKA_SUIKA_H
+#define SUIKA_SUIKA_H
+
+ /* Compiler-specific features */
+#include "types.h"
+
+/* Standard C (ANSI-C/C89/C90) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stddef.h>
+#include <stdarg.h>
 #include <ctype.h>
+#include <math.h>
 #include <time.h>
-#include <limits.h>
 #include <assert.h>
-#include "script.h"
-#include "vars.h"
-#define U8(s) s
-#define SCRIPT_DIR "txt"
-#define INIT_FILE "init.txt"
-#define UNUSED_PARAMETER(x) (void)(x)
-struct rfile;
-struct rfile *open_rfile(const char *,const char *,bool);
-char *gets_rfile(struct rfile *,char *,size_t);
-void close_rfile(struct rfile *);
-bool set_command(void);
-bool if_command(void);
-void s2_log(const char *, ...);
-#define log_memory(...) s2_log("内存不足")
-#define log_script_no_command(...) s2_log("剧本为空")
-#define log_script_label_not_found(x) s2_log("找不到标签 %s",x)
-#define log_script_exec_footer(...) ((void)0)
-#define log_script_size(...) s2_log("脚本超过行数限制")
-#define log_script_command_not_found(x) s2_log("未知指令 %s",x)
-#define log_script_parse_footer(...) ((void)0)
-#define log_script_empty_string(...) s2_log("参数为空")
-#define log_script_param_mismatch(...) s2_log("参数不匹配")
-#define log_script_too_few_param(...) s2_log("缺少参数")
-#define log_script_too_many_param(...) s2_log("参数过多")
-#define log_script_empty_serif(...) s2_log("对话无效")
-#define log_script_not_variable(...) s2_log("变量无效")
-#define log_script_lhs_not_variable(...) s2_log("需要变量")
-#define log_script_var_index(...) s2_log("变量越界")
-#define log_script_op_error(...) s2_log("操作符无效")
+
+/* HAL (Hardware Abstraction Layer) */
+#include "hal.h"
+
+/* Subsystems */
+#include "anime.h"	/* The animation subsystem */
+#include "conf.h"	/* The configuration subsystem */
+#include "event.h"	/* The event handling subsystem */
+#include "file.h"	/* The file subsystem */
+#include "glyph.h"	/* The glyph rendering and text layout subsystem */
+#include "gui.h"	/* The GUI subsystem */
+#include "history.h"	/* The history subsystem */
+#include "image.h"	/* The image subsystem */
+#include "log.h"	/* The log subsystem */
+#include "main.h"	/* The main subsystem */
+#include "mixer.h"	/* The mixer subsystem */
+#include "motion.h"	/* The motion subsystem */
+#include "save.h"	/* The save subsystem */
+#include "scbuf.h"	/* The scan conversion buffer subsystem */
+#include "script.h"	/* The scenario script subsystem */
+#include "seen.h"	/* The seen flag subsystem */
+#include "stage.h"	/* The stage rendering subsystem */
+#include "uimsg.h"	/* The UI message subsystem */
+#include "vars.h"	/* The variable subsystem */
+#include "wave.h"	/* The sound stream subsystem */
+#include "wms.h"	/* The WMS subsystem */
+
+/* Suika2 Pro */
+#if defined(USE_EDITOR)
+#include "pro.h"
+#endif
+
+/*
+ * Directory Names
+ */
+
+/* The name of the config file directory */
+#define CONF_DIR	"conf"
+
+/* The name of the background image directory */
+#define BG_DIR		"bg"
+
+/* The name of the character image directory */
+#define CH_DIR		"ch"
+
+/* The name of the background music directory */
+#define BGM_DIR		"bgm"
+
+/* The name of the sound effect directory */
+#define SE_DIR		"se"
+
+/* The name of the voice directory */
+#define CV_DIR		"cv"
+
+/* The name of the system image directory */
+#define CG_DIR		"cg"
+
+/* The name of the font file firectory */
+#define FONT_DIR	"font"
+
+/* The name of the scenario file firectory */
+#define SCRIPT_DIR	"txt"
+
+/* The name of the GUI file firectory */
+#define GUI_DIR		"gui"
+
+/* The name of the rule image directory */
+#define RULE_DIR	"rule"
+
+/* The name of the anime file firectory */
+#define ANIME_DIR	"anime"
+
+/* The name of the video file firectory */
+#define MOV_DIR		"mov"
+
+/* The name of the WMS file firectory */
+#define WMS_DIR		"wms"
+
+/* The name of the save file firectory */
+#define SAVE_DIR	"sav"
+
+/*
+ * File Names
+ */
+
+/* The log file name. */
+#define LOG_FILE	"log.txt"
+
+/* The package file name. */
+#define PACKAGE_FILE	"data01.arc"
+
+/* The config file name */
+#define CONFIG_FILE	"config.txt"
+
+/* The initial scenario file. */
+#define INIT_FILE	"init.txt"
+
+#endif

@@ -7,7 +7,9 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 root = Path(__file__).resolve().parents[1] / "Catalog"
 file = root / "midnight.zip"
 with ZipFile(file, "w") as package:
-    for name in ["game.json", "cover.jpg", "txt/init.txt", "bg/night.jpg", "bg/dawn.jpg"]:
+    for name in ["game.json", "cover.jpg", "txt/init.txt", "bg/night.jpg", "bg/dawn.jpg",
+                 "conf/config.txt", "font/midnight.ttf", "font/OFL.txt", "txt/dawn.txt", "bgm/air.ogg",
+                 "se/contact.ogg", "cg/speech.png", "cg/name.png", "cg/next.png", "cg/option.png", "cg/selected.png"]:
         info = ZipInfo(name)
         info.compress_type = ZIP_DEFLATED
         info.external_attr = 0o100644 << 16

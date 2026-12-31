@@ -24,27 +24,16 @@ final class IntegrationTests: XCTestCase {
         let game = try await library.install(zip)
         XCTAssertNil(game.problem)
         XCTAssertEqual(game.engineName, "Suika2")
-        let script = try Paths.member(game.entry, in: game.folder)
-        let engine = try Engine.suika.runtime()
-        let intro = try await engine.open(script)
-        XCTAssertEqual(intro.speaker, "澄")
-        XCTAssertEqual(intro.bg, "bg/night.jpg")
-        XCTAssertTrue(FileManager.default.fileExists(atPath: try Paths.member(intro.bg, in: game.resourceRoot).path))
-        _ = try await engine.next(choice: -1)
-        _ = try await engine.next(choice: -1)
-        let choice = try await engine.next(choice: -1)
-        XCTAssertEqual(choice.choices.count, 2)
+        // Native execution, quick save/load and renderer verification run in FlowTests on a real viewport.
+        for path in ["txt/init.txt", "txt/dawn.txt", "bg/night.jpg", "bg/dawn.jpg", "conf/config.txt",
+                     "font/midnight.ttf", "bgm/air.ogg", "se/contact.ogg"] {
+            let url = try Paths.member(path, in: game.resourceRoot)
+            XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
+        }
         let save = game.saveURL
-        try await engine.save(to: save)
-        let east = try await engine.next(choice: 0)
-        XCTAssertTrue(east.text.contains("3"))
-        let sunrise = try await engine.next(choice: -1)
-        XCTAssertEqual(sunrise.bg, "bg/dawn.jpg")
-        let restored = try await engine.load(from: save)
-        XCTAssertEqual(restored, choice)
-        let waiting = try await engine.next(choice: 1)
-        XCTAssertTrue(waiting.text.contains("第二次"))
-
+        try FileManager.default.createDirectory(at: save, withIntermediateDirectories: true)
+        try Data("test slot".utf8).write(to: save.appending(path: "q000.sav"))
+        XCTAssertTrue(game.hasSave)
         var clock = PlayClock()
         game.playedSeconds += clock.transition(active: true, now: 0)
         game.playedSeconds += clock.transition(active: true, now: 30)
@@ -63,7 +52,8 @@ final class IntegrationTests: XCTestCase {
         XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<Game>()), 0)
         let second = try await library.install(zip)
         let kept = second.saveURL
-        try await engine.save(to: kept)
+        try FileManager.default.createDirectory(at: kept, withIntermediateDirectories: true)
+        try Data("test slot".utf8).write(to: kept.appending(path: "001.sav"))
         defer { try? FileManager.default.removeItem(at: kept) }
         try library.remove(second, includingSave: false)
         XCTAssertTrue(FileManager.default.fileExists(atPath: kept.path))
@@ -97,6 +87,7 @@ final class IntegrationTests: XCTestCase {
         XCTAssertEqual(Engine.detect(["game/script.rpyc"])?.0, .renpy)
         XCTAssertEqual(Engine.detect(["novel/0.txt"])?.0, .ons)
         XCTAssertEqual(Engine.detect(["novel/txt/init.txt"])?.0, .suika)
+        XCTAssertEqual(Engine.detect(["novel/data01.arc"])?.0, .suika)
         XCTAssertEqual(Engine.detect(["data.xp3"])?.0, .kiri)
         XCTAssertThrowsError(try Engine.kiri.runtime())
         XCTAssertNil(Engine.detect(["readme.txt", "movie.mp4"]))

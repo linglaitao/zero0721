@@ -83,11 +83,21 @@ final class Game {
     var resourceRoot: URL {
         guard !entry.isEmpty, let file = try? Paths.member(entry, in: folder) else { return folder }
         let parent = file.deletingLastPathComponent()
-        return engineName == Engine.suika.rawValue ? parent.deletingLastPathComponent() : parent
+        return engineName == Engine.suika.rawValue && file.lastPathComponent != "data01.arc" ? parent.deletingLastPathComponent() : parent
     }
     var cover: URL? { try? Paths.member(coverPath, in: resourceRoot) }
     var status: String { problem == nil ? "已安装" : "仅识别" }
-    var saveURL: URL { Paths.root.appending(path: key.uuidString + ".save") }
+    var saveURL: URL {
+        let suffix = engineName == Engine.suika.rawValue ? ".suika" : ".save"
+        return Paths.root.appending(path: key.uuidString + suffix)
+    }
+    var hasSave: Bool {
+        if engineName == Engine.suika.rawValue {
+            let files = (try? FileManager.default.contentsOfDirectory(atPath: saveURL.path)) ?? []
+            return files.contains { $0.hasSuffix(".sav") && $0 != "g000.sav" }
+        }
+        return FileManager.default.fileExists(atPath: saveURL.path)
+    }
     var playtime: String {
         let seconds = Int(playedSeconds)
         return seconds > 0 && seconds < 60 ? "已玩 \(seconds) 秒" : "已玩 \(seconds / 3600) 小时 \(seconds / 60 % 60) 分"
@@ -148,7 +158,7 @@ final class Library {
         let manager = FileManager.default
         let context = container.mainContext
         let key = game.key
-        let targets = includingSave ? [game.folder, game.saveURL] : [game.folder]
+        let targets = includingSave || !game.hasSave ? [game.folder, game.saveURL] : [game.folder]
         let trash = Paths.root.appending(path: ".remove-" + UUID().uuidString)
         try manager.createDirectory(at: trash, withIntermediateDirectories: false)
         var moved = [(URL, URL)]()

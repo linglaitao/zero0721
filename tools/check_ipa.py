@@ -26,7 +26,7 @@ def verify(path, build):
         assert prefix + "embedded.mobileprovision" not in package.namelist()
         assert prefix + "_CodeSignature/CodeResources" not in package.namelist()
         for name in ["ink.js", "player.js", "providers.js",
-                     "Suika-LICENSE.md", "CoverFlow-LICENSE.md", "sources.json", "Assets.car", "Ink-LICENSE.md", "ZIP-LICENSE.md"]:
+                     "Suika-LICENSE.md", "Suika-Dependencies.txt", "SuikaShaders.txt", "CoverFlow-LICENSE.md", "sources.json", "Assets.car", "Ink-LICENSE.md", "ZIP-LICENSE.md"]:
             assert package.getinfo(prefix + name).file_size > 0, name
         assert not any(name.lower().endswith((".zip", ".ink.json", ".ink", ".sha256", "appicon-source.jpg")) for name in package.namelist())
     print("Verified unsigned device IPA", build, hashlib.sha256(Path(path).read_bytes()).hexdigest())

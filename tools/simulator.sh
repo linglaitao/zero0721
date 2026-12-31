@@ -45,8 +45,18 @@ for attempt in 1 2; do
     xcrun xcresulttool get test-results summary --path "$result" > "build/evidence/$tag.json" || true
     xcrun xcresulttool export attachments --path "$result" --output-path "build/shots/$tag" || true
   fi
+  if [[ "$phase" != core ]]; then
+    container=$(xcrun simctl get_app_container "$device" app.linglaitao.zero0721 data || true)
+    for ext in json wav; do
+      file="$container/Documents/suika.$ext"
+      if [[ -f "$file" ]]; then
+        cp "$file" "build/evidence/$tag-suika.$ext"
+      fi
+    done
+  fi
   if [[ "$rc" == 0 ]]; then
     if [[ "$phase" != core ]]; then
+      python3 tools/verify_scene.py "build/evidence/$tag-suika"
       test -n "$(find "build/shots/$tag" \( -iname '*.png' -o -iname '*.jpeg' -o -iname '*.jpg' -o -iname '*.heic' \) -print -quit)"
     fi
     exit 0

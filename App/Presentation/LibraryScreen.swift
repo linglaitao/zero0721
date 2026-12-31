@@ -273,7 +273,7 @@ private struct RemoveGameDialog: ViewModifier {
         content.confirmationDialog("删除游戏？", isPresented: Binding(
             get: { game != nil }, set: { if !$0 { game = nil } }
         ), titleVisibility: .visible, presenting: game) { target in
-            let hasSave = FileManager.default.fileExists(atPath: target.saveURL.path)
+            let hasSave = target.hasSave
             Button(hasSave ? "删除游戏，保留存档" : "确认删除", role: .destructive) { remove(target, false) }
             if hasSave {
                 Button("同时删除游戏和存档", role: .destructive) { remove(target, true) }

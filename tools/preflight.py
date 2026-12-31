@@ -85,6 +85,9 @@ def assets():
     assert sources["kungal"]["options"]["defaultOff"] is True
     assert sources["ggbases"]["options"]["timeout"] == 15
     assert sources["ifarchive"]["auth"] == "none" and sources["csze"]["auth"] == "none"
+    native = sorted(p.name for p in Path("Native/Suika").rglob("*.c"))
+    assert len(native) == 56 and native == read("Vendor/Suika/ios-sources.txt").splitlines()
+    assert "SuikaRuntime()" not in read("App/EngineRuntime/Engine.swift")
     item = json.loads(read("Catalog/index.json"))[0]
     assert hashlib.sha256(Path("Catalog/midnight.zip").read_bytes()).hexdigest() == item["digest"]
     with zipfile.ZipFile("Catalog/midnight.zip") as z:
@@ -107,9 +110,8 @@ def assets():
 
 def tools(strict):
     if os.name == "nt" and Path(".local/zig/ziglang/zig.exe").exists():
-        files = ["Native/S2Bridge.c", "tools/test_suika.c"] + [str(p) for p in Path("Native/Suika").glob("*.c")]
-        subprocess.run([".local/zig/ziglang/zig.exe", "cc", "-std=gnu11", "-O1", *files, "-o", ".local/suikatest.exe"], check=True)
-        subprocess.run([".local/suikatest.exe"], check=True)
+        subprocess.run([sys.executable, "tools/build_suika.py"], check=True)
+        subprocess.run([sys.executable, "tools/test_native.py"], check=True)
     skill = Path.home() / ".dsh/skills/liquid-glass/scripts/check_glass.py"
     lint = ROOT / ".local/actionlint.exe"
     actionlint = shutil.which("actionlint") or (str(lint) if lint.exists() else None)
