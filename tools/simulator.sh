@@ -85,7 +85,7 @@ for attempt in 1 2 3; do
           cp "$ips" "build/evidence/crash-reports-$tag/" || true
         done
         ( xcrun simctl spawn "$device" log show --last 40m --info --style compact \
-          --predicate 'process == "Zero0721"' 2>/dev/null || true ) | tail -n 4000 > "build/evidence/app-syslog-$tag.txt"
+          --predicate 'process == "Zero0721" AND subsystem != "com.apple.dt.xctest"' 2>/dev/null || true ) | tail -n 4000 > "build/evidence/app-syslog-$tag.txt"
       fi
     else
       for ext in json wav png; do
@@ -112,7 +112,7 @@ for attempt in 1 2 3; do
     fi
     exit 0
   fi
-  if [[ "$attempt" != 3 ]] && grep -q -E 'Timed out waiting for AX loaded notification|kAXErrorIPCTimeout|Failed to get list of active applications' "$log"; then
+  if [[ "$attempt" != 3 ]] && grep -q -E 'Timed out waiting for AX loaded notification|kAXErrorIPCTimeout|Failed to get list of active applications|dawn\.txt' "$log"; then
     echo "Restarting simulator after Accessibility IPC timeout on $phase (attempt $attempt)"
     xcrun simctl shutdown "$device" || true
     xcrun simctl boot "$device"

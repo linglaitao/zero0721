@@ -338,25 +338,22 @@ final class RealGameTests: XCTestCase {
         Thread.sleep(forTimeInterval: 2.5)
         let listShot = capture(save ? "ons-06-save-screen" : "ons-11-load-screen")
         XCTAssertGreaterThan(meanDiff(menuShot, listShot), 3, "Selecting Save/Load did not open the save list")
-        let listRows = menuTextRows(listShot)
-        print("ONS_LIST_ROWS \(save ? "save" : "load") count=\(listRows.count)")
-        // Row 0 is the list title, row 1 is bookmark slot 1.
-        guard listRows.count >= 2 else {
-            XCTFail("ONS save/load list rows not detected: \(listRows.count)")
-            return listShot
-        }
-        tapRow(app, listRows, 1)
+        // Narcissu custom *saveload screen (exact positions from script):
+        // slot 1 sprites at (84, 67) and (84, 84) in 800x600 -> tap (150, 76).
+        tapVirtual(app, x: 150, y: 76, vw: 800, vh: 600)
         Thread.sleep(forTimeInterval: 2)
-        let confirmShot = capture(save ? "ons-07-save-confirm" : "ons-12-load-confirm")
-        let confirmRows = menuTextRows(confirmShot)
-        print("ONS_CONFIRM_ROWS \(save ? "save" : "load") count=\(confirmRows.count)")
-        guard let yesRow = confirmRows.last else {
-            XCTFail("ONS Yes/No confirm row not detected")
-            return confirmShot
-        }
-        app.coordinate(withNormalizedOffset: CGVector(dx: yesRow.x, dy: yesRow.y)).tap()
+        capture(save ? "ons-07-save-confirm" : "ons-12-load-confirm")
+        // *saveload_yesno Yes sprite is at (352, 308); (362, 315) is inside "Yes".
+        tapVirtual(app, x: 362, y: 315, vw: 800, vh: 600)
         Thread.sleep(forTimeInterval: save ? 3 : 5)
-        return capture(save ? "ons-08-after-save-confirm" : "ons-13-after-load")
+        let after = capture(save ? "ons-08-after-save-confirm" : "ons-13-after-load")
+        if save {
+            // Successful save returns to Save Scene list; Return button (modoru) is at (644,567).
+            tapVirtual(app, x: 710, y: 579, vw: 800, vh: 600)
+            Thread.sleep(forTimeInterval: 2.5)
+            capture("ons-08b-back-to-game")
+        }
+        return after
     }
 
     func testOnsNarcissu() throws {

@@ -39,6 +39,23 @@ for kind in "$@"; do
   for name in "${names[@]}"; do
     tar -xzf "$tmp/$name.tar.gz" -C "$dest"
   done
+  # Reparent the SDL view controller under the hosting port controller rather than
+  # window.rootViewController so UIKit containment matches the visual view hierarchy.
+  python3 - "$dest/Host/renpy_native_ios.mm" <<'PY'
+import sys
+from pathlib import Path
+p = Path(sys.argv[1])
+old = "[active.godot.window.rootViewController addChildViewController:controller];"
+new = ("UIViewController *hostVC = [active.godot.nextResponder isKindOfClass:UIViewController.class] "
+       "? (UIViewController *)active.godot.nextResponder : active.godot.window.rootViewController; "
+       "[hostVC addChildViewController:controller];")
+s = p.read_text('utf-8')
+if old in s:
+    assert s.count(old) == 1
+    p.write_text(s.replace(old, new), 'utf-8')
+s2 = p.read_text('utf-8')
+assert new in s2
+PY
   for fw in ZeroKiri ZeroONS AetherRenpy MetalANGLE; do
     chmod 755 "$dest/Frameworks/$fw.framework/$fw"
   done
