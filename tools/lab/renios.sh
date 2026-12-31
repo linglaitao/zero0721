@@ -1,8 +1,34 @@
 #!/bin/bash
+# Pinned Aether host builds the native Renios libraries with an isolated SDL2 namespace.
 set -euo pipefail
 root=$PWD
+sdk=iphonesimulator
+platform=ios-simulator
+arch=$(uname -m)
+test_opts=()
+if [[ "${1:-}" == device ]]; then
+  sdk=iphoneos; platform=ios; arch=arm64
+fi
+dest="$root/build/ports/$sdk"
+mkdir -p "$dest/Frameworks" "$dest/PortAssets" "$dest/Host"
 cd build/aether
-sed -i '' 's/\*common, \*extra\]/\*common, *extra, "--smoke-app"]/' tools/prepare_renpy_runtime.py
-python3 tools/prepare_renpy_runtime.py ios-simulator --arch "$(uname -m)" --output "$root/build/ren"
-echo "CHECK Renios 8.5.3 simulator linked"
-bash "$root/tools/lab/launch.sh" "$(find "$root/build/ren" -name '*.app' -type d | head -1)" "$root/build/lab"
+if [[ "$platform" == ios-simulator ]]; then
+  sed -i '' 's/\*common, \*extra\]/\*common, *extra, "--smoke-app"]/' tools/prepare_renpy_runtime.py
+fi
+python3 tools/prepare_renpy_runtime.py "$platform" --arch "$arch" --output "$root/build/ren"
+ditto "$root/build/ren/Frameworks" "$dest/Frameworks"
+ditto "$root/build/ren/renpy-runtime" "$dest/renpy-runtime"
+cp bridge/godot_extension/src/renpy_native{.h,_ios.mm} "$dest/Host/"
+cp apps/godot_app/renpy_runtime/{host.py,embedded.py,overlay.rpy} "$dest/PortAssets/"
+cp .devtools/renpy/8.5.3/source-sdk/sdk-fonts/SourceHanSansLite.ttf "$dest/PortAssets/font.ttf"
+cp LICENSE "$dest/PortAssets/Aether-GPL.txt"
+cp THIRD_PARTY_LICENSES.md "$dest/PortAssets/Aether-Dependencies.md"
+target="$arch-apple-ios17.0"
+if [[ "$platform" == ios-simulator ]]; then target="$target-simulator"; fi
+xcrun clang++ -x objective-c++ -fobjc-arc -std=c++17 -target "$target" -isysroot "$(xcrun --sdk "$sdk" --show-sdk-path)" \
+    -fsyntax-only -I"$dest/Host" "$root/Native/Ports/RenpyStage.mm" "$root/Native/Ports/Stage.m"
+echo "CHECK Renios 8.5.3 $sdk linked"
+if [[ "$platform" == ios-simulator ]]; then
+  bash "$root/tools/lab/launch.sh" "$root/build/ren/RenpyNativeSmoke.app" "$root/build/lab"
+  grep -q RENPY_IOS_SMOKE_OK "$root/build/lab/stderr.log"
+fi

@@ -9,7 +9,13 @@ xcrun simctl boot "$phone" || true
 xcrun simctl bootstatus "$phone" -b
 xcrun simctl install "$phone" "$app"
 xcrun simctl launch --stdout="$out/stdout.log" --stderr="$out/stderr.log" "$phone" "$id"
-sleep 22
+sleep 8
+xcrun simctl io "$phone" screenshot "$out/early.png"
+sleep 18
+data=$(xcrun simctl get_app_container "$phone" "$id" data)
+if [[ -d "$data/Documents" ]]; then
+  find "$data/Documents" -name '*.png' -size -6M -exec cp {} "$out/" \;
+fi
 xcrun simctl io "$phone" screenshot "$out/frame.png"
 echo "CHECK $id $(wc -c < "$out/frame.png") screenshot bytes"
 for file in "$out"/*.log; do
