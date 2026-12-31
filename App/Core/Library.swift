@@ -112,6 +112,13 @@ final class Game {
             let files = (try? FileManager.default.contentsOfDirectory(atPath: saveURL.path)) ?? []
             return files.contains { $0.hasSuffix(".sav") && $0 != "g000.sav" }
         }
+        if engineRuntime != nil {
+            let locations = [saveURL, folder.appending(path: "savedata")]
+            return locations.contains { location in
+                let files = (try? FileManager.default.subpathsOfDirectory(atPath: location.path)) ?? []
+                return files.contains { !$0.hasSuffix("/") && FileManager.default.fileExists(atPath: location.appending(path: $0).path) }
+            }
+        }
         return FileManager.default.fileExists(atPath: saveURL.path)
     }
     var playtime: String {
@@ -179,6 +186,14 @@ final class Library {
         try manager.createDirectory(at: trash, withIntermediateDirectories: false)
         var moved = [(URL, URL)]()
         do {
+            if !includingSave {
+                // ONScripter saves live in <install>/savedata; keep them in saveURL on removal.
+                let onsSaves = game.folder.appending(path: "savedata")
+                if manager.fileExists(atPath: onsSaves.path) {
+                    try manager.createDirectory(at: game.saveURL, withIntermediateDirectories: true)
+                    try manager.moveItem(at: onsSaves, to: game.saveURL.appending(path: "savedata"))
+                }
+            }
             for file in targets where manager.fileExists(atPath: file.path) {
                 let temporary = trash.appending(path: file.lastPathComponent)
                 try manager.moveItem(at: file, to: temporary)

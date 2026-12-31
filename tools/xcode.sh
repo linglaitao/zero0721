@@ -23,6 +23,7 @@ xcrun clang -target arm64-apple-ios17.0 -isysroot "$sdk" -fmodules -fobjc-arc -D
   -fsyntax-only Native/S2Bridge.m Native/Suika/apple/GameRenderer.m
 xcrun clang -target arm64-apple-ios17.0 -isysroot "$sdk" -std=gnu11 -DS2_TRACE \
   -fsyntax-only Native/Suika/apple/aunit.c
+python3 tools/prepare_test_games.py
 xcodegen generate
 # Resolve Swift packages once into a shared workspace directory and reuse the
 # checkout in ipa.sh and simulator.sh. GitHub clone hiccups get bounded retries.

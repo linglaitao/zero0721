@@ -155,6 +155,24 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: app.linglaitao.zero0721.uitests
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Zero0721
+  ZeroPortTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: PortUITests
+      - path: build/test-games/RenPy.zip
+        buildPhase: resources
+      - path: build/test-games/KiriKiri.zip
+        buildPhase: resources
+      - path: build/test-games/ONS.zip
+        buildPhase: resources
+    dependencies:
+      - target: Zero0721
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.linglaitao.zero0721.porttests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Zero0721
 schemes:
   Zero0721:
     build:
@@ -162,8 +180,10 @@ schemes:
         Zero0721: all
         ZeroTests: [test]
         ZeroUITests: [test]
+        ZeroPortTests: [test]
     test:
       targets:
         - ZeroTests
         - ZeroUITests
+        - ZeroPortTests
       gatherCoverageData: false

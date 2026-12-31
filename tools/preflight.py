@@ -29,14 +29,14 @@ def read(name):
 def project():
     spec = yaml.safe_load(read("project.yml"))
     assert spec["options"]["deploymentTarget"]["iOS"] == "17.0"
-    assert spec["schemes"]["Zero0721"]["test"]["targets"] == ["ZeroTests", "ZeroUITests"]
+    assert spec["schemes"]["Zero0721"]["test"]["targets"] == ["ZeroTests", "ZeroUITests", "ZeroPortTests"]
     sources = spec["targets"]["Zero0721"]["sources"]
     assert all(Path(item["path"]).exists() for item in sources)
     assert len(spec["packages"]["ZIPFoundation"]["revision"]) == 40
     workflow = yaml.load(read(".github/workflows/ios.yml"), Loader=yaml.BaseLoader)
     assert "main" in workflow["on"]["push"]["branches"]
     jobs = workflow["jobs"]
-    assert set(jobs["release"]["needs"]) == {"device", "simulator"}
+    assert set(jobs["release"]["needs"]) == {"device", "simulator", "ports"}
     assert jobs["device"]["runs-on"] == "macos-15-intel"
     assert "shasum -a 256 -c -" in read("tools/xcode.sh")
     assert "CODE_SIGNING_ALLOWED=NO" in read("tools/ipa.sh")
@@ -54,7 +54,7 @@ def project():
 
 def swift():
     parser = Parser(Language(tree_sitter_swift.language()))
-    files = [p for folder in ["App", "Shared", "Island", "Tests", "UITests"] for p in Path(folder).rglob("*.swift")]
+    files = [p for folder in ["App", "Shared", "Island", "Tests", "UITests", "PortUITests"] for p in Path(folder).rglob("*.swift")]
     for path in files:
         body = path.read_bytes()
         tree = parser.parse(body)

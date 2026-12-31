@@ -32,12 +32,22 @@ struct NativeGameScreen: View {
                 Menu {
                     Button("游戏菜单", systemImage: "ellipsis") { command("menu") }
                     if port == .renios {
-                        Button("发送 F5", systemImage: "square.and.arrow.down") { command("f5") }
-                        Button("发送 F9", systemImage: "clock.arrow.circlepath") { command("f9") }
+                        Button("Esc", systemImage: "keyboard") { command("esc") }
+                        Button("回车", systemImage: "return") { command("enter") }
+                        Button("空格", systemImage: "space") { command("space") }
+                    }
+                    if port == .krkr {
+                        Button("存入槽位 1", systemImage: "square.and.arrow.down") { command("save1") }
+                        Button("读取槽位 1", systemImage: "clock.arrow.circlepath") { command("load1") }
+                    }
+                    if port == .yuri {
+                        Button("Esc", systemImage: "keyboard") { command("esc") }
+                        Button("回车", systemImage: "return") { command("return") }
                     }
                 } label: {
                     Label("游戏操作", systemImage: "ellipsis")
                 }
+                .accessibilityIdentifier("port-menu")
                 .disabled(stage == nil)
             }
             .labelStyle(.iconOnly).controlSize(.large).buttonStyle(.bordered)

@@ -23,6 +23,7 @@ args=(-scheme Zero0721 -project Zero0721.xcodeproj -configuration Debug -derived
       -clonedSourcePackagesDirPath "$PWD/build/SourcePackages"
       -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO)
 if [[ "$phase" == prepare ]]; then
+  bash tools/fetch_ports.sh simulator
   xcrun simctl bootstatus "$device" -b > build/evidence/boot.txt 2>&1 &
   boot=$!
   xcodebuild "${args[@]}" build-for-testing
@@ -31,11 +32,14 @@ if [[ "$phase" == prepare ]]; then
 fi
 if [[ "$phase" == core ]]; then
   suite=ZeroTests
+elif [[ "$phase" == ports ]]; then
+  suite=ZeroPortTests
+  xcrun simctl ui "$device" appearance light
 else
   suite=ZeroUITests
   xcrun simctl ui "$device" appearance "$phase"
 fi
-for attempt in 1 2; do
+for attempt in 1 2 3; do
   tag="$phase-$attempt"
   result="build/$tag.xcresult"
   log="build/evidence/$tag.log"
@@ -48,24 +52,59 @@ for attempt in 1 2; do
   fi
   if [[ "$phase" != core ]]; then
     container=$(xcrun simctl get_app_container "$device" app.linglaitao.zero0721 data || true)
-    for ext in json wav png; do
-      file="$container/Documents/suika.$ext"
-      if [[ -f "$file" ]]; then
-        cp "$file" "build/evidence/$tag-suika.$ext"
+    if [[ "$phase" == ports ]]; then
+      saves="build/evidence/port-saves-$tag"
+      mkdir -p "$saves/save-dirs" "$saves/savedata-dirs" "$saves/kdt" "$saves/manifest"
+      zero="$container/Library/Application Support/Zero"
+      if [[ -d "$zero" ]]; then
+        for d in "$zero"/*.save; do
+          [[ -d "$d" ]] || continue
+          cp -R "$d" "$saves/save-dirs/" || true
+        done
+        for inst in "$zero"/*; do
+          [[ -d "$inst/savedata" ]] || continue
+          cp -R "$inst/savedata" "$saves/savedata-dirs/$(basename "$inst")-savedata" || true
+        done
       fi
-    done
+      if [[ -n "$container" && -d "$container" ]]; then
+        find "$container" -type f -name '*.kdt' -print0 2>/dev/null | while IFS= read -r -d '' f; do
+          cp "$f" "$saves/kdt/$(basename "$f")" || true
+        done
+      fi
+      manifest="build/evidence/port-saves-$tag.txt"
+      : > "$manifest"
+      while IFS= read -r -d '' f; do
+        size=$(stat -f%z "$f")
+        digest=$(shasum -a 256 "$f" | cut -d' ' -f1)
+        printf '%s  %s  %s\n' "$size" "$digest" "${f#"$saves"/}" >> "$manifest"
+      done < <(find "$saves" -type f ! -name manifest -print0)
+    else
+      for ext in json wav png; do
+        file="$container/Documents/suika.$ext"
+        if [[ -f "$file" ]]; then
+          cp "$file" "build/evidence/$tag-suika.$ext"
+        fi
+      done
+    fi
   fi
   if [[ "$rc" == 0 ]]; then
-    if [[ "$phase" != core ]]; then
+    if [[ "$phase" == light || "$phase" == dark ]]; then
       python3 tools/verify_scene.py "build/evidence/$tag-suika"
       python3 tools/verify_pixels.py "build/shots/$tag"
       test -n "$(find "build/shots/$tag" \( -iname '*.png' -o -iname '*.jpeg' -o -iname '*.jpg' -o -iname '*.heic' \) -print -quit)"
+    elif [[ "$phase" == ports ]]; then
+      test -s "build/evidence/port-saves-$tag.txt"
     fi
     exit 0
   fi
-  if [[ "$attempt" == 1 ]] && grep -q 'Timed out waiting for AX loaded notification' "$log"; then
-    echo "Retrying UI runner initialization on the booted simulator"
+  if [[ "$attempt" != 3 ]] && grep -q -E 'Timed out waiting for AX loaded notification|kAXErrorIPCTimeout|Failed to get list of active applications' "$log"; then
+    echo "Restarting simulator after Accessibility IPC timeout on $phase (attempt $attempt)"
+    xcrun simctl shutdown "$device" || true
+    xcrun simctl boot "$device"
     xcrun simctl bootstatus "$device" -b
+    if [[ "$phase" == light || "$phase" == dark ]]; then
+      xcrun simctl ui "$device" appearance "$phase"
+    fi
     continue
   fi
   exit "$rc"

@@ -191,7 +191,13 @@ struct LibraryScreen: View {
     #if DEBUG
     private func importTestArchive() async {
         let info = ProcessInfo.processInfo
-        guard info.arguments.contains("-UITests"), let raw = info.environment["ZERO_TEST_ARCHIVE"],
+        guard info.arguments.contains("-UITests") else { return }
+        if let path = info.environment["ZERO_TEST_ARCHIVE_PATH"], !path.isEmpty {
+            do { _ = try await library.install(URL(fileURLWithPath: path)) }
+            catch { library.message = error.localizedDescription }
+            return
+        }
+        guard let raw = info.environment["ZERO_TEST_ARCHIVE"],
               let data = Data(base64Encoded: raw) else { return }
         let file = URL.temporaryDirectory.appending(path: UUID().uuidString + ".zip")
         defer { try? FileManager.default.removeItem(at: file) }

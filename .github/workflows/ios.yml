@@ -1,7 +1,7 @@
 name: iOS
 on:
   push:
-    branches: [main]
+    branches: [main, engine-integration]
     paths-ignore:
       - "**/*.md"
   workflow_dispatch:
@@ -50,7 +50,7 @@ jobs:
   simulator:
     needs: verify
     runs-on: macos-15-intel
-    timeout-minutes: 70
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - run: bash tools/report.sh tools/xcode.sh
@@ -71,9 +71,29 @@ jobs:
             build/shots
           if-no-files-found: error
           retention-days: 10
+  ports:
+    needs: verify
+    runs-on: macos-15-intel
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/report.sh tools/xcode.sh
+      - name: Boot iPhone and build for testing
+        run: bash tools/report.sh tools/simulator.sh prepare
+      - name: Real free games on native engines
+        run: bash tools/report.sh tools/simulator.sh ports
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ports-evidence
+          path: |
+            build/evidence
+            build/shots
+          if-no-files-found: error
+          retention-days: 14
   release:
     if: github.ref == 'refs/heads/main'
-    needs: [device, simulator]
+    needs: [device, simulator, ports]
     permissions:
       contents: write
     runs-on: ubuntu-latest

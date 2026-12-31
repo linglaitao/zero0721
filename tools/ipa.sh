@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 build=${GITHUB_RUN_NUMBER:-1}
+bash tools/fetch_ports.sh device
 xcodebuild -project Zero0721.xcodeproj -scheme Zero0721 -sdk iphoneos \
   -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/device \
   -clonedSourcePackagesDirPath "$PWD/build/SourcePackages" \
