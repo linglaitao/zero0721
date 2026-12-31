@@ -24,7 +24,7 @@ import json
 p='ios-config.json'
 d=json.load(open(p))
 d.update(deploymentTarget='17.0',repl=False,a11y=False,elements=False)
-# menu plugin is Windows-only (<windows.h>); menu.dll is a bundled no-op at runtime.
+# menu plugin upstream is Windows-only (<windows.h>); Compat.cpp registers a static menu stub.
 d['cmake']['plugins']=['KAGParserEx','json','iosconfig']
 d['assetPack']['sources'][0]['from']='${KRKRZ_BASE}/krkrz_dev/script/KAG3/data'
 json.dump(d,open(p,'w'))
@@ -37,7 +37,7 @@ arch=$(uname -m)
 if [[ "${1:-}" == device ]]; then sdk=iphoneos; platform=device; arch=arm64; fi
 out="build/ios/$platform-$arch"
 export CMAKE_POLICY_VERSION_MINIMUM=3.5
-flags="-DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DZERO_KIRI_PORT=$root/Native/Ports/Kiri -DKRKRZ_EMBED_BUNDLED_FONTS=ON"
+flags="-DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_CXX_STANDARD=20 -DCMAKE_CXX_STANDARD_REQUIRED=ON -DCMAKE_CXX_EXTENSIONS=OFF -DZERO_KIRI_PORT=$root/Native/Ports/Kiri -DKRKRZ_EMBED_BUNDLED_FONTS=ON"
 make configure SDK="$platform" CONFIG=Release CMAKEOPT="$flags"
 echo "CHECK configured KiriKiri Z with static SDL3 and plugins"
 xcodebuild -project "$out/krkrz_ios.xcodeproj" -target ZeroKiri -configuration Release -sdk "$sdk" -arch "$arch" CODE_SIGNING_ALLOWED=NO build

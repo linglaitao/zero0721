@@ -1,9 +1,54 @@
 #include "tjsCommHead.h"
 #include "PluginImpl.h"
+#include "ScriptMgnIntf.h"
+#include "tjs.h"
 
-// Called once before SDL_AppInit. The Windows-only menu plugin is not built on iOS,
-// but stock KAG3 startup.tjs calls Plugins.link("menu.dll") without try/catch.
-// Declaring menu.dll bundled makes link() a no-op success and canLink() true.
+namespace {
+// Equivalent to the MenuItem polyfill used by KAG3 on platforms without menu.dll.
+const tjs_char *kMenuItemStub = TJS_W(
+    "class MenuItem\n"
+    "{\n"
+    "  var caption; var checked; var enabled; var group; var radio; var shortcut;\n"
+    "  var visible; var parent; var children; var root; var window; var index;\n"
+    "  function MenuItem() { children = []; }\n"
+    "  function finalize() {}\n"
+    "  function add() {}\n"
+    "  function insert() {}\n"
+    "  function remove() {}\n"
+    "  function popup() {}\n"
+    "  function onClick() {}\n"
+    "  function fireClick() {}\n"
+    "}\n"
+    "if (typeof global.Window === \"Object\") global.Window.menu = new MenuItem();\n");
+
+int32_t STDCALL MenuStubLink(iTVPFunctionExporter *) {
+    iTJSDispatch2 *global = TVPGetScriptDispatch();
+    if (!global) return TJS_S_OK;
+    tTJSVariant val;
+    bool have = false;
+    if (TJS_SUCCEEDED(global->PropGet(0, TJS_W("MenuItem"), NULL, &val, global))) {
+        have = (val.Type() == tvtObject && val.AsObject() != NULL);
+    }
+    global->Release();
+    if (!have && TVPGetScriptEngine()) {
+        TVPGetScriptEngine()->ExecScript(ttstr(kMenuItemStub));
+    }
+    return TJS_S_OK;
+}
+
+int32_t STDCALL MenuStubUnlink() {
+    return TJS_S_OK;
+}
+
+iTVPStaticPlugin sMenuPlugin = { TJS_W("menu"), MenuStubLink, MenuStubUnlink };
+}
+
 extern "C" void ZRKrkrPrepareCompatibility() {
-    TVPRegisterBundledPlugin(TJS_W("menu.dll"));
+    TVPRegisterPlugin(&sMenuPlugin);
+}
+
+extern "C" bool ZRKrkrExecTJS(const char *utf8) {
+    if (!utf8 || !TVPGetScriptEngine()) return false;
+    TVPGetScriptEngine()->ExecScript(ttstr(utf8));
+    return true;
 }

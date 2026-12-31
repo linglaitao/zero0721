@@ -63,6 +63,7 @@
     UILabel *label = [[UILabel alloc] initWithFrame:CGRectInset(self.view.bounds, 18, 12)];
     label.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     label.numberOfLines = 0; label.textColor = UIColor.whiteColor;
+    label.accessibilityIdentifier = @"native-error";
     label.text = [@"Ren’Py 无法启动\n" stringByAppendingString:message ?: @"请检查游戏数据和版本。"];
     [self.view addSubview:label];
 }

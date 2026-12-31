@@ -7,6 +7,7 @@
 #include <SDL3/SDL_main.h>
 
 extern "C" void ZRKrkrPrepareCompatibility();
+extern "C" bool ZRKrkrExecTJS(const char *utf8);
 
 // UIKit owns the run loop. The engine retains its SDL3 renderer, event handlers,
 // audio callback, TJS VM, storage and statically registered plugins.
@@ -20,12 +21,14 @@ __attribute__((visibility("default")))
     CADisplayLink *_link;
     UIWindow *_engineWindow, *_host;
     UIStackView *_controls;
+    NSMutableArray<NSString *> *_pendingTjs;
 }
 - (instancetype)initWithRoot:(NSString *)root saves:(NSString *)saves font:(NSString *)font {
     if ((self = [super init])) {
         _root = [root copy];
         _name = [@"-appname=" stringByAppendingString:saves.lastPathComponent];
         _data = [NSString stringWithFormat:@"-datapath=%@/", saves];
+        _pendingTjs = [NSMutableArray new];
     }
     return self;
 }
@@ -82,7 +85,10 @@ __attribute__((visibility("default")))
         [window makeKeyAndVisible];
         _controls = [[UIStackView alloc] initWithArrangedSubviews:@[
             [self button:@"xmark" title:@"退出" ident:@"krkr-exit" action:@selector(closeGame)],
-            [self button:@"ellipsis" title:@"游戏菜单" ident:@"krkr-menu" action:@selector(rightClick)]]];
+            [self button:@"square.and.arrow.down" title:@"存档槽位1" ident:@"krkr-save" action:@selector(saveSlot1)],
+            [self button:@"clock.arrow.circlepath" title:@"读档槽位1" ident:@"krkr-load" action:@selector(loadSlot1)],
+            [self button:@"ellipsis" title:@"右键菜单" ident:@"krkr-menu" action:@selector(rightClick)]]];
+        _controls.axis = UILayoutConstraintAxisHorizontal;
         _controls.spacing = 8; _controls.translatesAutoresizingMaskIntoConstraints = NO;
         [window addSubview:_controls];
         [NSLayoutConstraint activateConstraints:@[
@@ -92,9 +98,34 @@ __attribute__((visibility("default")))
     }
     SDL_free(windows);
 }
+- (void)saveSlot1 { [self sendKey:@"save1"]; }
+- (void)loadSlot1 { [self sendKey:@"load1"]; }
+- (void)sendKey:(NSString *)key {
+    if ([key isEqual:@"save1"]) { [_pendingTjs addObject:@"if (typeof global.kag === \"Object\") kag.saveBookMark(1, true);"]; return; }
+    if ([key isEqual:@"load1"]) { [_pendingTjs addObject:@"if (typeof global.kag === \"Object\") kag.loadBookMark(1, true);"]; return; }
+    int keycode = 0;
+    if ([key isEqual:@"esc"]) keycode = SDLK_ESCAPE;
+    else if ([key isEqual:@"enter"] || [key isEqual:@"return"]) keycode = SDLK_RETURN;
+    else if ([key isEqual:@"space"]) keycode = SDLK_SPACE;
+    if (!keycode) return;
+    SDL_Window *window = SDL_GetKeyboardFocus();
+    if (!window) { int n = 0; SDL_Window **ws = SDL_GetWindows(&n); if (ws && n) window = ws[0]; SDL_free(ws); }
+    for (int i=0; i<2; i++) {
+        SDL_Event e = {};
+        e.type = i ? SDL_EVENT_KEY_UP : SDL_EVENT_KEY_DOWN;
+        e.key.windowID = window ? SDL_GetWindowID(window) : 0;
+        e.key.key = keycode; e.key.down = !i;
+        SDL_PushEvent(&e);
+    }
+}
 - (void)render:(CADisplayLink *)link {
     if (!_running || _busy) return;
     _busy = YES;
+    if (_pendingTjs.count) {
+        NSArray<NSString *> *batch = [_pendingTjs copy];
+        [_pendingTjs removeAllObjects];
+        for (NSString *script in batch) ZRKrkrExecTJS(script.UTF8String);
+    }
     SDL_Event event;
     SDL_AppResult result = SDL_APP_CONTINUE;
     while (result == SDL_APP_CONTINUE && SDL_PollEvent(&event)) result = SDL_AppEvent(_state,&event);
@@ -145,6 +176,7 @@ __attribute__((visibility("default")))
     [self stop];
     UILabel *label = [[UILabel alloc] initWithFrame:CGRectInset(self.view.bounds,18,20)];
     label.numberOfLines = 0; label.textColor = UIColor.whiteColor;
+    label.accessibilityIdentifier = @"native-error";
     label.text = [@"KiriKiri Z 启动失败，请检查启动脚本和所需插件。\n" stringByAppendingString:reason ?: @""];
     [self.view addSubview:label];
 }

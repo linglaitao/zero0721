@@ -24,7 +24,9 @@ replace("sdl3/environ/app.cpp", '_DataPath = TJS_W("user://./");',
         _DataPath = TJS_W("user://./");''')
 with (core / 'CMakeLists.txt').open("a") as out:
     out.write("""
+set_target_properties(krkrz PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)
 add_library(ZeroKiri SHARED "${ZERO_KIRI_PORT}/Port.mm" "${ZERO_KIRI_PORT}/Compat.cpp")
+target_compile_features(ZeroKiri PRIVATE cxx_std_20)
 set_source_files_properties("${ZERO_KIRI_PORT}/Port.mm" PROPERTIES COMPILE_OPTIONS -fobjc-arc)
 target_include_directories(ZeroKiri PRIVATE ${KRKRZ_INC} ${KRKRZ_INC_GENERIC})
 target_link_libraries(ZeroKiri PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,krkrz>" SDL3::SDL3 "-framework UIKit" "-framework QuartzCore")
