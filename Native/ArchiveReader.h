@@ -11,3 +11,9 @@ int zr_open(const char *path, ZRReader **out);
 int zr_next(ZRReader *reader, const char **name, int64_t *size);
 int zr_read(ZRReader *reader, void *buffer, size_t capacity);
 void zr_close(ZRReader *reader);
+// Real libarchive error/warning text for the most recent failure on this
+// reader ("" when none). Lets the UI say what actually went wrong instead
+// of one generic "archive is damaged" message for every cause.
+const char *zr_last_error(ZRReader *reader);
+// Same, for a failed zr_open where no reader exists. Thread-local storage.
+const char *zr_open_error(void);

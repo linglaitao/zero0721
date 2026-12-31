@@ -256,7 +256,15 @@ struct GameInfo: View {
                         }.mainAction().accessibilityIdentifier("launch")
                     }
                     Divider()
-                    LabeledContent("运行核心", value: game.engineName)
+                    Picker("运行引擎", selection: Binding(
+                        get: { game.engineOverride ?? "" },
+                        set: { game.engineOverride = $0.isEmpty ? nil : $0; library.persist() }
+                    )) {
+                        Text("自动（\(game.engineName)）").tag("")
+                        ForEach(Engine.allCases.filter { $0 != .windows }, id: \.rawValue) { engine in
+                            Text(engine.rawValue).tag(engine.rawValue)
+                        }
+                    }
                     LabeledContent("安装状态", value: game.status)
                     LabeledContent("启动次数", value: String(game.plays))
                     if let date = game.lastPlayed { LabeledContent("上次游玩") { Text(date, style: .relative) } }

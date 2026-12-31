@@ -77,7 +77,12 @@ enum EngineRuntime: String, Sendable, CaseIterable {
 }
 
 extension Game {
-    var engineRuntime: EngineRuntime? { Engine(rawValue: engineName).flatMap { EngineRuntime($0) } }
+    /// Effective engine: manual override wins over auto-detection.
+    var effectiveEngine: Engine? {
+        if let engineOverride, let engine = Engine(rawValue: engineOverride) { return engine }
+        return Engine(rawValue: engineName)
+    }
+    var engineRuntime: EngineRuntime? { effectiveEngine.flatMap { EngineRuntime($0) } }
     var launchIssue: String? {
         guard let engineRuntime, engineRuntime.isPort else { return problem }
         // Old builds persisted "识别" for every non-Suika/Ink game. Re-evaluate on upgrades.

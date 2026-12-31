@@ -1,7 +1,7 @@
 import Foundation
 import JavaScriptCore
 
-enum Engine: String, Sendable {
+enum Engine: String, Sendable, CaseIterable {
     case ink = "Ink"
     case renpy = "Ren’Py"
     case ons = "ONScripter"

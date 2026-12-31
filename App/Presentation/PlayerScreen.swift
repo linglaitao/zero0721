@@ -134,7 +134,7 @@ private struct InkScreen: View {
     }
 
     private func start() async {
-        guard !busy, let engine = Engine(rawValue: game.engineName) else { return }
+        guard !busy, let engine = game.effectiveEngine else { return }
         busy = true
         defer { busy = false }
         do {
