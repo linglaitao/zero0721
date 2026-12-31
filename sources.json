@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "updatedAt": "2026-12-31",
   "titleGroups": [
     { "title": "千恋＊万花", "ggQuery": "千恋", "cover": "https://t.vndb.org/cv/46/80746.jpg",
@@ -22,9 +22,6 @@
     { "id": "direct", "name": "零七二一 · 直链", "kind": "direct", "priority": 1,
       "hosts": ["https://raw.githubusercontent.com"], "mirrors": [], "status": "alive", "auth": "none",
       "options": { "browsePath": "/linglaitao/zero0721/main/Catalog/index.json" } },
-    { "id": "ifarchive", "name": "IF Archive · 直链", "kind": "ifarchive", "priority": 12,
-      "hosts": ["https://www.ifarchive.org"], "mirrors": [], "status": "alive", "auth": "none",
-      "options": { "browsePath": "/indexes/if-archive/games/ink/" } },
     { "id": "csze", "name": "Csze BT", "kind": "csze", "priority": 24,
       "hosts": ["https://bt.orzx.im"], "mirrors": [], "status": "alive", "auth": "none",
       "options": { "browsePath": "/list.php", "viewPath": "/view.php", "nsfw": true } },
