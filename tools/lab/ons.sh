@@ -40,6 +40,8 @@ if [[ "$sdk" == iphonesimulator ]]; then
   mkdir -p "$app/demo"
   unzip -q "$root/Catalog/midnight.zip" 'bg/*' 'font/*' 'se/*' -d "$app/demo"
   cp "$root/Native/Ports/ONS/demo.txt" "$app/demo/0.txt"
+  codesign --force -s - "$app/Frameworks/ZeroONS.framework"
+  codesign --force -s - "$app"
   bash "$root/tools/lab/launch.sh" "$app" "$root/build/lab"
   grep -q "ONS FRAME" "$root/build/lab/stderr.log"
 fi
