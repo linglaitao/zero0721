@@ -9,7 +9,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)sendKey:(NSString *)key;
 @end
 @interface ZRStage : NSObject
-+ (nullable UIViewController *)open:(NSString *)port root:(NSString *)root saves:(NSString *)saves;
-+ (void)command:(NSString *)command controller:(UIViewController *)controller;
++ (nullable UIViewController *)open:(NSString *)port root:(NSString *)root saves:(NSString *)saves NS_SWIFT_NAME(open(_:root:saves:));
++ (void)command:(NSString *)command controller:(UIViewController *)controller NS_SWIFT_NAME(send(_:to:));
 @end
 NS_ASSUME_NONNULL_END

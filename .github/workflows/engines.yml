@@ -64,17 +64,28 @@ jobs:
 
   ons:
     if: contains(github.event.head_commit.message, '[ons]')
-    runs-on: macos-15-intel
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [device, simulator]
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with:
           path: ~/.cache/zero-ports
-          key: onsyuri-ios-intel-v1
-      - run: bash tools/lab/report.sh bash tools/lab/ons.sh
+          key: onsyuri-ios-${{ matrix.target }}-v2
+      - run: bash tools/lab/report.sh bash tools/lab/ons.sh ${{ matrix.target }}
+      - run: bash tools/lab/package.sh ons ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: port-ons-${{ matrix.target }}
+          path: build/ons-*.tar.gz
+          retention-days: 10
+          if-no-files-found: error
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ons
+          name: evidence-ons-${{ matrix.target }}
           path: build/lab

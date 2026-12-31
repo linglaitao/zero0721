@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 root=$PWD
+if ! command -v nasm >/dev/null; then brew install nasm; fi
 mkdir -p build/ons "$HOME/.cache/zero-ports"
 cd build/ons
 export VCPKG_ROOT="$PWD/vcpkg" VCPKG_DEFAULT_BINARY_CACHE="$HOME/.cache/zero-ports"
@@ -28,6 +29,11 @@ cmake -S "$root/Native/Ports/ONS" -B "$sdk" -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_
  -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET="$triplet" \
  -DVCPKG_OVERLAY_TRIPLETS="$PWD/aether/vcpkg/triplets" -DAE_ROOT="$PWD/aether" -DBUILD_SHARED_LIBS=OFF
 cmake --build "$sdk" --parallel 4
+dest="$root/build/ports/$sdk"
+mkdir -p "$dest/Frameworks" "$dest/PortAssets"
+ditto "$PWD/$sdk/ZeroONS.framework" "$dest/Frameworks/ZeroONS.framework"
+cp aether/packages/AetherONScripterYuri/LICENSE "$dest/PortAssets/OnscripterYuri.txt"
+cp aether/LICENSE "$dest/PortAssets/Aether-GPL.txt"
 echo 'CHECK ONScripterYuri runtime linked'
 if [[ "$sdk" == iphonesimulator ]]; then
   app="$PWD/$sdk/ZeroONSTest.app"
@@ -35,4 +41,5 @@ if [[ "$sdk" == iphonesimulator ]]; then
   unzip -q "$root/Catalog/midnight.zip" 'bg/*' 'font/*' 'se/*' -d "$app/demo"
   cp "$root/Native/Ports/ONS/demo.txt" "$app/demo/0.txt"
   bash "$root/tools/lab/launch.sh" "$app" "$root/build/lab"
+  grep -q "ONS FRAME" "$root/build/lab/stderr.log"
 fi
