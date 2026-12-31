@@ -81,7 +81,7 @@ for attempt in 1 2 3; do
       done < <(find "$saves" -type f -print0)
       if [[ "$rc" != 0 ]]; then
         mkdir -p "build/evidence/crash-reports-$tag"
-        ls -t "$HOME/Library/Logs/DiagnosticReports/"Zero0721*.ips 2>/dev/null | head -6 | while IFS= read -r ips; do
+        ( ls -t "$HOME/Library/Logs/DiagnosticReports/"Zero0721*.ips 2>/dev/null || true ) | head -6 | while IFS= read -r ips; do
           cp "$ips" "build/evidence/crash-reports-$tag/" || true
         done
         ( xcrun simctl spawn "$device" log show --last 40m --info --style compact \

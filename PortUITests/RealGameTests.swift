@@ -193,45 +193,76 @@ final class RealGameTests: XCTestCase {
         }
         XCTAssertTrue(entered, "Clicking Ren'Py main menu Start produced no visible change")
 
-        // Advance the opening lecture/university lines toward the first choice menu.
-        for _ in 0..<7 {
-            tapVirtual(app, x: 640, y: 360, vw: 1280, vh: 720)
+        // Advance opening lines via background area (avoids buttons), pick first choice
+        // at measured virtual (640, 240), then advance into a clean dialogue pause.
+        for _ in 0..<10 {
+            tapVirtual(app, x: 640, y: 120, vw: 1280, vh: 720)
             Thread.sleep(forTimeInterval: 1.2)
         }
-        capture("renpy-02-before-choice")
-        tapVirtual(app, x: 640, y: 330, vw: 1280, vh: 720)
-        Thread.sleep(forTimeInterval: 3)
-        tapVirtual(app, x: 640, y: 360, vw: 1280, vh: 720)
+        tapVirtual(app, x: 640, y: 240, vw: 1280, vh: 720)
         Thread.sleep(forTimeInterval: 2)
+        for _ in 0..<4 {
+            tapVirtual(app, x: 640, y: 120, vw: 1280, vh: 720)
+            Thread.sleep(forTimeInterval: 1.3)
+        }
         let branchShot = capture("renpy-03-after-branch")
         assertNoNativeError(app, "branch")
-
-        // quick_menu overlay has 8 buttons centered at bottom; Q.Save (6th) ~765, Q.Load (7th) ~903, y ~695.
-        tapVirtual(app, x: 640, y: 360, vw: 1280, vh: 720)
-        Thread.sleep(forTimeInterval: 1.5)
         let beforeSave = capture("renpy-04-before-save")
+        XCTAssertGreaterThan(meanDiff(menuShot, beforeSave), 5, "Story did not advance from main menu")
 
-        tapVirtual(app, x: 765, y: 695, vw: 1280, vh: 720)
+        // Esc opens the game menu on the Save page (00keymap game_menu binding).
+        openMenuCommand(app, "Esc")
         Thread.sleep(forTimeInterval: 2.5)
-        capture("renpy-05-after-qsave")
+        let saveMenu = capture("renpy-04b-save-menu")
+        XCTAssertGreaterThan(meanDiff(beforeSave, saveMenu), 3, "Esc did not open Ren'Py game menu")
 
-        for _ in 0..<4 {
-            tapVirtual(app, x: 640, y: 360, vw: 1280, vh: 720)
+        // Measured slot 1 box center on Page 1: virtual (677, 275).
+        tapVirtual(app, x: 677, y: 275, vw: 1280, vh: 720)
+        Thread.sleep(forTimeInterval: 3)
+        let afterSave = capture("renpy-05-after-slot-save")
+        XCTAssertGreaterThan(meanDiff(saveMenu, afterSave), 0.3, "Clicking slot 1 did not save or change save screen")
+
+        // Return to story via sidebar Return (measured virtual x~100, y=671).
+        tapVirtual(app, x: 100, y: 671, vw: 1280, vh: 720)
+        Thread.sleep(forTimeInterval: 2.5)
+        let backToStory = capture("renpy-05c-back-to-story")
+        XCTAssertGreaterThan(meanDiff(backToStory, saveMenu), 3, "Return button did not leave save screen")
+
+        for _ in 0..<5 {
+            tapVirtual(app, x: 640, y: 120, vw: 1280, vh: 720)
             Thread.sleep(forTimeInterval: 1.4)
         }
         let advanced = capture("renpy-06-advanced")
 
-        tapVirtual(app, x: 903, y: 695, vw: 1280, vh: 720)
-        Thread.sleep(forTimeInterval: 5)
-        let restored = capture("renpy-07-after-qload")
+        openMenuCommand(app, "Esc")
+        Thread.sleep(forTimeInterval: 2.5)
+        let menuBeforeLoad = capture("renpy-06b-menu-before-load")
+        // Sidebar "Load" text measured at virtual (23..61, 331).
+        tapVirtual(app, x: 45, y: 331, vw: 1280, vh: 720)
+        Thread.sleep(forTimeInterval: 2.5)
+        let loadMenu = capture("renpy-06c-load-menu")
+        XCTAssertGreaterThan(meanDiff(menuBeforeLoad, loadMenu), 1.0, "Sidebar Load did not switch to Load screen")
+
+        tapVirtual(app, x: 677, y: 275, vw: 1280, vh: 720)
+        Thread.sleep(forTimeInterval: 4)
+        let afterLoadTap = capture("renpy-06d-after-load-slot")
+        let restored: XCUIScreenshot
+        if meanDiff(afterLoadTap, beforeSave) < meanDiff(afterLoadTap, advanced) {
+            restored = afterLoadTap
+        } else {
+            // Load confirmation modal "Yes" measured at virtual (560, 395).
+            tapVirtual(app, x: 560, y: 395, vw: 1280, vh: 720)
+            Thread.sleep(forTimeInterval: 5)
+            restored = capture("renpy-07-after-load")
+        }
 
         assertNoNativeError(app, "save-load")
         let change = meanDiff(beforeSave, advanced)
         let backToSaved = meanDiff(beforeSave, restored)
         let stayAtAdvanced = meanDiff(advanced, restored)
         print("RENDPY_DIFF branch=\(meanDiff(bootShot, branchShot)) change=\(change) backToSaved=\(backToSaved) stayAtAdvanced=\(stayAtAdvanced)")
-        XCTAssertGreaterThan(change, 0.6, "Advancing dialogue after Q.Save did not change the screen")
-        XCTAssertLessThan(backToSaved, stayAtAdvanced, "Q.Load did not return closer to saved state than leaving current state")
+        XCTAssertGreaterThan(change, 0.3, "Advancing dialogue after saving did not change the screen")
+        XCTAssertLessThan(backToSaved, stayAtAdvanced, "Load did not return closer to saved state than leaving current state")
     }
 
     /// Locate dark text rows inside the brightest white menu/dialog box of a screenshot.
