@@ -29,5 +29,10 @@ xcrun clang++ -x objective-c++ -fobjc-arc -std=c++17 -target "$target" -isysroot
 echo "CHECK Renios 8.5.3 $sdk linked"
 if [[ "$platform" == ios-simulator ]]; then
   bash "$root/tools/lab/launch.sh" "$root/build/ren/RenpyNativeSmoke.app" "$root/build/lab"
+  # Under concurrent macOS runner load, Python bootstrap may outlast launch.sh's fixed 26s wait.
+  for extra in 1 2 3 4 5 6; do
+    if grep -q RENPY_IOS_SMOKE_OK "$root/build/lab/stderr.log"; then break; fi
+    sleep 15
+  done
   grep -q RENPY_IOS_SMOKE_OK "$root/build/lab/stderr.log"
 fi
