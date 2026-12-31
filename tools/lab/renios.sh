@@ -5,7 +5,6 @@ root=$PWD
 sdk=iphonesimulator
 platform=ios-simulator
 arch=$(uname -m)
-test_opts=()
 if [[ "${1:-}" == device ]]; then
   sdk=iphoneos; platform=ios; arch=arm64
 fi

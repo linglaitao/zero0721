@@ -1,0 +1,40 @@
+name: Test integrated runtimes
+on:
+  push:
+    branches: [engine-lab/ios21]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qualify:
+    if: contains(github.event.head_commit.message, '[host]')
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [device]
+    runs-on: ${{ matrix.target == 'device' && 'macos-15-intel' || 'macos-15' }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash tools/report.sh tools/xcode.sh
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash tools/lab/report.sh python3 tools/lab/lab_inputs.py ${{ matrix.target }} renios=52967255437
+          bash tools/unpack_ports.sh ${{ matrix.target }} renios
+      - if: matrix.target == 'device'
+        run: bash tools/report.sh tools/ipa.sh
+      - if: matrix.target == 'simulator'
+        run: |
+          bash tools/report.sh tools/simulator.sh prepare
+          bash tools/report.sh tools/lab/exercise.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: embedded-${{ matrix.target }}
+          path: |
+            build/lab
+            build/evidence

@@ -120,6 +120,8 @@ actor Importer {
                         throw AppIssue("缺少 conf/config.txt 或 txt/init.txt，请导入完整 Suika2 游戏。")
                     }
                 }
+            } else if let port = EngineRuntime(engine), port.isPort {
+                problem = port.issue(for: entry, in: work)
             } else {
                 let runtime = try engine.runtime()
                 _ = try await runtime.open(file)

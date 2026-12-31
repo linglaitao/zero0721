@@ -96,7 +96,7 @@
 - (void)sendKey:(NSString *)key {
     for (NSNumber *down in @[@YES,@NO]) [self send:@{@"type":@"key",@"key":key,@"pressed":down}];
 }
-- (void)rightClick { [self sendKey:@"escape"]; }
+- (void)rightClick { [self sendKey:@"esc"]; }
 - (void)touch:(UITouch *)touch kind:(NSString *)kind down:(BOOL)down {
     CGPoint p = [touch locationInView:self.view];
     CGSize size = self.view.bounds.size;

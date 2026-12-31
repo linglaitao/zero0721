@@ -103,7 +103,7 @@ final class ArchiveTests: XCTestCase {
         defer { try? store.remove(game, includingSave: true) }
         XCTAssertEqual(game.key, downloads.jobs.first?.id)
         XCTAssertEqual(game.engineName, "KiriKiri")
-        XCTAssertNotNil(game.problem)
+        XCTAssertEqual(game.launchIssue == nil, EngineRuntime.krkr.bundled)
         XCTAssertTrue(game.entry.hasSuffix("startup.tjs"))
         XCTAssertTrue(FileManager.default.fileExists(atPath: game.folder.appending(path: game.entry).path))
         print("ARCHIVE SHINNKU → SHA-256 OK →", game.title, game.engineName, game.entry)

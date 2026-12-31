@@ -86,7 +86,7 @@ final class Game {
         return engineName == Engine.suika.rawValue && file.lastPathComponent != "data01.arc" ? parent.deletingLastPathComponent() : parent
     }
     var cover: URL? { try? Paths.member(coverPath, in: resourceRoot) }
-    var status: String { problem == nil ? "已安装" : "仅识别" }
+    var status: String { launchIssue == nil ? "已安装" : "仅识别" }
     var saveURL: URL {
         let suffix = engineName == Engine.suika.rawValue ? ".suika" : ".save"
         return Paths.root.appending(path: key.uuidString + suffix)
@@ -150,7 +150,7 @@ final class Library {
         defer { if accessed { url.stopAccessingSecurityScopedResource() } }
         do {
             let game = try await install(url)
-            message = "\(game.title) 已入库。" + (game.problem ?? "可从封面进入游戏。")
+            message = "\(game.title) 已入库。" + (game.launchIssue ?? "可从封面进入游戏。")
         } catch { message = error.localizedDescription }
     }
 

@@ -73,7 +73,7 @@ struct ShinnkuProvider: GameSourceProvider {
             _ = try await alternate.resolve()
             result.editions?.swapAt(0, 1)
         }
-        result.summary = "请选择平台和版本。ZIP、7z、RAR 下载完成后会自动解压并识别游戏。分卷或加密包请先手动解压。Windows、KiriKiri 和 ONScripter 版本无法在当前引擎直接启动。"
+        result.summary = "请选择平台和版本。ZIP、7z、RAR 下载完成后会自动解压并识别游戏。分卷或加密包请先手动解压。请核对游戏引擎和资源版本。iOS 无法直接运行 Windows 程序。"
         return result
     }
 

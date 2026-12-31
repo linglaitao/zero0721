@@ -4,10 +4,11 @@ struct PlayerScreen: View {
     let game: Game
 
     var body: some View {
-        if game.engineName == Engine.suika.rawValue {
-            SuikaScreen(game: game)
-        } else {
-            InkScreen(game: game)
+        switch game.engineRuntime {
+        case .suika: SuikaScreen(game: game)
+        case .ink: InkScreen(game: game)
+        case let port?: NativeGameScreen(game: game, port: port)
+        case nil: ContentUnavailableView("不支持的引擎", systemImage: "questionmark.square")
         }
     }
 }

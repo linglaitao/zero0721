@@ -26,7 +26,7 @@ struct LibraryScreen: View {
             case "全部": accepted = true
             case "收藏": accepted = game.favorite
             case "最近": accepted = game.lastPlayed != nil
-            case "可运行": accepted = game.problem == nil
+            case "可运行": accepted = game.launchIssue == nil
             default: accepted = game.category == filter
             }
             return hasText && accepted
@@ -91,6 +91,19 @@ struct LibraryScreen: View {
         .sensoryFeedback(.success, trigger: games.count)
         .task {
             #if DEBUG
+            #if targetEnvironment(simulator)
+            let arguments = ProcessInfo.processInfo.arguments
+            if arguments.contains("-UITests"), let i = arguments.firstIndex(of: "-TestPort"),
+               arguments.indices.contains(i+1), ["Ren","Yuri","Observatory"].contains(arguments[i+1]), !testing {
+                testing = true
+                do {
+                    let sample = Bundle.main.bundleURL.appending(path: "PortSamples/" + arguments[i+1])
+                    let game = try await library.install(sample)
+                    print("PORT IMPORT", game.engineName, game.entry, game.launchIssue ?? "entry OK")
+                    playing = game
+                } catch { library.message = error.localizedDescription }
+            }
+            #endif
             if ProcessInfo.processInfo.arguments.contains("-FlowFixtures"), !testing {
                 testing = true
                 for _ in 0..<3 { await importTestArchive() }
@@ -210,7 +223,7 @@ private struct GameTile: View {
                     .font(.subheadline.monospacedDigit().weight(.medium))
                     .labelStyle(.titleAndIcon)
                     .accessibilityIdentifier("playtime")
-                Label(game.status, systemImage: game.problem == nil ? "checkmark.circle" : "info.circle")
+                Label(game.status, systemImage: game.launchIssue == nil ? "checkmark.circle" : "info.circle")
                     .font(.caption).foregroundStyle(.secondary)
             }.frame(maxWidth: .infinity, alignment: .leading)
         }.contentShape(.rect)
@@ -235,7 +248,7 @@ struct GameInfo: View {
                         .accessibilityIdentifier("game-time")
                     Text("\(game.studio) · \(game.category) · \(game.version)").foregroundStyle(.secondary)
                     if !game.synopsis.isEmpty { Text(game.synopsis) }
-                    if let issue = game.problem {
+                    if let issue = game.launchIssue {
                         Label(issue, systemImage: "info.circle").foregroundStyle(.secondary)
                     } else {
                         Button(action: launch) {

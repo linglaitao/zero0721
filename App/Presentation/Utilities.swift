@@ -43,7 +43,7 @@ struct DownloadScreen: View {
                                     Label("存到文件", systemImage: "square.and.arrow.up")
                                 }
                             case .done:
-                                if let game = games.first(where: { $0.key == job.id }), game.problem == nil {
+                                if let game = games.first(where: { $0.key == job.id }), game.launchIssue == nil {
                                     Button("开始游戏") { playing = game }.accessibilityIdentifier("download-launch")
                                 } else {
                                     Text("请查看库内兼容性").font(.caption)
@@ -149,8 +149,11 @@ struct SettingsScreen: View {
                 }
                 Section("兼容性") {
                     LabeledContent("主引擎", value: "Suika2 · 原生引擎")
+                    ForEach(EngineRuntime.allCases.filter { $0.isPort }, id: \.self) { engine in
+                        LabeledContent(engine.title, value: engine.bundled ? "已内置" : "仅识别")
+                    }
                     LabeledContent("轻量剧情", value: "Ink · inkjs 2.4.1")
-                    Text("ZIP、7z、RAR 自动解压入库。加密包和分卷请先解压为文件夹。Ren’Py、ONScripter、KiriKiri 和 Windows 程序仅识别，不支持启动。")
+                    Text("ZIP、7z、RAR 自动解压入库。加密包和分卷请先解压为文件夹。启动前会检查引擎与入口文件。iOS 无法直接运行 Windows 程序。")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 Section("零七二一") {

@@ -11,6 +11,9 @@ enum Engine: String, Sendable {
 
     static func detect(_ paths: [String]) -> (Engine, String)? {
         let files = paths.sorted()
+        // Prefer an actual entry point over alphabetically earlier patch/resource archives.
+        if let main = files.first(where: { ("/" + $0.lowercased()).hasSuffix("/game/script.rpy") ||
+            ("/" + $0.lowercased()).hasSuffix("/game/script.rpyc") }) { return (.renpy, main) }
         func first(_ test: (String) -> Bool) -> String? {
             files.first { test($0.lowercased()) }
         }
@@ -28,7 +31,10 @@ enum Engine: String, Sendable {
             (("/" + $0).hasSuffix("/conf/config.txt") && hasTextDirectory) }) {
             return (.suika, entry)
         }
-        if let entry = first({ $0.hasSuffix(".xp3") || $0.hasSuffix("startup.tjs") }) { return (.kiri, entry) }
+        if let entry = first({ ("/" + $0).hasSuffix("/startup.tjs") }) ??
+            first({ ("/" + $0).hasSuffix("/data.xp3") }) ?? first({ $0.hasSuffix(".xp3") }) {
+            return (.kiri, entry)
+        }
         if let entry = first({ name in
             let base = name.split(separator: "/").last.map(String.init) ?? ""
             return name.hasSuffix(".exe") && !["setup", "unins", "install", "patch", "update", "config", "uninstall"].contains(where: { base.hasPrefix($0) })
