@@ -20,6 +20,7 @@ print(best[2])' > build/udid
 fi
 device=$(cat build/udid)
 args=(-scheme Zero0721 -project Zero0721.xcodeproj -configuration Debug -derivedDataPath build/sim
+      -clonedSourcePackagesDirPath "$PWD/build/SourcePackages"
       -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO)
 if [[ "$phase" == prepare ]]; then
   xcrun simctl bootstatus "$device" -b > build/evidence/boot.txt 2>&1 &
