@@ -62,11 +62,11 @@ struct RemoteInfo: View {
                         } else if item.source.kind == "jsonfeed" {
                             Text("鲲 Galgame 提供作品资料。网盘资源请前往原站查看。")
                                 .font(.subheadline).foregroundStyle(.secondary)
-                        } else if item.source.kind == "shinnku", let edition {
+                        } else if item.source.kind == "shinnku", edition != nil {
                             Button { Task { await resolve(game) } } label: {
                                 Label("下载所选文件", systemImage: "arrow.down.circle").frame(maxWidth: .infinity)
                             }.mainAction().accessibilityIdentifier("file-download")
-                            Text(edition.title.lowercased().hasSuffix(".zip") ? "ZIP 将尝试自动导入。" : "下载完成后可在下载页保存到「文件」。")
+                            Text("下载后自动解压入库。若需要密码或其他分卷，会保留压缩包并提示。")
                                 .font(.footnote).foregroundStyle(.secondary)
                         } else if let destination {
                             resolved(destination)
@@ -100,7 +100,8 @@ struct RemoteInfo: View {
 
     private var header: some View {
         HStack(alignment: .top, spacing: 16) {
-            RemoteImage(url: item.game.cover ?? match.first.cover, title: item.game.title)
+            RemoteImage(url: item.game.cover ?? match.first.cover, title: item.game.title,
+                        lookup: item.source.kind == "shinnku" && item.game.textOnly != true)
                 .frame(width: 110, height: 154)
             VStack(alignment: .leading, spacing: 8) {
                 Text(item.game.title).font(.title2.bold()).lineLimit(4)

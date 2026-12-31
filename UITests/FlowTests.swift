@@ -59,8 +59,10 @@ final class FlowTests: XCTestCase {
             tab.tap()
             let work = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'work-shinnku/'")).firstMatch
             let appeared = work.waitForExistence(timeout: 38)
-            capture("search-" + id)
             XCTAssertTrue(appeared, query)
+            let art = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "封面已载入"), object: work)
+            XCTAssertEqual(XCTWaiter.wait(for: [art], timeout: 24), .completed, query)
+            capture("search-" + id)
             XCTAssertTrue(work.label.replacingOccurrences(of: "＊", with: "").contains(query))
             work.tap()
             let site = app.descendants(matching: .any)["work-site"]

@@ -88,7 +88,12 @@ struct Match: Identifiable, Sendable {
             if row.source.kind == "shinnku" || row.source.kind == "touchgal" {
                 if let alias {
                     record.title = alias.1
-                    record.cover = record.textOnly == true ? nil : (groups.first { $0.title == alias.1 }?.cover ?? record.cover)
+                    let group = groups.first { $0.title == alias.1 }
+                    if row.source.kind == "shinnku" {
+                        record.cover = group?.safeCover ?? (record.textOnly == true ? nil : group?.cover)
+                    } else {
+                        record.cover = record.textOnly == true ? nil : (group?.cover ?? record.cover)
+                    }
                 } else if record.textOnly == true { continue }
             }
             if row.source.kind == "magnet" {
@@ -170,6 +175,9 @@ actor Transport {
         try Task.checkCancellation()
         slots[source] = ContinuousClock.now.advanced(by: .seconds(1))
         var request = URLRequest(url: url, timeoutInterval: timeout)
+        if source == "vndb-cover" || source == "bangumi-cover" {
+            request.setValue("linglaitao/zero0721/0.1.0 (https://github.com/linglaitao/zero0721)", forHTTPHeaderField: "User-Agent")
+        }
         if post {
             request.httpMethod = "POST"
             request.setValue("application/json", forHTTPHeaderField: "Accept")

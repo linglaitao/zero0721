@@ -16,11 +16,17 @@ struct Transfer: Codable, Identifiable {
     var phase: Phase = .running
     var failure: String?
     var partial: URL { Paths.root.appending(path: id.uuidString + ".resume") }
-    var exported: Bool { file.map { !$0.name.lowercased().hasSuffix(".zip") } ?? false }
+    // Keep the build-18 on-disk location so previously saved archives can be installed too.
+    var namedArchive: String? {
+        if let file, RemoteFile.validName(file.name), !file.name.lowercased().hasSuffix(".zip") { return file.name }
+        if file == nil && RemoteFile.validName(name) && !name.lowercased().hasSuffix(".zip") { return name }
+        return nil
+    }
+    var exported: Bool { namedArchive != nil }
     var folder: URL { Paths.root.appending(path: "Transfers").appending(path: id.uuidString) }
     var archive: URL {
-        if exported, let file, RemoteFile.validName(file.name) {
-            return folder.appendingPathComponent(file.name)
+        if let namedArchive {
+            return folder.appendingPathComponent(namedArchive)
         }
         return Paths.root.appending(path: id.uuidString + ".zip")
     }
@@ -57,25 +63,28 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
     private(set) var jobs = [Transfer]()
     private let library: Library
     @ObservationIgnored private let status = DownloadStatus()
-    private let stateFile = Paths.root.appending(path: "transfers.json")
+    private let stateFile: URL
+    private let sessionIdentifier: String
     @ObservationIgnored private var active = [UUID: URLSessionDownloadTask]()
     @ObservationIgnored private var resolving = [UUID: Task<Void, Never>]()
     @ObservationIgnored private var processing = Set<UUID>()
     @ObservationIgnored private var finishedEvents = false
     @ObservationIgnored private lazy var session: URLSession = {
-        let config = URLSessionConfiguration.background(withIdentifier: "app.zero0721.transfers")
+        let config = URLSessionConfiguration.background(withIdentifier: self.sessionIdentifier)
         config.sessionSendsLaunchEvents = true
         config.httpMaximumConnectionsPerHost = 2
         return URLSession(configuration: config, delegate: self, delegateQueue: .main)
     }()
 
-    init(library: Library) {
+    init(library: Library, sessionIdentifier: String = "app.zero0721.transfers", stateFile: URL? = nil) {
         self.library = library
+        self.sessionIdentifier = sessionIdentifier
+        self.stateFile = stateFile ?? Paths.root.appending(path: "transfers.json")
         super.init()
         do {
             try FileManager.default.createDirectory(at: Paths.root, withIntermediateDirectories: true)
-            if FileManager.default.fileExists(atPath: stateFile.path) {
-                jobs = try JSONDecoder().decode([Transfer].self, from: Data(contentsOf: stateFile))
+            if FileManager.default.fileExists(atPath: self.stateFile.path) {
+                jobs = try JSONDecoder().decode([Transfer].self, from: Data(contentsOf: self.stateFile))
             }
         } catch { library.message = error.localizedDescription }
         Task { await reconnect() }
@@ -97,7 +106,7 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
         for job in jobs where job.phase == .running || job.phase == .checking {
             if FileManager.default.fileExists(atPath: job.archive.path) {
                 process(job)
-            } else if active[job.id] == nil {
+            } else if active[job.id] == nil, resolving[job.id] == nil, !processing.contains(job.id) {
                 fail(job.id, "传输中断，可重试")
             }
         }
@@ -208,31 +217,45 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
         persist()
     }
 
+    func importSaved(_ job: Transfer) {
+        guard job.phase == .saved else { return }
+        guard FileManager.default.fileExists(atPath: job.archive.path) else {
+            fail(job.id, "压缩包已移走，请重新下载。")
+            return
+        }
+        process(job)
+    }
+
     private func process(_ job: Transfer) {
         guard let i = jobs.firstIndex(where: { $0.id == job.id }),
               processing.insert(job.id).inserted else { return }
-        if job.exported {
-            processing.remove(job.id)
-            jobs[i].phase = .saved
-            persist()
-            return
-        }
+        jobs[i].failure = nil
         jobs[i].phase = .checking
         persist()
         Task {
             defer {
-                try? FileManager.default.removeItem(at: job.archive)
                 processing.remove(job.id)
                 finishIfReady()
             }
             do {
                 let installed = try await library.install(job.archive, digest: job.sha256, id: job.id)
-                if installed.title == job.id.uuidString { installed.title = job.name; library.persist() }
+                if installed.title == job.id.uuidString {
+                    installed.title = (job.name as NSString).deletingPathExtension
+                    library.persist()
+                }
+                try? FileManager.default.removeItem(at: job.archive)
+                if job.exported { try? FileManager.default.removeItem(at: job.folder) }
                 if let i = jobs.firstIndex(where: { $0.id == job.id }) {
                     jobs[i].phase = .done
                     persist()
                 }
-            } catch { fail(job.id, error.localizedDescription) }
+            } catch {
+                if let i = jobs.firstIndex(where: { $0.id == job.id }) {
+                    jobs[i].phase = .saved
+                    jobs[i].failure = "未入库，压缩包已保留。\(error.localizedDescription)"
+                    persist()
+                }
+            }
         }
     }
 
@@ -244,7 +267,7 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
         if max(totalBytesExpectedToWrite, totalBytesWritten) > Int64(Package.maxBytes) {
             task.cancel()
             active[jobs[i].id] = nil
-            fail(jobs[i].id, "文件超过 8 GiB")
+            fail(jobs[i].id, "文件超过 16 GiB")
             return
         }
         jobs[i].received = totalBytesWritten
@@ -266,9 +289,9 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
                 let handle = try FileHandle(forReadingFrom: location)
                 defer { try? handle.close() }
                 try job.checkHeader(try handle.read(upToCount: 8) ?? Data())
-                if job.exported {
-                    try FileManager.default.createDirectory(at: job.folder, withIntermediateDirectories: true)
-                }
+            }
+            if job.exported {
+                try FileManager.default.createDirectory(at: job.folder, withIntermediateDirectories: true)
             }
             try FileManager.default.moveItem(at: location, to: job.archive)
             process(job)

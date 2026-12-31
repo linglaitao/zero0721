@@ -1,10 +1,10 @@
 {
-  "version": 10,
+  "version": 11,
   "updatedAt": "2026-12-31",
   "titleGroups": [
-    { "title": "千恋＊万花", "ggQuery": "千恋", "cover": "https://t.vndb.org/cv/46/80746.jpg",
+    { "title": "千恋＊万花", "ggQuery": "千恋", "safeCover": "https://t.vndb.org/cv/46/80746.jpg", "cover": "https://t.vndb.org/cv/46/80746.jpg",
       "aliases": ["千恋万花", "千戀＊萬花", "Senren Banka", "せんれんばんか"] },
-    { "title": "魔女的夜宴", "ggQuery": "サノバウィッチ", "cover": "https://t.vndb.org/cv/52/79952.jpg",
+    { "title": "魔女的夜宴", "ggQuery": "サノバウィッチ", "safeCover": "https://t.vndb.org/cv/49/79949.jpg", "cover": "https://t.vndb.org/cv/52/79952.jpg",
       "aliases": ["魔女夜宴", "サノバウィッチ", "Sanoba Witch", "Sabbat of the Witch"] }
   ],
   "sources": [

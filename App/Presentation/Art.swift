@@ -35,15 +35,9 @@ struct Artwork: View {
                 Image(decorative: bitmap, scale: 1)
                     .resizable().aspectRatio(contentMode: fit ? .fit : .fill)
             } else {
-                let hue = Double((title.utf8.reduce(0) { ($0 + Int($1)) % 360 })) / 360
-                ZStack {
-                    LinearGradient(colors: [Color(hue: hue, saturation: 0.48, brightness: 0.63),
-                                             Color(hue: hue, saturation: 0.7, brightness: 0.27)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
-                    Image(systemName: "water.waves").font(.largeTitle).foregroundStyle(.white.opacity(0.27))
-                    Text(String(title.prefix(1))).font(.largeTitle.bold()).fontDesign(.serif)
-                        .foregroundStyle(.white).offset(y: -20)
-                }
+                Image("CoverPlaceholder")
+                    .resizable()
+                    .aspectRatio(contentMode: fit ? .fit : .fill)
             }
         }
         .clipped()

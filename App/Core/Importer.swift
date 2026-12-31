@@ -4,6 +4,18 @@ actor Importer {
     private let fm = FileManager.default
 
     func prepare(_ source: URL, digest: String?, id: UUID) async throws -> Installation {
+        do { return try await unpack(source, digest: digest, id: id) }
+        catch let err as CocoaError {
+            switch err.code {
+            case .fileWriteOutOfSpace: throw AppIssue("设备空间不足。请为压缩包和解压后的游戏都留出空间，再重试。")
+            case .fileReadNoPermission, .fileReadNoSuchFile:
+                throw AppIssue("无法读取文件。请先在「文件」中下载到本机，确认能够打开后再导入。")
+            default: throw AppIssue("读写游戏文件失败。请检查可用空间和文件权限。\(err.localizedDescription)")
+            }
+        }
+    }
+
+    private func unpack(_ source: URL, digest: String?, id: UUID) async throws -> Installation {
         let work = Paths.root.appending(path: ".stage-" + UUID().uuidString)
         try fm.createDirectory(at: work, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: work) }
@@ -61,7 +73,14 @@ actor Importer {
                 break
             }
         }
-        guard let (engine, entry) = detected else { throw AppIssue("没有找到支持的游戏文件，请选择完整目录或 ZIP。") }
+        guard let (engine, entry) = detected else {
+            if paths.isEmpty { throw AppIssue("所选目录为空，请选择包含游戏本体的文件夹。") }
+            if paths.contains(where: { $0.lowercased().hasSuffix(".001") }) { throw Package.splitError }
+            if paths.contains(where: { ["rar", "zip", "7z"].contains(($0 as NSString).pathExtension.lowercased()) }) {
+                throw AppIssue("里面还有压缩包，请先解开外层，再选择游戏本体的压缩包或文件夹。")
+            }
+            throw AppIssue("已读取 \(paths.count) 个文件，但未识别到游戏入口。请确认选择了完整本体，单独的补丁、说明文件或存档不能启动。")
+        }
         let file = try Paths.member(entry, in: work)
         let parent = file.deletingLastPathComponent()
         let directory = engine == .suika && file.lastPathComponent != "data01.arc" ? parent.deletingLastPathComponent() : parent
@@ -71,7 +90,8 @@ actor Importer {
             guard (try manifest.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) <= 128 * 1024 else {
                 throw AppIssue("game.json 超出大小限制")
             }
-            meta = try JSONDecoder().decode(Metadata.self, from: Data(contentsOf: manifest))
+            let manifestData = try Data(contentsOf: manifest)
+            if let decoded = try? JSONDecoder().decode(Metadata.self, from: manifestData) { meta = decoded }
         }
         if meta.title?.isEmpty != false {
             meta.title = source.deletingPathExtension().lastPathComponent
@@ -118,7 +138,7 @@ actor Importer {
             readError = error
             return false
         }) else { throw AppIssue("无法读取所选文件夹") }
-        var remaining = Package.maxBytes
+        var remaining = Package.maxExpandedBytes
         var count = 0
         for case let url as URL in files {
             try Task.checkCancellation()
@@ -127,7 +147,7 @@ actor Importer {
             guard values.isSymbolicLink != true, count <= Package.maxEntries else { throw AppIssue("文件过多或含有符号链接") }
             if values.isDirectory == true { continue }
             guard values.isRegularFile == true, let size = values.fileSize, size >= 0, UInt64(size) <= remaining else {
-                throw AppIssue("文件无效或总大小超过 8 GiB")
+                throw AppIssue("文件无效或总大小超过 32 GiB")
             }
             remaining -= UInt64(size)
             let name = url.pathComponents.dropFirst(source.pathComponents.count).joined(separator: "/")

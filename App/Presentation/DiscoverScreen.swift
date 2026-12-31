@@ -26,6 +26,7 @@ struct DiscoverScreen: View {
     @Environment(\.dynamicTypeSize) private var size
     @Binding var tab: SectionTab
     @State private var keyword = DiscoverScreen.initialQuery
+    @State private var loadedCovers = Set<String>()
     @State private var selection: Match?
     @State private var verifyTouch = false
     @State private var chart = Chart.featured
@@ -184,10 +185,13 @@ struct DiscoverScreen: View {
             LazyVGrid(columns: columns, alignment: .leading, spacing: 20) {
                 ForEach(model.matches) { match in
                     Button { selection = match } label: {
-                        CatalogTile(game: match.first, source: match.availableSources[0].source)
+                        CatalogTile(game: match.first, source: match.availableSources[0].source) {
+                            loadedCovers.insert(match.availableSources[0].id)
+                        }
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(match.first.title)
+                    .accessibilityValue(loadedCovers.contains(match.availableSources[0].id) ? "封面已载入" : "")
                     .accessibilityIdentifier("work-" + match.availableSources[0].id)
                 }
             }
@@ -205,11 +209,11 @@ struct DiscoverScreen: View {
 private struct CatalogTile: View {
     let game: RemoteGame
     let source: Source
-    @State private var rendered = false
+    let onReady: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            RemoteImage(url: game.cover, title: game.title, onReady: { rendered = true })
+            RemoteImage(url: game.cover, title: game.title, lookup: source.kind == "shinnku" && game.textOnly != true, onReady: onReady)
                 .aspectRatio(0.71, contentMode: .fit)
                 .overlay(alignment: .bottomTrailing) {
                     if source.kind == "shinnku" || (source.kind == "direct" && game.download != nil) {
@@ -233,13 +237,14 @@ private struct CatalogTile: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(rendered ? "封面已载入" : "")
+
     }
 }
 
 struct RemoteImage: View {
     let url: String?
     let title: String
+    var lookup = false
     var onReady: (() -> Void)? = nil
     @State private var bitmap: CGImage?
 
@@ -255,9 +260,16 @@ struct RemoteImage: View {
             .clipShape(.rect(cornerRadius: 12))
             .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.primary.opacity(0.08), lineWidth: 0.5) }
             .accessibilityHidden(true)
-            .task(id: url) {
+            .task(id: [title, url ?? "", String(lookup)]) {
                 bitmap = nil
-                guard let url, let address = URL(string: url),
+                if let url, let address = URL(string: url),
+                   let cover = await CoverThumbnails.shared.load(address), !Task.isCancelled {
+                    bitmap = cover
+                    onReady?()
+                    return
+                }
+                guard lookup, !Task.isCancelled,
+                      let address = await ShinnkuCovers.shared.find(title, excluding: url),
                       let cover = await CoverThumbnails.shared.load(address), !Task.isCancelled else { return }
                 bitmap = cover
                 onReady?()

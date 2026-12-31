@@ -25,6 +25,7 @@ struct TitleGroup: Decodable, Sendable {
     let title, ggQuery: String
     let aliases: [String]
     let cover: String?
+    let safeCover: String?
     static func key(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .widthInsensitive, .diacriticInsensitive],
                      locale: Locale(identifier: "en_US_POSIX"))

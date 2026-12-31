@@ -40,6 +40,7 @@ struct ShinnkuProvider: GameSourceProvider {
             try decode("shinnku", [$0.text, term, "1"]).map { value in
                 var record = value
                 record.textOnly = !adult
+                if adult { record.cover = ShinnkuCovers.indexed(record.title) }
                 return record
             }
         }
@@ -50,7 +51,11 @@ struct ShinnkuProvider: GameSourceProvider {
         let platform = ["ons", "krkr", "win"].contains(tag) ? tag : "win"
         let folder = (source.options.browsePath ?? "/files/shinnku/0") + "/" + platform
         return try await request(path: folder) {
-            try decode("shinnku", [$0.text, "", String(page)])
+            try decode("shinnku", [$0.text, "", String(page)]).map { value in
+                var game = value
+                game.cover = ShinnkuCovers.indexed(game.title)
+                return game
+            }
         }
     }
 
@@ -68,7 +73,7 @@ struct ShinnkuProvider: GameSourceProvider {
             _ = try await alternate.resolve()
             result.editions?.swapAt(0, 1)
         }
-        result.summary = "请选择平台和版本。7z 和 RAR 下载后可存到「文件」。Windows、KiriKiri 和 ONScripter 版本无法在当前引擎直接启动。"
+        result.summary = "请选择平台和版本。ZIP、7z、RAR 下载完成后会自动解压并识别游戏。分卷或加密包请先手动解压。Windows、KiriKiri 和 ONScripter 版本无法在当前引擎直接启动。"
         return result
     }
 

@@ -88,6 +88,13 @@ def assets():
     assert sources["touchgal"]["hosts"] == ["https://www.touchgal.pro"]
     assert sources["touchgal"]["kind"] == "touchgal" and sources["touchgal"]["auth"] == "browser"
     assert "downloadPath" not in sources["kungal"]["options"]
+    assert "tools/build_archive.py" in read("project.yml")
+    for pkg in Path("Vendor/Archive").glob("*.tar.xz"):
+        assert hashlib.sha256(pkg.read_bytes()).hexdigest() in read("tools/build_archive.py")
+    assert len(list(Path("Vendor/Archive").glob("*.tar.xz"))) == 2
+    assert Path("TestData/midnight.7z").read_bytes()[:6].hex() == "377abcaf271c"
+    assert Path("TestData/basic.rar").read_bytes().startswith(b"Rar!")
+    assert len(json.loads(read("Assets/CoverIndex.json"))) >= 10
     native = sorted(p.name for p in Path("Native/Suika").rglob("*.c"))
     assert len(native) == 56 and native == read("Vendor/Suika/ios-sources.txt").splitlines()
     assert "SuikaRuntime()" not in read("App/EngineRuntime/Engine.swift")

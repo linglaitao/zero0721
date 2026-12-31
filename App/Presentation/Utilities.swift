@@ -35,8 +35,10 @@ struct DownloadScreen: View {
                             case .running: Button("暂停") { downloads.pause(job) }
                             case .paused, .failed:
                                 Button(job.phase == .paused ? "继续" : "重试") { downloads.continueJob(job) }
-                            case .checking: ProgressView()
+                            case .checking: ProgressView().accessibilityLabel("正在解压并识别游戏")
                             case .saved:
+                                Button("解压入库") { downloads.importSaved(job) }
+                                    .accessibilityIdentifier("unpack-saved")
                                 ShareLink(item: job.archive) {
                                     Label("存到文件", systemImage: "square.and.arrow.up")
                                 }
@@ -63,7 +65,7 @@ struct DownloadScreen: View {
                     ContentUnavailableView {
                         Label("暂无下载", systemImage: "arrow.down.to.line")
                     } description: {
-                        Text("添加 HTTPS 直链，下载完成后会自动校验并导入 ZIP。")
+                        Text("添加 ZIP、7z 或 RAR 直链，下载后自动解压并导入游戏库。")
                     } actions: { Button("添加下载") { adding = true }.mainAction() }
                 }
             }
@@ -78,7 +80,7 @@ struct DownloadScreen: View {
             .sheet(isPresented: $adding) {
                 NavigationStack {
                     Form {
-                        Section("ZIP 直链") {
+                        Section("ZIP、7z 或 RAR 直链") {
                             TextField("https://", text: $link).keyboardType(.URL)
                         }
                         Section("SHA-256 校验值（可选）") {
@@ -143,12 +145,12 @@ struct SettingsScreen: View {
                     LabeledContent("清单 v\(model.catalog.version)", value: model.status)
                     Button("更新来源清单", systemImage: "arrow.clockwise") { Task { await model.refresh() } }
                 } header: { Text("来源") } footer: {
-                    Text("默认启用直链和磁力来源。鲲仅提供搜索和作品资料。未分级列表关闭时，真红小站、TouchGal 和 GGBases 仅展示已知标题。封面可能来自 VNDB。")
+                    Text("默认启用直链和磁力来源。鲲仅提供搜索和作品资料。未分级列表关闭时，真红小站、TouchGal 和 GGBases 仅展示已知标题。真红条目缺少封面时按标题向 VNDB、Bangumi 查询。")
                 }
                 Section("兼容性") {
                     LabeledContent("主引擎", value: "Suika2 · 原生引擎")
                     LabeledContent("轻量剧情", value: "Ink · inkjs 2.4.1")
-                    Text("Suika2 支持基础对白、背景、单立绘、选择、变量和条件跳转。Ren’Py、ONScripter、KiriKiri 仅识别格式。")
+                    Text("ZIP、7z、RAR 自动解压入库。加密包和分卷请先解压为文件夹。Ren’Py、ONScripter、KiriKiri 和 Windows 程序仅识别，不支持启动。")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 Section("零七二一") {
@@ -156,7 +158,7 @@ struct SettingsScreen: View {
                     LabeledContent("构建", value: Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "—")
                     NavigationLink("开源许可") {
                         ScrollView {
-                            Text(["Suika-LICENSE", "CoverFlow-LICENSE", "Ink-LICENSE", "ZIP-LICENSE"].compactMap { name in
+                            Text(["Suika-LICENSE", "CoverFlow-LICENSE", "Ink-LICENSE", "ZIP-LICENSE", "Archive-LICENSE"].compactMap { name in
                                 Bundle.main.url(forResource: name, withExtension: "md")
                                     .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
                             }.joined(separator: "\n\n")).font(.footnote).padding()

@@ -44,8 +44,10 @@ targets:
           set -eu
           cd "$SRCROOT"
           python3 tools/build_suika.py
+          python3 tools/build_archive.py
         basedOnDependencyAnalysis: false
         outputFiles:
+          - $(DERIVED_FILE_DIR)/libzr.a
           - $(DERIVED_FILE_DIR)/libsuika.a
     settings:
       configs:
@@ -55,7 +57,7 @@ targets:
         CLANG_ENABLE_MODULES: YES
         CLANG_ENABLE_OBJC_ARC: YES
         ENABLE_USER_SCRIPT_SANDBOXING: NO
-        OTHER_LDFLAGS: "$(inherited) -L$(DERIVED_FILE_DIR) -lsuika -lz"
+        OTHER_LDFLAGS: "$(inherited) -L$(DERIVED_FILE_DIR) -lzr -lsuika -lz -liconv"
         PRODUCT_BUNDLE_IDENTIFIER: app.linglaitao.zero0721
         SWIFT_OBJC_BRIDGING_HEADER: Native/S2Bridge.h
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -105,6 +107,14 @@ targets:
       - path: Tests
       - path: Catalog/midnight.zip
         buildPhase: resources
+      - path: TestData/basic.rar
+        buildPhase: resources
+      - path: TestData/midnight.7z
+        buildPhase: resources
+      - path: TestData/locked.7z
+        buildPhase: resources
+      - path: TestData/protected.7z
+        buildPhase: resources
       - path: TestData/probe.zip
         buildPhase: resources
     dependencies:
@@ -120,6 +130,14 @@ targets:
     platform: iOS
     sources:
       - path: UITests
+      - path: TestData/basic.rar
+        buildPhase: resources
+      - path: TestData/midnight.7z
+        buildPhase: resources
+      - path: TestData/locked.7z
+        buildPhase: resources
+      - path: TestData/protected.7z
+        buildPhase: resources
       - path: TestData/probe.zip
         buildPhase: resources
     dependencies:

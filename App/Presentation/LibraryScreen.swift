@@ -67,7 +67,7 @@ struct LibraryScreen: View {
             }
             .animation(reduceMotion ? nil : .smooth, value: landscape)
         }
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.folder, .zip, .json]) { result in
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.folder, .data]) { result in
             switch result {
             case .success(let url): Task { await library.addFile(url) }
             case .failure(let error): library.message = error.localizedDescription
@@ -108,7 +108,7 @@ struct LibraryScreen: View {
                         ContentUnavailableView {
                             Label("导入第一部游戏", systemImage: "books.vertical")
                         } description: {
-                            Text("从「文件」选择游戏文件夹、ZIP 或已编译的 Ink JSON，导入后即可查看兼容性。")
+                            Text("从「文件」选择游戏文件夹、ZIP、7z、RAR 或已编译的 Ink JSON，导入后即可查看兼容性。")
                         } actions: {
                             Button("从文件导入", systemImage: "folder.badge.plus", action: selectFile)
                                 .mainAction().accessibilityIdentifier("select-file")

@@ -7,6 +7,7 @@ enum Engine: String, Sendable {
     case ons = "ONScripter"
     case suika = "Suika2"
     case kiri = "KiriKiri"
+    case windows = "Windows"
 
     static func detect(_ paths: [String]) -> (Engine, String)? {
         let files = paths.sorted()
@@ -28,6 +29,10 @@ enum Engine: String, Sendable {
             return (.suika, entry)
         }
         if let entry = first({ $0.hasSuffix(".xp3") || $0.hasSuffix("startup.tjs") }) { return (.kiri, entry) }
+        if let entry = first({ name in
+            let base = name.split(separator: "/").last.map(String.init) ?? ""
+            return name.hasSuffix(".exe") && !["setup", "unins", "install", "patch", "update", "config", "uninstall"].contains(where: { base.hasPrefix($0) })
+        }) { return (.windows, entry) }
         return nil
     }
 
@@ -35,6 +40,7 @@ enum Engine: String, Sendable {
         switch self {
         case .suika: throw AppIssue("Suika2 通过原生舞台运行。")
         case .ink: return InkRuntime()
+        case .windows: throw AppIssue("包含 Windows 可执行文件，已保存到游戏库。iOS 不能直接运行 EXE。")
         default: throw AppIssue("识别为 \(rawValue) 格式，当前没有匹配的运行核心。")
         }
     }

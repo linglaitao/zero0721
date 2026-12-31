@@ -19,6 +19,8 @@ jobs:
           python-version: "3.12"
       - run: python3 -m pip install -r tools/requirements.txt
       - run: python3 tools/preflight.py
+      - name: Build and exercise archive readers
+        run: bash tools/report.sh -c 'python3 tools/build_archive.py'
       - name: Run Suika2 native core tests
         run: |
           bash tools/report.sh -c 'python3 tools/build_suika.py && python3 tools/test_native.py'
@@ -46,7 +48,7 @@ jobs:
   simulator:
     needs: verify
     runs-on: macos-15-intel
-    timeout-minutes: 55
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - run: bash tools/report.sh tools/xcode.sh
