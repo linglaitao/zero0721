@@ -159,7 +159,7 @@ jobs:
           done
           sha256sum *.tar.gz > SHA256SUMS
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --prerelease --title "零七二一 引擎运行库预编译包 ($TAG)" \
-              --notes "KiriKiri Z / Renios 8.5.3 / ONScripterYuri prebuilt device (arm64) and simulator (x86_64) bundles. Unsigned; re-signed when embedding into Zero0721." .
+            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "零七二一 引擎运行库预编译包 ($TAG)" \
+              --notes "KiriKiri Z / Renios 8.5.3 / ONScripterYuri prebuilt device (arm64) and simulator (x86_64) bundles. Unsigned; re-signed when embedding into Zero0721."
           fi
           gh release upload "$TAG" --clobber *.tar.gz SHA256SUMS
