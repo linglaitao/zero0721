@@ -319,7 +319,7 @@ final class RealGameTests: XCTestCase {
             XCTFail("Menu row index \(index) out of range (found \(rows.count) rows)")
             return
         }
-        app.coordinate(withNormalizedOffset: rows[index]).tap()
+        app.coordinate(withNormalizedOffset: CGVector(dx: rows[index].x, dy: rows[index].y)).tap()
     }
 
     @discardableResult
@@ -354,7 +354,7 @@ final class RealGameTests: XCTestCase {
             XCTFail("ONS Yes/No confirm row not detected")
             return confirmShot
         }
-        app.coordinate(withNormalizedOffset: yesRow).tap()
+        app.coordinate(withNormalizedOffset: CGVector(dx: yesRow.x, dy: yesRow.y)).tap()
         Thread.sleep(forTimeInterval: save ? 3 : 5)
         return capture(save ? "ons-08-after-save-confirm" : "ons-13-after-load")
     }

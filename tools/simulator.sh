@@ -84,8 +84,8 @@ for attempt in 1 2 3; do
         ls -t "$HOME/Library/Logs/DiagnosticReports/"Zero0721*.ips 2>/dev/null | head -6 | while IFS= read -r ips; do
           cp "$ips" "build/evidence/crash-reports-$tag/" || true
         done
-        xcrun simctl spawn "$device" log show --last 40m --style compact \
-          --predicate 'process == "Zero0721"' > "build/evidence/app-syslog-$tag.txt" 2>/dev/null || true
+        ( xcrun simctl spawn "$device" log show --last 40m --info --style compact \
+          --predicate 'process == "Zero0721"' 2>/dev/null || true ) | tail -n 4000 > "build/evidence/app-syslog-$tag.txt"
       fi
     else
       for ext in json wav png; do
