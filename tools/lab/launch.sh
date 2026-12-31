@@ -12,4 +12,6 @@ xcrun simctl launch --stdout="$out/stdout.log" --stderr="$out/stderr.log" "$phon
 sleep 22
 xcrun simctl io "$phone" screenshot "$out/frame.png"
 echo "CHECK $id $(wc -c < "$out/frame.png") screenshot bytes"
-tail -15 "$out/stderr.log" || true
+for file in "$out"/*.log; do
+  if [[ -s "$file" ]]; then grep -E 'ZERO_KAG|RENPY_IOS|ONS FRAME|ONS ERROR|[Ee]rror|exception|fail' "$file" | cut -c1-340 | tail -5 | sed 's/^/CHECK /' || true; fi
+done

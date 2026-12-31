@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 root=$PWD
+if ! command -v nasm >/dev/null; then brew install nasm; fi
 mkdir -p build/kr "$HOME/.cache/zero-ports"
 cd build/kr
 export KRKRZ_BASE="$PWD" VCPKG_ROOT="$PWD/vcpkg"
@@ -27,7 +28,7 @@ d['cmake']['plugins']=['menu','KAGParserEx','json']
 d['assetPack']['sources'][0]['from']='${KRKRZ_BASE}/krkrz_dev/script/KAG3/data'
 json.dump(d,open(p,'w'))
 PY
-sed -i '' 's/KAGParser\.dll/KAGParserEx.dll/g' ../krkrz_dev/script/KAG3/data/startup.tjs
+python3 "$root/Native/Ports/Kiri/sample.py" ../krkrz_dev/script/KAG3
 make configure SDK=simulator CONFIG=Release
 echo "CHECK configured KiriKiri Z with static SDL3 and plugins"
 xcodebuild -project build/ios/simulator-$(uname -m)/krkrz_ios.xcodeproj -target krkrz -configuration Release -sdk iphonesimulator -arch "$(uname -m)" CODE_SIGNING_ALLOWED=NO build
