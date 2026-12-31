@@ -229,7 +229,7 @@ final class RealGameTests: XCTestCase {
         let change = meanDiff(beforeSave, advanced)
         let backToSaved = meanDiff(beforeSave, restored)
         let stayAtAdvanced = meanDiff(advanced, restored)
-        print("RENDPY_DIFF branch=\(meanDiff(bootShot, branch)) change=\(change) backToSaved=\(backToSaved) stayAtAdvanced=\(stayAtAdvanced)")
+        print("RENDPY_DIFF branch=\(meanDiff(bootShot, branchShot)) change=\(change) backToSaved=\(backToSaved) stayAtAdvanced=\(stayAtAdvanced)")
         XCTAssertGreaterThan(change, 0.6, "Advancing dialogue after Q.Save did not change the screen")
         XCTAssertLessThan(backToSaved, stayAtAdvanced, "Q.Load did not return closer to saved state than leaving current state")
     }

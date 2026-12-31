@@ -11,6 +11,28 @@ for fw in "$src"/Frameworks/*.framework; do
     name=$(basename "$fw")
     target="$app/Frameworks/$name"
     ditto "$fw" "$target"
+    # Prebuilt third-party/CMake bundles can omit CFBundleIdentifier or carry empty
+    # version strings; Xcode's Validate step requires all of them before signing.
+    python3 - "$target/Info.plist" "${name%.framework}" <<'PY'
+import os, plistlib, sys
+path, exe = sys.argv[1], sys.argv[2]
+with open(path, 'rb') as f:
+    info = plistlib.load(f)
+ids = {'ZeroKiri': 'app.linglaitao.zero0721.krkr', 'ZeroONS': 'app.linglaitao.zero0721.ons',
+       'AetherRenpy': 'org.aether.renpy.runtime', 'MetalANGLE': 'com.google.OpenGLES'}
+info['CFBundleIdentifier'] = info.get('CFBundleIdentifier') or ids.get(exe, 'app.linglaitao.zero0721.' + exe.lower())
+sdk = os.environ.get('PLATFORM_NAME', '')
+if sdk in ('iphoneos', 'iphonesimulator'):
+    info['CFBundleSupportedPlatforms'] = ['iPhoneOS' if sdk == 'iphoneos' else 'iPhoneSimulator']
+info['CFBundleExecutable'] = exe
+info['CFBundlePackageType'] = 'FMWK'
+if not info.get('CFBundleVersion'):
+    info['CFBundleVersion'] = '1'
+if not info.get('CFBundleShortVersionString'):
+    info['CFBundleShortVersionString'] = '1.0'
+with open(path, 'wb') as f:
+    plistlib.dump(info, f, fmt=plistlib.FMT_XML)
+PY
     test -x "$target/${name%.framework}"
     if [[ "$PLATFORM_NAME" == iphonesimulator && "$CODE_SIGNING_ALLOWED" != NO ]]; then
         codesign --force --sign - "$target"
