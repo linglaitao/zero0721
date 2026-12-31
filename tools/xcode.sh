@@ -17,4 +17,10 @@ if [[ -n "${RUNNER_TEMP:-}" ]]; then
   unzip -qo "$zip" -d "$RUNNER_TEMP"
   export PATH="$RUNNER_TEMP/xcodegen/bin:$PATH"
 fi
+# Surface Objective-C / SDK issues before building third-party archives.
+sdk=$(xcrun --sdk iphoneos --show-sdk-path)
+xcrun clang -target arm64-apple-ios17.0 -isysroot "$sdk" -fmodules -fobjc-arc -DDEBUG=1 \
+  -fsyntax-only Native/S2Bridge.m Native/Suika/apple/GameRenderer.m
+xcrun clang -target arm64-apple-ios17.0 -isysroot "$sdk" -std=gnu11 -DS2_TRACE \
+  -fsyntax-only Native/Suika/apple/aunit.c
 xcodegen generate

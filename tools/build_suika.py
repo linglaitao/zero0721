@@ -15,7 +15,7 @@ vendor = root / 'Vendor/Suika'
 apple = sys.platform == 'darwin'
 win = os.name == 'nt'
 zig = str(root / '.local/zig/ziglang/zig.exe')
-cc = ['xcrun', 'clang'] if apple else [zig, 'cc'] if win else ['cc']
+cc = [subprocess.check_output(['xcrun','--find','clang'],text=True).strip()] if apple else [zig, 'cc'] if win else ['cc']
 ar = ['xcrun', 'ar'] if apple else [zig, 'ar'] if win else ['ar']
 out = Path(os.environ["DERIVED_FILE_DIR"]) if apple else root / 'build/suika'
 out.mkdir(parents=True, exist_ok=True)
@@ -82,6 +82,9 @@ def compile_slice(arch):
     brotli = work/'brotli-1.1.0/c'
     add(brotli,glob(brotli,'common/*.c')+glob(brotli,'dec/*.c'),['-I'+str(brotli/'include')])
     png = work/'libpng-1.6.35'
+    if apple:
+        # TARGET_OS_MAC also covers iOS. Only classic Mac compilers needed fp.h.
+        (png/'fp.h').write_text('#include <math.h>\n')
     add(png,glob(png,'png*.c',['pngtest.c']),['-I'+str(z),'-DPNG_ARM_NEON_OPT=0','-DPNG_INTEL_SSE_OPT=0'])
     jpg = work/'jpeg-9e'
     jpeg = (jpg/'Makefile.am').read_text().split('LIBSOURCES =',1)[1].split('@MEMORYMGR@',1)[0]
@@ -119,7 +122,10 @@ def compile_slice(arch):
     headers = max(h.stat().st_mtime for h in sources.rglob('*.h'))
     print('Suika2',arch,platform,len(files),'translation units',flush=True)
     with concurrent.futures.ThreadPoolExecutor(min(6, os.cpu_count() or 2)) as pool:
-        objects = list(pool.map(build,files))
+        # Report all failed units together on a new SDK.
+        pending = [pool.submit(build,item) for item in files]
+        concurrent.futures.wait(pending)
+        objects = [p.result() for p in pending]
     archive = work / 'libsuika.a'
     if archive.exists():
         archive.unlink()
