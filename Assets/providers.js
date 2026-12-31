@@ -54,10 +54,9 @@ var Parse = (() => {
             const id = String(item.url || item.id || "").match(/\/galgame\/(?:resource\/)?(\d+)\/?$/)
             if (!id || !title || !title.normalize("NFKC").toLowerCase().includes(keyword.normalize("NFKC").toLowerCase())) continue
             const body = String(item.content_html || item.content_text || "")
-            const zip = (item.attachments || []).find(a => /^https:\/\/[^ ]+\.zip(?:\?|$)/i.test(a.url))
             rows.push({ id: id[1], title, summary: clean(body).slice(0, 1800),
                 path: item.url && item.url.match(/\/galgame\/(?:resource\/)?\d+\/?$/)[0],
-                cover: item.image, download: zip ? zip.url : "" })
+                cover: item.image })
         }
         return toJSON(rows)
     }
@@ -111,29 +110,85 @@ var Parse = (() => {
                 ...(r.provider_names || [])].filter(Boolean).map(x => names[x] || x).join(" · ")
         })))
     }
-    function kunDownload(data) {
-        const value = JSON.parse(data)
-        const expired = new Set(value.expired_download_urls || [])
-        const urls = (value.download_urls || []).filter(url => /^https:\/\/[^/\s]+\/\S+/i.test(url) && !expired.has(url))
-        if (!urls.length) throw Error("原站未提供可用地址")
-        return toJSON({ url: urls.find(u => /\.zip(?:\?|$)/i.test(u)) || urls[0],
-            code: value.extraction_code || "", password: value.archive_password || "" })
-    }
-    function archive(html) {
-        const rows = []
-        for (const block of html.split(/<dt\b/i)) {
-            const match = block.match(/href="(\/if-archive\/games\/ink\/([^"/?#]+\.zip))">([^<]+)<\/a>/i)
-            if (!match || !/^[\w%+.'()~!&-]+$/i.test(match[2])) continue
-            const description = block.match(/<dd>\s*<p>([\s\S]*?)<\/p>/i)
-            const ifdb = block.match(/https:\/\/ifdb\.org\/viewgame\?id=([a-z0-9]+)/i)
-            const date = block.match(/class="Date">\[(.*?)\]/)
-            const summary = description ? clean(description[1]) : ""
-            const maker = summary.match(/\bby\s+([^.]+)/i)
-            rows.push({id:match[2], title:clean(match[3]).replace(/\.zip$/i,"").replace(/_/g," "),
-                path:match[1], cover:ifdb ? "https://ifdb.org/coverart?id=" + ifdb[1] : undefined, maker:maker ? maker[1] : "IF Archive", summary, year:date && date[1].slice(-4)})
+    // The web search returns Next.js HTML. Only accept known file links; no scripts are executed.
+    function shinnku(html, query, page) {
+        const records = new Map(), seen = new Set()
+        const prefix = "/files/shinnku/"
+        const needle = key(query)
+        function add(path, bytes, updated) {
+            if (!/^0\/(win|krkr|ons)\/.+\.(7z|zip|rar)$/i.test(path) ||
+                /[\\?#%\x00-\x1f]/.test(path) || path.split("/").some(x => !x || x === "." || x === "..")) return
+            const file = path.split("/").pop()
+            const name = file.replace(/\.(7z|zip|rar)$/i, "").replace(/^【(?:krkr|ons|win)】/i, "")
+                .replace(/[(（](?:官中|心愿屋|城彩修正|汉化版|官方中文)[)）]$/i, "").trim()
+            const k = key(name)
+            if (!k || (needle && !k.includes(needle))) return
+            const link = prefix + path.split("/").map(encodeURIComponent).join("/")
+            if (seen.has(link)) return
+            seen.add(link)
+            const platform = {win:"Windows", krkr:"KiriKiri", ons:"ONScripter"}[path.split("/")[1]]
+            const info = [platform,bytes ? (bytes/1073741824).toFixed(2) + " GiB" : ""].filter(Boolean).join(" · ")
+            if (!records.has(k)) records.set(k, { id:k,title:name,path:link,editions:[],updated:0 })
+            const row = records.get(k)
+            row.updated = Math.max(row.updated,Number(updated)||0)
+            row.editions.push({id:link,title:file,info})
         }
-        if (!rows.length) throw Error("IF Archive 目录格式异常")
-        return toJSON(rows)
+        const data = html.replace(/\\"/g,'"')
+        for (const m of data.matchAll(/"file_path":"(0\/(?:win|krkr|ons)\/[^"]+)","upload_timestamp":(\d+),"file_size":(\d+)/g))
+            add(m[1],Number(m[3]),m[2])
+        for (const m of html.matchAll(/<a\b[^>]*\bhref=["']\/files\/shinnku\/(0\/[^"']+)["']/gi)) {
+            try { add(decodeURIComponent(clean(m[1]))) } catch {}
+        }
+        if (!records.size && !needle && !html.includes("file_path")) throw Error("真红目录格式变化或正在验证")
+        const rows = Array.from(records.values())
+        for (const r of rows) {
+            r.editions.sort((a,b)=>Number(b.title.includes("官中"))-Number(a.title.includes("官中")))
+            r.path=r.editions[0].id
+            r.maker="真红小站 · "+r.editions.length+" 个版本"
+        }
+        if (needle) return toJSON(rows.sort((a,b)=>Number(b.id===needle)-Number(a.id===needle)).slice(0,50))
+        const start = Math.max(0, Number(page)-1)*24
+        return toJSON(rows.sort((a,b)=>b.updated-a.updated).slice(start,start+24))
+    }
+    function shinnkuLink(html, detail) {
+        if (!detail.startsWith("/files/shinnku/0/")) throw Error("详情路径无效")
+        const target = decodeURIComponent(detail.slice("/files/shinnku/".length))
+        for (const match of html.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["']/gi)) {
+            const href = clean(match[1])
+            const parts = href.match(/^(?:https:\/\/zd\.shinnku\.top\/file\/shinnku\/|(?:https:\/\/www\.shinnku\.com)?\/api\/(?:download|r2\/download-url)\/)([^?#]+)(?:\?[^#]*)?$/i)
+            if (!parts) continue
+            try {
+                if (decodeURIComponent(parts[1]) === target)
+                    return href.startsWith("/") ? "https://www.shinnku.com"+href : href
+            } catch {}
+        }
+        throw Error("真红详情没有匹配的文件地址，请在原站确认")
+    }
+    function touchGames(body) {
+        const data=JSON.parse(body)
+        if (!Array.isArray(data.galgames)) throw Error("TouchGal 搜索响应无效，请完成站点验证")
+        return toJSON(data.galgames.filter(item=>Number.isSafeInteger(item.id) && item.id>0 &&
+            typeof item.name==="string" && /^[^./\\?#\s]{1,150}$/.test(item.uniqueId||"")).map(item=>({
+            id:String(item.id), title:item.name, path:"/"+encodeURIComponent(item.uniqueId),
+            cover:/^https:\/\//.test(item.banner||"") ? item.banner : undefined, maker:"TouchGal"
+        })))
+    }
+    function touchResources(body, gameId) {
+        const input=JSON.parse(body)
+        const rows=Array.isArray(input) ? input : input.resources
+        if (!Array.isArray(rows)) throw Error("TouchGal 未返回公开资源")
+        const result=[]
+        for (const row of rows) {
+            if (String(row.gameId)!==String(gameId) || !Array.isArray(row.links)) continue
+            for (const link of row.links) {
+                const href=String(link.content||"").trim()
+                if (!/^https:\/\/pan\.touchgal\.(net|pro)\/s\/[A-Za-z0-9_-]+\/?$/.test(href)) continue
+                if (result.some(x=>x.id===href)) continue
+                result.push({id:href,title:row.name||"TouchGal 公开文件",
+                    info:[...(row.platform||[]),link.size].filter(Boolean).join(" · ")})
+            }
+        }
+        return toJSON(result)
     }
     function csze(html) {
         const rows = [], seen = new Set()
@@ -147,5 +202,5 @@ var Parse = (() => {
         if (!rows.length && !/Torrent List/i.test(html)) throw Error("Csze 目录格式异常")
         return toJSON(rows)
     }
-    return { key, searchGG, detail, magnetPath, magnet, feed, link, works, workSummary, editions, kunDownload, archive, csze }
+    return { key, searchGG, detail, magnetPath, magnet, feed, link, works, workSummary, editions, shinnku, shinnkuLink, touchGames, touchResources, csze }
 })()

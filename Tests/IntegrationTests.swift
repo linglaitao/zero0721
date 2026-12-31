@@ -4,12 +4,34 @@ import ActivityKit
 @testable import Zero0721
 
 final class IntegrationTests: XCTestCase {
+    func testFileSourcesAndExport() throws {
+        let html = #"<a href="/files/shinnku/0/win/%E6%B5%8B%E8%AF%95.7z">测试.7z</a>"#
+        let parser = try Script(["providers"], object: "Parse")
+        let raw = try parser.call("shinnku", [html, "测试", "1"])
+        let record = try XCTUnwrap(JSONDecoder().decode([RemoteGame].self, from: Data(raw.utf8)).first)
+        let path = try XCTUnwrap(record.path)
+        let address = try XCTUnwrap(URL(string: "https://www.shinnku.com" + path))
+        let name = try XCTUnwrap(record.editions?.first?.title)
+        XCTAssertEqual(address.lastPathComponent, name)
+        XCTAssertFalse(RemoteFile.validName("../file.7z"))
+        XCTAssertTrue(RemoteFile.validName("游戏.7z.001"))
+        let file = RemoteFile(origin: address, name: name, member: nil)
+        let task = Transfer(id: UUID(), name: name, url: address, sha256: nil, file: file)
+        XCTAssertTrue(task.exported)
+        XCTAssertEqual(task.archive.lastPathComponent, "测试.7z")
+        XCTAssertThrowsError(try task.checkHeader(Data("<html>".utf8)))
+        try task.checkHeader(Data([0x37,0x7a,0xbc,0xaf,0x27,0x1c,0,4]))
+        let copy = try JSONDecoder().decode(Transfer.self, from: JSONEncoder().encode(task))
+        XCTAssertEqual(copy.file, file)
+        XCTAssertThrowsError(try parser.call("touchGames", ["<html></html>"]))
+    }
+
     func testSearchTermsAndDefaults() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "sources", withExtension: "json"))
         let catalog = try Catalog.parse(Data(contentsOf: url))
         let enabled = catalog.sources.filter { $0.supported && $0.options.defaultOff != true }
         XCTAssertTrue(enabled.allSatisfy { $0.direct || $0.magnetic })
-        XCTAssertEqual(enabled.count, 4)
+        XCTAssertEqual(Set(enabled.map(\.id)), ["direct", "shinnku", "touchgal", "ggbases", "csze"])
         XCTAssertTrue(TitleGroup.terms("千恋万花").contains("千恋"))
         XCTAssertEqual(catalog.group(for: "Ｓｅｎｒｅｎ　Ｂａｎｋａ")?.ggQuery, "千恋")
         XCTAssertEqual(catalog.group(for: "魔女 的 夜宴")?.title, "魔女的夜宴")
@@ -133,7 +155,7 @@ final class IntegrationTests: XCTestCase {
         let matches = Match.merge([b, a, a])
         XCTAssertEqual(matches.count, 1)
         XCTAssertEqual(matches.first?.availableSources.count, 2)
-        XCTAssertEqual(matches.first?.availableSources.first?.source.id, "kungal")
+        XCTAssertEqual(matches.first?.availableSources.first?.source.id, "ggbases")
         XCTAssertThrowsError(try Catalog.parse(Data("{}".utf8)))
     }
 
@@ -156,7 +178,7 @@ final class IntegrationTests: XCTestCase {
         XCTAssertEqual(partial.first?.first.title, "魔女的夜宴")
         let results = Match.merge([alias, work, other], groups: groups, term: "魔女的夜宴")
         XCTAssertEqual(results.count, 1)
-        XCTAssertEqual(results.first?.availableSources.map(\.id), ["kungal/53", "ggbases/2"])
+        XCTAssertEqual(results.first?.availableSources.map(\.id), ["ggbases/2", "kungal/53"])
         XCTAssertEqual(work.siteURL?.path, "/galgame/53")
     }
 

@@ -4,18 +4,42 @@ import UIKit
 
 struct Transfer: Codable, Identifiable {
     enum Phase: String, Codable {
-        case running = "下载中", paused = "已暂停", checking = "校验与导入中", done = "已入库", failed = "失败"
+        case running = "下载中", paused = "已暂停", checking = "校验与导入中", done = "已入库", saved = "已下载", failed = "失败"
     }
     let id: UUID
     let name: String
     let url: URL
     let sha256: String?
+    var file: RemoteFile? = nil
     var received: Int64 = 0
     var total: Int64 = 0
     var phase: Phase = .running
     var failure: String?
     var partial: URL { Paths.root.appending(path: id.uuidString + ".resume") }
-    var archive: URL { Paths.root.appending(path: id.uuidString + ".zip") }
+    var exported: Bool { file.map { !$0.name.lowercased().hasSuffix(".zip") } ?? false }
+    var folder: URL { Paths.root.appending(path: "Transfers").appending(path: id.uuidString) }
+    var archive: URL {
+        if exported, let file, RemoteFile.validName(file.name) {
+            return folder.appendingPathComponent(file.name)
+        }
+        return Paths.root.appending(path: id.uuidString + ".zip")
+    }
+
+    func checkHeader(_ data: Data) throws {
+        guard let file else { return }
+        let name = file.name.lowercased()
+        let valid: Bool
+        if name.hasSuffix(".7z") || name.hasSuffix(".7z.001") {
+            valid = data.starts(with: [0x37,0x7A,0xBC,0xAF,0x27,0x1C])
+        } else if name.hasSuffix(".rar") || name.hasSuffix(".rar.001") {
+            valid = data.starts(with: [0x52,0x61,0x72,0x21,0x1a,0x07])
+        } else if name.hasSuffix(".zip") || name.hasSuffix(".zip.001") {
+            valid = data.starts(with: [0x50,0x4b])
+        } else {
+            valid = !data.isEmpty && data.first != 0x3c
+        }
+        guard valid else { throw AppIssue("文件格式与所选压缩包不符，请重试或前往原站。") }
+    }
 }
 
 @MainActor
@@ -35,6 +59,7 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
     @ObservationIgnored private let status = DownloadStatus()
     private let stateFile = Paths.root.appending(path: "transfers.json")
     @ObservationIgnored private var active = [UUID: URLSessionDownloadTask]()
+    @ObservationIgnored private var resolving = [UUID: Task<Void, Never>]()
     @ObservationIgnored private var processing = Set<UUID>()
     @ObservationIgnored private var finishedEvents = false
     @ObservationIgnored private lazy var session: URLSession = {
@@ -81,12 +106,12 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
 
     func updateActivities() { status.reconcile(jobs) }
 
-    func enqueue(name: String, url: URL, digest: String? = nil) {
+    func enqueue(name: String, url: URL, digest: String? = nil, file: RemoteFile? = nil) {
         guard url.scheme == "https", url.host != nil, url.user == nil, url.password == nil else {
             library.message = "请使用 HTTPS 直链"
             return
         }
-        let job = Transfer(id: UUID(), name: name, url: url, sha256: digest)
+        let job = Transfer(id: UUID(), name: name, url: url, sha256: digest, file: file)
         jobs.insert(job, at: 0)
         resume(job)
     }
@@ -94,12 +119,38 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
     func resume(_ job: Transfer) {
         guard active[job.id] == nil, !processing.contains(job.id),
               let index = jobs.firstIndex(where: { $0.id == job.id }) else { return }
+        guard resolving[job.id] == nil else { return }
+        if let file = job.file, job.phase == .failed || !FileManager.default.fileExists(atPath: job.partial.path) {
+            // Fetch the current server-issued address immediately before transfer, including retries.
+            try? FileManager.default.removeItem(at: job.partial)
+            jobs[index].phase = .running
+            jobs[index].failure = nil
+            persist()
+            resolving[job.id] = Task {
+                do {
+                    let link = try await file.resolve()
+                    guard !Task.isCancelled else { return }
+                    resolving[job.id] = nil
+                    start(job, address: link)
+                } catch {
+                    guard !Task.isCancelled else { return }
+                    resolving[job.id] = nil
+                    fail(job.id, error.localizedDescription)
+                }
+            }
+            return
+        }
+        start(job, address: job.url)
+    }
+
+    private func start(_ job: Transfer, address: URL) {
+        guard let index = jobs.firstIndex(where: { $0.id == job.id }) else { return }
         let task: URLSessionDownloadTask
         if let data = try? Data(contentsOf: job.partial), !data.isEmpty {
             task = session.downloadTask(withResumeData: data)
             try? FileManager.default.removeItem(at: job.partial)
         } else {
-            task = session.downloadTask(with: job.url)
+            task = session.downloadTask(with: address)
             jobs[index].received = 0
         }
         jobs[index].phase = .running
@@ -111,7 +162,14 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
     }
 
     func pause(_ job: Transfer) {
-        guard let task = active[job.id], let i = jobs.firstIndex(where: { $0.id == job.id }) else { return }
+        guard let i = jobs.firstIndex(where: { $0.id == job.id }) else { return }
+        if let pending = resolving.removeValue(forKey: job.id) {
+            pending.cancel()
+            jobs[i].phase = .paused
+            persist()
+            return
+        }
+        guard let task = active[job.id] else { return }
         jobs[i].phase = .paused
         persist()
         task.cancel(byProducingResumeData: { [weak self] data in
@@ -133,10 +191,12 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
 
     func remove(_ job: Transfer) {
         guard !processing.contains(job.id) else { return }
+        resolving.removeValue(forKey: job.id)?.cancel()
         status.end(job.id)
         active.removeValue(forKey: job.id)?.cancel()
         try? FileManager.default.removeItem(at: job.partial)
         try? FileManager.default.removeItem(at: job.archive)
+        if job.exported { try? FileManager.default.removeItem(at: job.folder) }
         jobs.removeAll { $0.id == job.id }
         persist()
     }
@@ -151,6 +211,12 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
     private func process(_ job: Transfer) {
         guard let i = jobs.firstIndex(where: { $0.id == job.id }),
               processing.insert(job.id).inserted else { return }
+        if job.exported {
+            processing.remove(job.id)
+            jobs[i].phase = .saved
+            persist()
+            return
+        }
         jobs[i].phase = .checking
         persist()
         Task {
@@ -191,11 +257,19 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
         guard let job = jobs.first(where: { $0.id.uuidString == task.taskDescription && $0.phase == .running }) else { return }
         active[job.id] = nil
         guard let response = task.response as? HTTPURLResponse, 200..<300 ~= response.statusCode,
-              response.url?.scheme == "https", response.mimeType != "text/html" else {
-            fail(job.id, "链接未返回 ZIP，请检查是否需要登录。")
+              response.url?.scheme == "https", response.mimeType != "text/html", response.mimeType != "application/json" else {
+            fail(job.id, "链接未返回文件，可能需要验证或重新取址。")
             return
         }
         do {
+            if job.file != nil {
+                let handle = try FileHandle(forReadingFrom: location)
+                defer { try? handle.close() }
+                try job.checkHeader(try handle.read(upToCount: 8) ?? Data())
+                if job.exported {
+                    try FileManager.default.createDirectory(at: job.folder, withIntermediateDirectories: true)
+                }
+            }
             try FileManager.default.moveItem(at: location, to: job.archive)
             process(job)
         } catch { fail(job.id, error.localizedDescription) }

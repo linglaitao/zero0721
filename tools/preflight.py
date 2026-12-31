@@ -84,7 +84,10 @@ def assets():
     assert sources["kungal"]["options"]["includeNSFW"] is False
     assert sources["kungal"]["options"]["defaultOff"] is True
     assert sources["ggbases"]["options"]["timeout"] == 15
-    assert sources["ifarchive"]["auth"] == "none" and sources["csze"]["auth"] == "none"
+    assert sources["shinnku"]["kind"] == "shinnku" and sources["csze"]["auth"] == "none"
+    assert sources["touchgal"]["hosts"] == ["https://www.touchgal.pro"]
+    assert sources["touchgal"]["kind"] == "touchgal" and sources["touchgal"]["auth"] == "browser"
+    assert "downloadPath" not in sources["kungal"]["options"]
     native = sorted(p.name for p in Path("Native/Suika").rglob("*.c"))
     assert len(native) == 56 and native == read("Vendor/Suika/ios-sources.txt").splitlines()
     assert "SuikaRuntime()" not in read("App/EngineRuntime/Engine.swift")

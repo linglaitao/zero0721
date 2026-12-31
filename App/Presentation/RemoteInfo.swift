@@ -3,7 +3,7 @@ import SwiftUI
 struct RemoteInfo: View {
     @Environment(\.dismiss) private var dismiss
     let match: Match
-    let download: (String, URL, String?) -> Void
+    let download: (String, URL, String?, RemoteFile?) -> Void
     @State private var selected = ""
     @State private var game: RemoteGame?
     @State private var editionID = ""
@@ -11,6 +11,7 @@ struct RemoteInfo: View {
     @State private var error: String?
     @State private var busy = false
     @State private var copied = false
+    @State private var verifyTouch = false
 
     private var item: Listing {
         match.availableSources.first(where: { $0.id == selected }) ?? match.availableSources[0]
@@ -29,13 +30,13 @@ struct RemoteInfo: View {
                     if match.availableSources.count > 1 {
                         Menu {
                             ForEach(match.availableSources) { row in
-                                Button(row.source.name + " · " + row.game.id) { selected = row.id }
+                                Button(row.source.name + " · " + (row.source.magnetic ? row.game.id : row.game.title)) { selected = row.id }
                             }
                         } label: {
                             Label("来源　\(item.source.name)", systemImage: "arrow.triangle.swap")
                         }
                     }
-                    if !item.source.direct, let url = item.siteURL {
+                    if item.source.kind != "direct", let url = item.siteURL {
                         Link(destination: url) {
                             Label("前往\(item.source.name)原站获取", systemImage: "arrow.up.right.square")
                         }.accessibilityIdentifier("work-site")
@@ -43,18 +44,30 @@ struct RemoteInfo: View {
                     if let error {
                         Label(error, systemImage: "exclamationmark.circle").foregroundStyle(.secondary)
                     }
+                    if item.source.kind == "touchgal", error != nil {
+                        Button("在 TouchGal 完成验证", systemImage: "safari") { verifyTouch = true }
+                    }
                     if busy {
                         ProgressView("正在读取资源…")
                     } else if let game {
                         if let choice = edition {
                             editions(game.editions ?? [], current: choice)
                         }
-                        if item.source.direct, let url = game.download.flatMap({ URL(string: $0) }) {
+                        if item.source.kind == "direct", let url = game.download.flatMap({ URL(string: $0) }) {
                             Button {
-                                download(game.title, url, game.digest)
+                                download(game.title, url, game.digest, nil)
                             } label: {
                                 Label("下载并自动导入", systemImage: "arrow.down.circle").frame(maxWidth: .infinity)
                             }.mainAction().accessibilityIdentifier("direct-download")
+                        } else if item.source.kind == "jsonfeed" {
+                            Text("鲲 Galgame 提供作品资料。网盘资源请前往原站查看。")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        } else if item.source.kind == "shinnku", let edition {
+                            Button { Task { await resolve(game) } } label: {
+                                Label("下载所选文件", systemImage: "arrow.down.circle").frame(maxWidth: .infinity)
+                            }.mainAction().accessibilityIdentifier("file-download")
+                            Text(edition.title.lowercased().hasSuffix(".zip") ? "ZIP 将尝试自动导入。" : "下载完成后可在下载页保存到「文件」。")
+                                .font(.footnote).foregroundStyle(.secondary)
                         } else if let destination {
                             resolved(destination)
                         } else if game.work != true || edition != nil {
@@ -79,6 +92,9 @@ struct RemoteInfo: View {
             .navigationTitle("作品详情").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("关闭") { dismiss() } }
             .task(id: item.id) { await fetch() }
+            .sheet(isPresented: $verifyTouch) {
+                TouchVerification { Task { await fetch() } }
+            }
         }
     }
 
@@ -130,15 +146,17 @@ struct RemoteInfo: View {
     private func resolved(_ destination: Destination) -> some View {
         switch destination {
         case .zip(let url):
-            Button("下载并导入", systemImage: "arrow.down") { download(item.game.title, url, game?.digest) }.mainAction()
+            Button("下载并导入", systemImage: "arrow.down") { download(item.game.title, url, game?.digest, nil) }.mainAction()
         case .web(let url):
             Link("在浏览器打开 \(url.host ?? "来源")", destination: url)
             Text("若需手动获取，请在原站完成后从游戏库导入文件。").font(.footnote)
-        case .share(let url, let code, let password):
-            Link("打开 \(url.host ?? "资源链接")", destination: url)
-            if !code.isEmpty { LabeledContent("提取码", value: code).textSelection(.enabled) }
-            if !password.isEmpty { LabeledContent("解压密码", value: password).textSelection(.enabled) }
-            Text("请在原站获取并解压后，回到游戏库导入文件夹。").font(.footnote)
+        case .files(let files):
+            ForEach(files) { file in
+                Button { download(file.name, file.origin, nil, file) } label: {
+                    Label(file.name, systemImage: "arrow.down.circle")
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }
+            }
         case .magnet(let value):
             Button(copied ? "已复制" : "复制磁力链接", systemImage: "doc.on.doc") {
                 UIPasteboard.general.string = value
@@ -176,7 +194,10 @@ struct RemoteInfo: View {
         defer { if row.id == item.id { busy = false } }
         do {
             let result = try await row.source.provider.resolveDownload(request)
-            if row.id == item.id { destination = result }
+            guard row.id == item.id, !Task.isCancelled else { return }
+            if row.source.kind == "shinnku", case .files(let files) = result, let file = files.first {
+                download(file.name, file.origin, nil, file)
+            } else { destination = result }
         } catch { if row.id == item.id { self.error = error.localizedDescription } }
     }
 }

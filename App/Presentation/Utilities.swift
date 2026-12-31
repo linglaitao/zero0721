@@ -6,6 +6,7 @@ struct DownloadScreen: View {
     @Query private var games: [Game]
     @State private var playing: Game?
     @State private var adding = false
+    @State private var removing: Transfer?
     @State private var link = ""
     @State private var checksum = ""
 
@@ -35,6 +36,10 @@ struct DownloadScreen: View {
                             case .paused, .failed:
                                 Button(job.phase == .paused ? "继续" : "重试") { downloads.continueJob(job) }
                             case .checking: ProgressView()
+                            case .saved:
+                                ShareLink(item: job.archive) {
+                                    Label("存到文件", systemImage: "square.and.arrow.up")
+                                }
                             case .done:
                                 if let game = games.first(where: { $0.key == job.id }), game.problem == nil {
                                     Button("开始游戏") { playing = game }.accessibilityIdentifier("download-launch")
@@ -43,7 +48,11 @@ struct DownloadScreen: View {
                                 }
                             }
                             if job.phase != .checking {
-                                Button(job.phase == .done ? "清除记录" : "取消", role: .destructive) { downloads.remove(job) }
+                                if job.phase == .saved {
+                                    Button("删除", role: .destructive) { removing = job }
+                                } else {
+                                    Button(job.phase == .done ? "清除记录" : "取消", role: .destructive) { downloads.remove(job) }
+                                }
                             }
                         }.buttonStyle(.borderless)
                     }.padding(.vertical, 8)
@@ -59,6 +68,11 @@ struct DownloadScreen: View {
                 }
             }
             .navigationTitle("下载")
+            .confirmationDialog("删除已下载的压缩包？", isPresented: Binding(
+                get: { removing != nil }, set: { if !$0 { removing = nil } }
+            ), titleVisibility: .visible, presenting: removing) { job in
+                Button("删除文件和记录", role: .destructive) { downloads.remove(job) }
+            } message: { job in Text(job.name) }
             .fullScreenCover(item: $playing) { game in PlayerScreen(game: game) }
             .toolbar { Button("添加下载", systemImage: "plus") { adding = true } }
             .sheet(isPresented: $adding) {
@@ -126,17 +140,13 @@ struct SettingsScreen: View {
                             }
                         }.disabled(source.status != "alive")
                     }
-                    if let touch = model.catalog.sources.first(where: { $0.id == "touchgal" }),
-                       let host = touch.hosts.first, let url = URL(string: host) {
-                        Link("TouchGal · 仅访问原站", destination: url)
-                    }
                     LabeledContent("清单 v\(model.catalog.version)", value: model.status)
                     Button("更新来源清单", systemImage: "arrow.clockwise") { Task { await model.refresh() } }
                 } header: { Text("来源") } footer: {
-                    Text("默认仅启用直链与磁力来源。鲲需手动开启。搜索仅发送给已启用的站点，封面还会连接 IFDB、VNDB。未分级内容关闭时，GGBases 仅匹配已知译名。")
+                    Text("默认启用直链和磁力来源。鲲仅提供搜索和作品资料。未分级列表关闭时，真红小站、TouchGal 和 GGBases 仅展示已知标题。封面可能来自 VNDB。")
                 }
                 Section("兼容性") {
-                    LabeledContent("主引擎", value: "Suika2 · 原生脚本核心")
+                    LabeledContent("主引擎", value: "Suika2 · 原生引擎")
                     LabeledContent("轻量剧情", value: "Ink · inkjs 2.4.1")
                     Text("Suika2 支持基础对白、背景、单立绘、选择、变量和条件跳转。Ren’Py、ONScripter、KiriKiri 仅识别格式。")
                         .font(.footnote).foregroundStyle(.secondary)
@@ -158,10 +168,12 @@ struct SettingsScreen: View {
     }
 
     private func sourceStatus(_ source: Source) -> String {
-        if model.disabled.contains(source.id) { return source.kind == "jsonfeed" ? "网盘来源 · 默认关闭" : "已停用" }
+        if model.disabled.contains(source.id) { return source.kind == "jsonfeed" ? "作品资料 · 默认关闭" : "已停用" }
         if let failure = model.failures[source.id] { return failure }
         if source.kind == "csze" { return model.adult ? "游戏区近期种子 · 磁力" : "需开启未分级列表" }
-        if source.kind == "jsonfeed" { return "可选 · 含网盘资源" }
+        if source.kind == "jsonfeed" { return "搜索与资料 · 网盘请前往原站" }
+        if source.kind == "touchgal" { return "公开资源 · 部分网络需在站内验证" }
+        if source.kind == "shinnku" { return model.adult ? "直链 · 多平台压缩包" : "直链 · 仅展示已知标题" }
         if !model.adult && source.options.nsfw == true { return "仅匹配已知标题" }
         return source.hosts.first ?? source.status
     }

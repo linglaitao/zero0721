@@ -6,12 +6,7 @@ struct DirectProvider: GameSourceProvider {
     private func index() async throws -> [RemoteGame] {
         guard let path = source.options.browsePath else { throw URLError(.badURL) }
         return try await request(path: path) { page in
-            let records: [RemoteGame]
-            if source.kind == "ifarchive" {
-                records = try decode("archive", [page.text])
-            } else {
-                records = try JSONDecoder().decode([RemoteGame].self, from: Data(page.text.utf8))
-            }
+            let records = try JSONDecoder().decode([RemoteGame].self, from: Data(page.text.utf8))
             return records.compactMap { record in
                 var item = record
                 guard let file = record.path, file.hasPrefix("/"), !file.hasPrefix("//"),

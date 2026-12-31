@@ -8,7 +8,6 @@ struct Source: Codable, Identifiable, Sendable {
         var viewPath: String?
         var magnetPath: String?
         var feed: String?
-        var downloadPath: String?
         var nsfw: Bool?
         var defaultOff: Bool?
         var timeout: Double?
@@ -18,8 +17,11 @@ struct Source: Codable, Identifiable, Sendable {
     let priority: Int
     let status: String
     let options: Options
-    var supported: Bool { ["magnet", "jsonfeed", "direct", "ifarchive", "csze"].contains(kind) && auth == "none" }
-    var direct: Bool { kind == "direct" || kind == "ifarchive" }
+    var supported: Bool {
+        if kind == "touchgal" { return auth == "browser" && hosts.first == "https://www.touchgal.pro" }
+        return ["magnet", "jsonfeed", "direct", "shinnku", "csze"].contains(kind) && auth == "none"
+    }
+    var direct: Bool { ["direct", "shinnku", "touchgal"].contains(kind) }
     var magnetic: Bool { kind == "magnet" || kind == "csze" }
 }
 
@@ -56,7 +58,7 @@ struct Listing: Identifiable, Sendable {
     var id: String { source.id + "/" + game.id }
     var siteURL: URL? {
         guard let host = source.hosts.first else { return nil }
-        if source.direct { return URL(string: host + (source.options.browsePath ?? "/")) }
+        if source.kind == "direct" { return URL(string: host + (source.options.browsePath ?? "/")) }
         if source.kind == "magnet" {
             return URL(string: host + (source.options.viewPath ?? "/view.so") + "?id=" + game.id)
         }
@@ -83,6 +85,12 @@ struct Match: Identifiable, Sendable {
             let known = alias.map { TitleGroup.key($0.1) }
             var key = known ?? (base.isEmpty ? row.id : base)
             var record = row.game
+            if row.source.kind == "shinnku" || row.source.kind == "touchgal" {
+                if let alias {
+                    record.title = alias.1
+                    record.cover = record.textOnly == true ? nil : (groups.first { $0.title == alias.1 }?.cover ?? record.cover)
+                } else if record.textOnly == true { continue }
+            }
             if row.source.kind == "magnet" {
                 let related = output.first { match in
                     let original = TitleGroup.key(match.first.original ?? "")
@@ -106,6 +114,12 @@ struct Match: Identifiable, Sendable {
             let listing = Listing(source: row.source, game: record)
             if let index = indices[key] {
                 if !output[index].availableSources.contains(where: { $0.id == row.id }) {
+                    if let cover = record.cover, output[index].first.cover == nil && row.source.kind == "jsonfeed" {
+                        let top = output[index].availableSources[0]
+                        var enriched = top.game
+                        enriched.cover = cover
+                        output[index].availableSources[0] = Listing(source: top.source, game: enriched)
+                    }
                     output[index].availableSources.append(listing)
                 }
             } else {
@@ -119,7 +133,7 @@ struct Match: Identifiable, Sendable {
 }
 
 enum Destination: Sendable, Equatable {
-    case zip(URL), web(URL), magnet(String), share(URL, String, String)
+    case zip(URL), web(URL), magnet(String), files([RemoteFile])
 }
 
 protocol GameSourceProvider: Sendable {
@@ -148,7 +162,8 @@ actor Transport {
         let url: URL
     }
 
-    func send(_ url: URL, source: String, referer: URL? = nil, post: Bool = false, timeout: Double = 15) async throws -> Page {
+    func send(_ url: URL, source: String, referer: URL? = nil, post: Bool = false, timeout: Double = 15,
+              body: Data? = nil, method: String? = nil) async throws -> Page {
         while let slot = slots[source], slot > ContinuousClock.now {
             try await ContinuousClock().sleep(until: slot)
         }
@@ -158,6 +173,11 @@ actor Transport {
         if post {
             request.httpMethod = "POST"
             request.setValue("application/json", forHTTPHeaderField: "Accept")
+        }
+        if let method { request.httpMethod = method }
+        if let body {
+            request.httpBody = body
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         if let referer {
             guard referer.host == url.host else { throw URLError(.badURL) }
@@ -280,10 +300,6 @@ struct MagnetProvider: GameSourceProvider {
 
 struct FeedProvider: GameSourceProvider {
     let source: Source
-    private struct Share: Decodable {
-        let url: URL
-        let code, password: String
-    }
 
     func search(keyword: String, adult: Bool) async throws -> [RemoteGame] {
         let query = [URLQueryItem(name: "q", value: keyword), .init(name: "limit", value: "30"),
@@ -319,15 +335,11 @@ struct FeedProvider: GameSourceProvider {
         if game.work == true {
             var result = game
             let view = (source.options.viewPath ?? "/api/v1/works/{id}").replacingOccurrences(of: "{id}", with: game.id)
-            let path = (source.options.resourcePath ?? "/api/v1/works/{id}/resources").replacingOccurrences(of: "{id}", with: game.id)
-            result.summary = try? await request(path: view) { page in
+            result.summary = try await request(path: view) { page in
                 try Script(["providers"], object: "Parse").call("workSummary", [page.text])
             }
-            try Task.checkCancellation()
-            result.editions = try await request(path: path, query: [.init(name: "state", value: "valid"), .init(name: "limit", value: "50")]) { page in
-                let text = try Script(["providers"], object: "Parse").call("editions", [page.text, game.id])
-                return try JSONDecoder().decode([Edition].self, from: Data(text.utf8))
-            }
+            result.editions = nil
+            result.download = nil
             return result
         }
         return try await request(path: game.path ?? "/galgame/\(game.id)") { page in
@@ -341,28 +353,7 @@ struct FeedProvider: GameSourceProvider {
     }
 
     func resolveDownload(_ game: RemoteGame) async throws -> Destination {
-        let resourceID = game.work == true ? game.selectedResource ?? game.editions?.first?.id : game.id
-        if let template = source.options.downloadPath, let resourceID {
-            let path = template.replacingOccurrences(of: "{id}", with: resourceID)
-            if let share: Share = try? await request(path: path, post: true, parse: { response in
-                let raw = try Script(["providers"], object: "Parse").call("kunDownload", [response.text])
-                return try JSONDecoder().decode(Share.self, from: Data(raw.utf8))
-            }), share.url.scheme == "https", share.url.host != nil {
-                if share.url.pathExtension.lowercased() == "zip", share.password.isEmpty && share.code.isEmpty {
-                    return .zip(share.url)
-                }
-                return .share(share.url, share.code, share.password)
-            }
-            try Task.checkCancellation()
-            if game.work == true, let host = source.hosts.first,
-               let url = URL(string: host + "/galgame/resource/" + resourceID) { return .web(url) }
-        }
-        if let value = game.download, let url = URL(string: value), url.scheme == "https", url.host != nil {
-            return url.pathExtension.lowercased() == "zip" ? .zip(url) : .web(url)
-        }
-        if let path = game.path, let url = URL(string: path), url.scheme == "https" { return .web(url) }
-        guard let host = source.hosts.first, let url = URL(string: host + (game.path ?? "/galgame/\(game.id)"))
-        else { throw URLError(.badURL) }
+        guard let url = Listing(source: source, game: game).siteURL else { throw URLError(.badURL) }
         return .web(url)
     }
 }
@@ -386,7 +377,9 @@ extension Source {
         switch kind {
         case "magnet": return MagnetProvider(source: self)
         case "jsonfeed": return FeedProvider(source: self)
-        case "ifarchive", "direct": return DirectProvider(source: self)
+        case "shinnku": return ShinnkuProvider(source: self)
+        case "touchgal": return TouchGalProvider(source: self)
+        case "direct": return DirectProvider(source: self)
         case "csze": return CszeProvider(source: self)
         case "discuz": return DiscuzTemplate(source: self)
         default: return ArchiveTemplate(source: self)

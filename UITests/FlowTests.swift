@@ -57,7 +57,7 @@ final class FlowTests: XCTestCase {
             let tab = app.tabBars.buttons["发现"]
             XCTAssertTrue(tab.waitForExistence(timeout: 30))
             tab.tap()
-            let work = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'work-ggbases/'")).firstMatch
+            let work = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'work-shinnku/'")).firstMatch
             let appeared = work.waitForExistence(timeout: 38)
             capture("search-" + id)
             XCTAssertTrue(appeared, query)
@@ -65,9 +65,9 @@ final class FlowTests: XCTestCase {
             work.tap()
             let site = app.descendants(matching: .any)["work-site"]
             XCTAssertTrue(site.waitForExistence(timeout: 12))
-            let resolved = app.buttons["resolve"].waitForExistence(timeout: 25)
+            let resolved = app.buttons["file-download"].waitForExistence(timeout: 35)
             capture("detail-" + id)
-            XCTAssertTrue(resolved || site.exists, query)
+            XCTAssertTrue(resolved, query)
             app.terminate()
         }
     }

@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "updatedAt": "2026-12-31",
   "titleGroups": [
     { "title": "千恋＊万花", "ggQuery": "千恋", "cover": "https://t.vndb.org/cv/46/80746.jpg",
@@ -12,12 +12,11 @@
       "hosts": ["https://www.ggbases.com"], "mirrors": [], "status": "alive", "auth": "none",
       "options": { "searchPath": "/search.so", "viewPath": "/view.so", "magnetPath": "/magnet.so", "nsfw": true, "timeout": 15 } },
 
-    { "id": "kungal", "name": "鲲 Galgame", "kind": "jsonfeed", "priority": 10,
+    { "id": "kungal", "name": "鲲 Galgame", "kind": "jsonfeed", "priority": 40,
       "hosts": ["https://www.kungal.com"], "mirrors": [], "status": "alive", "auth": "none",
       "options": { "feed": "/rss/galgame.json", "topicFeed": "/rss/topic.json", "includeNSFW": false, "defaultOff": true,
                    "searchPath": "/api/v1/search/works", "browsePath": "/api/v1/works",
-                   "viewPath": "/api/v1/works/{id}", "resourcePath": "/api/v1/works/{id}/resources",
-                   "downloadPath": "/api/v1/galgame-resources/{id}/downloads" } },
+                   "viewPath": "/api/v1/works/{id}", "resourcePath": "/api/v1/works/{id}/resources" } },
 
     { "id": "direct", "name": "零七二一 · 直链", "kind": "direct", "priority": 1,
       "hosts": ["https://raw.githubusercontent.com"], "mirrors": [], "status": "alive", "auth": "none",
@@ -25,9 +24,12 @@
     { "id": "csze", "name": "Csze BT", "kind": "csze", "priority": 24,
       "hosts": ["https://bt.orzx.im"], "mirrors": [], "status": "alive", "auth": "none",
       "options": { "browsePath": "/list.php", "viewPath": "/view.php", "nsfw": true } },
-    { "id": "touchgal", "name": "TouchGal", "kind": "archive", "priority": 26,
-      "hosts": ["https://www.touchgal.io"], "mirrors": ["https://www.touchgal.pro"], "status": "unstable", "auth": "token",
-      "options": { "defaultOff": true } },
+    { "id": "shinnku", "name": "真红小站", "kind": "shinnku", "priority": 4,
+      "hosts": ["https://www.shinnku.com"], "mirrors": [], "status": "alive", "auth": "none",
+      "options": { "searchPath": "/search", "browsePath": "/files/shinnku/0", "timeout": 18, "nsfw": true } },
+    { "id": "touchgal", "name": "TouchGal", "kind": "touchgal", "priority": 7,
+      "hosts": ["https://www.touchgal.pro"], "mirrors": [], "status": "alive", "auth": "browser",
+      "options": { "searchPath": "/api/search", "resourcePath": "/api/game/resource", "timeout": 15, "nsfw": true } },
     { "id": "nekogal", "name": "NekoGAL", "kind": "archive", "priority": 30,
       "hosts": ["https://www.nekogal.com"], "mirrors": [], "status": "alive", "auth": "optional",
       "options": { "archivePath": "/archives/{id}", "listPath": "/resources", "redirectPath": "/redirect" } },

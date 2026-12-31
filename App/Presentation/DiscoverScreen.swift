@@ -1,13 +1,15 @@
 import SwiftUI
 
 private enum Genre: String, CaseIterable {
-    case native = "direct", ink = "ifarchive"
+    case native = "direct", win, krkr, ons
     case all = "", romance = "84", fantasy = "55", sweet = "7944", branching = "986", comedy = "1323"
 
     var label: String {
         switch self {
         case .native: return "Suika2"
-        case .ink: return "Ink"
+        case .win: return "Windows"
+        case .krkr: return "KiriKiri"
+        case .ons: return "ONScripter"
         case .all: return "全部"
         case .romance: return "恋爱"
         case .fantasy: return "奇幻"
@@ -25,6 +27,7 @@ struct DiscoverScreen: View {
     @Binding var tab: SectionTab
     @State private var keyword = DiscoverScreen.initialQuery
     @State private var selection: Match?
+    @State private var verifyTouch = false
     @State private var chart = Chart.featured
     @State private var genre = Genre.all
 
@@ -46,7 +49,9 @@ struct DiscoverScreen: View {
     }
 
     private var genres: [Genre] {
-        if model.disabled.contains("kungal") || chart == .direct || chart == .featured { return [.all, .native, .ink] }
+        if model.disabled.contains("kungal") || chart == .direct || chart == .featured {
+            return model.adult && !model.disabled.contains("shinnku") ? [.all, .native, .win, .krkr, .ons] : [.all, .native]
+        }
         return [.all, .romance, .fantasy, .sweet, .branching, .comedy]
     }
 
@@ -80,6 +85,10 @@ struct DiscoverScreen: View {
                                 Button("重试") { Task { await model.load(request, force: true) } }
                             }
                         }
+                        if model.failures["touchgal"] != nil {
+                            Button("在 TouchGal 完成验证", systemImage: "safari") { verifyTouch = true }
+                                .font(.subheadline)
+                        }
                         catalog(request)
                     }
                     .padding(.horizontal, 18).padding(.bottom, 24)
@@ -100,9 +109,12 @@ struct DiscoverScreen: View {
                 }
             }
             .task(id: request) { await model.load(request) }
+            .sheet(isPresented: $verifyTouch) {
+                TouchVerification { Task { await model.load(request, force: true) } }
+            }
             .sheet(item: $selection) { match in
-                RemoteInfo(match: model.matches.first(where: { $0.id == match.id }) ?? match) { name, url, digest in
-                    downloads.enqueue(name: name, url: url, digest: digest)
+                RemoteInfo(match: model.matches.first(where: { $0.id == match.id }) ?? match) { name, url, digest, file in
+                    downloads.enqueue(name: name, url: url, digest: digest, file: file)
                     selection = nil
                     tab = .downloads
                 }
@@ -172,7 +184,7 @@ struct DiscoverScreen: View {
             LazyVGrid(columns: columns, alignment: .leading, spacing: 20) {
                 ForEach(model.matches) { match in
                     Button { selection = match } label: {
-                        CatalogTile(game: match.first, source: match.availableSources[0].source.name)
+                        CatalogTile(game: match.first, source: match.availableSources[0].source)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(match.first.title)
@@ -192,7 +204,7 @@ struct DiscoverScreen: View {
 
 private struct CatalogTile: View {
     let game: RemoteGame
-    let source: String
+    let source: Source
     @State private var rendered = false
 
     var body: some View {
@@ -200,8 +212,12 @@ private struct CatalogTile: View {
             RemoteImage(url: game.cover, title: game.title, onReady: { rendered = true })
                 .aspectRatio(0.71, contentMode: .fit)
                 .overlay(alignment: .bottomTrailing) {
-                    if game.download != nil {
+                    if source.kind == "shinnku" || (source.kind == "direct" && game.download != nil) {
                         Label("直链", systemImage: "arrow.down").font(.caption2.bold()).foregroundStyle(.white)
+                            .padding(.horizontal, 7).padding(.vertical, 4)
+                            .background(.black.opacity(0.68), in: .capsule).padding(6)
+                    } else if source.magnetic {
+                        Label("磁力", systemImage: "link").font(.caption2.bold()).foregroundStyle(.white)
                             .padding(.horizontal, 7).padding(.vertical, 4)
                             .background(.black.opacity(0.68), in: .capsule).padding(6)
                     } else if let score = game.score {
@@ -212,7 +228,7 @@ private struct CatalogTile: View {
                 }
             Text(game.title).font(.subheadline.weight(.semibold)).lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(game.maker ?? game.year ?? source).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text(game.maker ?? game.year ?? source.name).font(.caption).foregroundStyle(.secondary).lineLimit(1)
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .contentShape(.rect)

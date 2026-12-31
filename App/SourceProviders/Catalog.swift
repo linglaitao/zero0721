@@ -119,6 +119,13 @@ final class Discovery {
             UserDefaults.standard.set(Array(disabled), forKey: "disabled")
             UserDefaults.standard.set(true, forKey: "directDefaultsV8")
         }
+        // The old website placeholder had no toggle. Migrate its default once.
+        if !UserDefaults.standard.bool(forKey: "publicFilesV10") {
+            disabled.remove("touchgal")
+            disabled.formIntersection(Set(catalog.sources.map(\.id)))
+            UserDefaults.standard.set(Array(disabled), forKey: "disabled")
+            UserDefaults.standard.set(true, forKey: "publicFilesV10")
+        }
         if cached?.version == catalog.version { status = "上次可用清单" }
     }
 
@@ -169,11 +176,16 @@ final class Discovery {
         let groups = catalog.titleGroups ?? []
         let active = catalog.sources.filter {
             guard $0.status == "alive", $0.supported, !query.disabled.contains($0.id) else { return false }
-            if query.searching { return $0.kind != "csze" || query.adult }
+            if query.searching {
+                if ["touchgal", "shinnku"].contains($0.kind) { return query.adult || group != nil }
+                return $0.kind != "csze" || query.adult
+            }
+            let files = ($0.kind == "direct" && ["", "direct"].contains(query.tag)) ||
+                ($0.kind == "shinnku" && query.tag != "direct")
             switch query.chart {
             case .magnet: return $0.magnetic && query.adult
-            case .direct, .featured: return $0.direct && (query.tag.isEmpty || query.tag == $0.kind)
-            case .latest where query.disabled.contains("kungal"): return $0.direct && (query.tag.isEmpty || query.tag == $0.kind)
+            case .direct, .featured: return files
+            case .latest where query.disabled.contains("kungal"): return files
             default: return $0.kind == "jsonfeed"
             }
         }
@@ -202,6 +214,7 @@ final class Discovery {
             do { try await Task.sleep(for: .milliseconds(400)) } catch { return }
         }
         guard generation == current, !Task.isCancelled else { return }
+        var more = false
         await withTaskGroup(of: (Source, [RemoteGame], String?).self) { tasks in
             for source in active {
                 tasks.addTask {
@@ -213,6 +226,16 @@ final class Discovery {
                                 items = try await source.provider.search(keyword: term, adult: query.adult)
                             }
                             return (source, items, nil)
+                        }
+                        if source.kind == "shinnku", !query.adult {
+                            guard requested == 1 else { return (source, [], nil) }
+                            // Only show curated titles in text-only mode. Check availability on the site.
+                            var rows: [RemoteGame] = []
+                            for known in groups.prefix(4) {
+                                let results = try await source.provider.search(keyword: known.title, adult: false)
+                                rows += results.filter { known.keys.contains(TitleGroup.key($0.title)) }
+                            }
+                            return (source, rows, nil)
                         }
                         let items = try await source.provider.browse(query.chart, tag: query.tag,
                                                                     page: requested, adult: query.adult)
@@ -239,7 +262,9 @@ final class Discovery {
                 matches = Match.merge(fetched, groups: groups, term: term)
                 if !query.searching {
                     page = requested
-                    canLoadMore = !source.direct && !games.isEmpty && (visible.isEmpty || !additions.isEmpty) && (source.magnetic || games.count >= 24)
+                    more = more || (!games.isEmpty && (visible.isEmpty || !additions.isEmpty) &&
+                        (source.magnetic || games.count >= 24))
+                    canLoadMore = more
                     if safeCache && requested == 1, let data = try? JSONEncoder().encode(visible) {
                         try? data.write(to: disk, options: .atomic)
                     }

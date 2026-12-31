@@ -53,9 +53,7 @@ assert.equal(Parse.magnet('{"hash":"123"}'), "")
 assert.equal(Parse.magnetPath('url:"//other.invalid/"'), "")
 assert.equal(Parse.link("https://example.org/banner"), "")
 assert.equal(Parse.link("下载 https://pan.quark.cn/s/abc 。"), "https://pan.quark.cn/s/abc")
-assert.equal(JSON.parse(Parse.feed('{"items":[{"id":"https://test/galgame/1","title":"测试","content_text":"工具 https://test.com/a.zip"}]}','测'))[0].download, "")
-assert.equal(JSON.parse(Parse.kunDownload(JSON.stringify({download_urls:["https://test/a","https://test/b"],expired_download_urls:["https://test/a"]}))).url, "https://test/b")
-assert.throws(() => Parse.kunDownload('{"download_urls":[]}'))
+assert.equal(JSON.parse(Parse.feed('{"items":[{"id":"https://test/galgame/1","title":"测试","content_text":"工具 https://test.com/a.zip"}]}','测'))[0].download, undefined)
 const {sources:catalog, titleGroups} = JSON.parse(read("sources.json"))
 const expected = [["千恋万花","15"],["魔女的夜宴","53"]]
 assert.equal(Parse.key("千 恋＊万花"), Parse.key("千恋万花"))
@@ -83,10 +81,24 @@ const versions = JSON.parse(Parse.editions(JSON.stringify({items:[
     {id:99,state:"valid",work:{id:12}}, {id:33,state:"valid",work:{id:15}}, {id:28,state:"invalid",work:{id:12}}
 ]}),"12"))
 assert.deepEqual(versions.map(x => x.id),["99"])
-const archiveRows = JSON.parse(Parse.archive('<dt><a href="/if-archive/games/ink/A.zip">A.zip</a><dd><p>A, by Test.</p>'))
-assert.equal(archiveRows[0].path, "/if-archive/games/ink/A.zip")
-assert.equal(archiveRows[0].title,"A")
-assert.throws(()=>Parse.archive('<dt><a href="https://elsewhere.invalid/foo.zip">A.zip</a>'))
+const filePath="/files/shinnku/0/win/"+encodeURIComponent("千恋万花.7z")
+const index='<a href="'+filePath+'">title</a><a href="/files/shinnku/0/win/%2E%2E/x.zip">invalid</a>'
+const records=JSON.parse(Parse.shinnku(index,"千恋＊万花","1"))
+assert.equal(records[0].editions[0].title,"千恋万花.7z")
+assert.equal(JSON.parse(Parse.shinnku(index,"","1")).length,1)
+const direct="https://zd.shinnku.top/file/shinnku/0/win/"+encodeURIComponent("千恋万花.7z")
+assert.equal(Parse.shinnkuLink('<a href="'+direct+'">get</a>',filePath),direct)
+assert.throws(()=>Parse.shinnkuLink('<a href="https://bad.invalid/file.7z">get</a>',filePath))
+assert.throws(()=>Parse.shinnkuLink('<a href="'+direct+'x">get</a>',filePath))
+assert.throws(()=>Parse.touchGames("<html>Just a moment...</html>"))
+const game=JSON.parse(Parse.touchGames(JSON.stringify({galgames:[{id:17,name:"样例",uniqueId:"test"}]})))
+assert.equal(game[0].path,"/test")
+const official="https://pan.touchgal.net/s/Example"
+const resources=JSON.parse(Parse.touchResources(JSON.stringify([
+    {gameId:17,links:[{content:official},{content:"https://pan.touchgal.pro.evil.invalid/s/x"}]},
+    {gameId:18,links:[{content:"https://pan.touchgal.pro/s/other"}]}
+]),"17"))
+assert.deepEqual(resources.map(r=>r.id),[official])
 assert.equal(JSON.parse(Parse.csze('<a href="display.php?id=10">Entry</a>'))[0].id,"10")
 console.log("PASS source fixtures · HTML, JSON Feed, title aliases, safe covers, valid editions, fallback paths")
 
@@ -145,17 +157,15 @@ if (process.argv.includes("--live")) {
         const {hosts:[base], options:o} = catalog.find(x => x.id==="kungal")
         const [body] = await get(base + o.feed)
         const rows = JSON.parse(Parse.feed(body,""))
-        const pick = rows.find(x => x.download) || rows[0]
+        const pick = rows[0]
         const matches = JSON.parse(Parse.feed(body,pick.title.slice(0,3)))
         assert(matches.some(x => x.id === pick.id))
         await pause()
         const [info] = await get(base + pick.path)
         assert(Parse.detail(info))
         await pause()
-        const [response] = await get(base + o.downloadPath.replace("{id}", pick.id), {method:"POST",headers:{Accept:"application/json"}})
-        const destination = JSON.parse(Parse.kunDownload(response))
-        assert(new URL(destination.url).protocol === "https:")
-        console.log("PASS Kun · feed",rows.length,"keyword + detail + resource API, valid HTTPS destination")
+        assert(rows.every(row=>!row.download))
+        console.log("PASS Kun · feed",rows.length,"keyword + metadata only")
         for (const sort of ["view_7d_desc","resource_updated_desc","rating_desc"]) {
             await pause()
             const filters = sort === "rating_desc" ? "&tag_ids=84" : ""
@@ -185,15 +195,31 @@ if (process.argv.includes("--live")) {
         }
     }
     async function direct() {
-        const {hosts:[base],options:o} = catalog.find(s=>s.kind==="ifarchive")
-        const records = JSON.parse(Parse.archive((await get(base+o.browsePath))[0]))
-        const row = records.find(r=>Parse.key(r.title)==="arkuwar")
-        assert(row && row.cover)
-        await pause()
-        const result = await fetch(base+row.path,{signal:AbortSignal.timeout(20000)})
-        const zip = Buffer.from(await result.arrayBuffer())
-        assert(result.ok && zip.readUInt32LE(0)===0x04034b50 && zip.includes("Arkuwar.js"))
-        console.log("PASS IF Archive ·",records.length,"titles → Arkuwar → HTTPS ZIP",zip.length)
+        const {hosts:[base],options:o}=catalog.find(s=>s.kind==="shinnku")
+        const browse=JSON.parse(Parse.shinnku((await get(base+o.browsePath+"/win"))[0],"","1"))
+        assert(browse.length)
+        for(const term of ["千恋万花","魔女的夜宴"]) {
+            await pause()
+            const [html]=await get(base+o.searchPath+"?q="+encodeURIComponent(term))
+            const rows=JSON.parse(Parse.shinnku(html,term,"1"))
+            const row=rows.find(r=>Parse.key(r.title)===Parse.key(term))
+            assert(row?.editions.length)
+            await pause()
+            const link=Parse.shinnkuLink((await get(base+row.path))[0],row.path)
+            const reply=await fetch(link,{headers:{Range:"bytes=0-7"},signal:AbortSignal.timeout(30000)})
+            assert(reply.ok && reply.url.startsWith("https://"))
+            const reader=reply.body.getReader()
+            let prefix=Buffer.alloc(0)
+            try {
+                while(prefix.length<8) {
+                    const {value,done}=await reader.read()
+                    if(done)break
+                    prefix=Buffer.concat([prefix,Buffer.from(value.slice(0,8))])
+                }
+            } finally { await reader.cancel() }
+            assert.equal(prefix.subarray(0,6).toString("hex"),"377abcaf271c")
+            console.log("PASS Shinnku",term,row.editions.length,"editions → detail → HTTP",reply.status,"7z header")
+        }
     }
     async function csze() {
         const {hosts:[base],options:o}=catalog.find(s=>s.kind==="csze")
