@@ -285,6 +285,19 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
             return
         }
         do {
+            // A truncated transfer must be reported as an incomplete
+            // download, not fed to the extractor where it would surface
+            // as a misleading "damaged archive". expectedContentLength
+            // is -1 when the server did not declare a size.
+            let expected = task.countOfBytesExpectedToReceive > 0
+                ? task.countOfBytesExpectedToReceive
+                : response.expectedContentLength
+            let actual = (try FileManager.default.attributesOfItem(atPath: location.path)[.size]
+                as? NSNumber)?.int64Value ?? -1
+            if expected > 0, actual != expected {
+                fail(job.id, "下载不完整（应 \(expected) 字节，实得 \(actual) 字节），请重试。")
+                return
+            }
             if job.file != nil {
                 let handle = try FileHandle(forReadingFrom: location)
                 defer { try? handle.close() }
@@ -293,6 +306,8 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
             if job.exported {
                 try FileManager.default.createDirectory(at: job.folder, withIntermediateDirectories: true)
             }
+            // A retry may find the previous attempt's archive in place.
+            try? FileManager.default.removeItem(at: job.archive)
             try FileManager.default.moveItem(at: location, to: job.archive)
             process(job)
         } catch { fail(job.id, error.localizedDescription) }

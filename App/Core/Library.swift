@@ -12,13 +12,27 @@ enum Paths {
     static var root: URL { URL.applicationSupportDirectory.appending(path: "Zero") }
     static func install(_ id: UUID) -> URL { root.appending(path: id.uuidString) }
 
+    /// Resolve an archive/import relative path inside `directory`.
+    /// Harmless packer quirks are normalized instead of rejecting the
+    /// whole game: "./" prefixes, "." segments, doubled slashes,
+    /// trailing slashes and Windows backslash separators. Traversal
+    /// (".."), absolute paths, drive prefixes and NUL stay rejected,
+    /// and the standardized result must remain under `directory`.
     static func member(_ path: String, in directory: URL) throws -> URL {
-        let parts = path.split(separator: "/", omittingEmptySubsequences: false)
-        guard !path.contains("\\"), !path.contains("\0"), !path.contains(":"),
-              !parts.contains(where: { $0 == ".." || $0 == "." || $0.isEmpty }) else {
+        guard !path.contains("\0"), !path.hasPrefix("/"), !path.hasPrefix("\\") else {
             throw AppIssue("资源路径无效")
         }
-        let file = directory.appending(path: path).standardizedFileURL
+        let parts = path.replacingOccurrences(of: "\\", with: "/")
+            .split(separator: "/", omittingEmptySubsequences: true)
+            .filter { $0 != "." }
+        guard !parts.isEmpty, !parts.contains(".."),
+              // Reject a Windows drive prefix ("C:...") but allow colons
+              // inside ordinary names, which APFS accepts.
+              !(parts[0].count >= 2 && parts[0].dropFirst().first == ":") else {
+            throw AppIssue("资源路径无效")
+        }
+        let file = parts.reduce(directory) { $0.appending(path: String($1)) }
+            .standardizedFileURL
         guard file.path.hasPrefix(directory.standardizedFileURL.path + "/") else {
             throw AppIssue("资源超出游戏目录")
         }

@@ -113,8 +113,11 @@ final class IntegrationTests: XCTestCase {
         XCTAssertEqual(Engine.detect(["data.xp3"])?.0, .kiri)
         XCTAssertThrowsError(try Engine.kiri.runtime())
         XCTAssertNil(Engine.detect(["readme.txt", "movie.mp4"]))
-        for name in ["../file", "/tmp/escape", "img/../../file", "a\\b", "C:/temp", "a//b"] {
+        for name in ["../file", "/tmp/escape", "img/../../file", "..\\file", "C:/temp"] {
             XCTAssertThrowsError(try Paths.member(name, in: .temporaryDirectory))
+        }
+        for name in ["a\\b", "a//b", "./data.xp3"] {
+            XCTAssertNoThrow(try Paths.member(name, in: .temporaryDirectory))
         }
     }
 

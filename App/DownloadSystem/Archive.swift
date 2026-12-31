@@ -39,7 +39,7 @@ enum Package {
 
     private static func extractZIP(_ file: URL, into root: URL) throws {
         let archive = try Archive(url: file, accessMode: .read)
-        var seen = Set<String>()
+        var entries = 0
         var budget = maxExpandedBytes
         let manager = FileManager.default
         for entry in archive {
@@ -48,14 +48,18 @@ enum Package {
             var path = entry.path
             if entry.type == .directory && path.hasSuffix("/") { path.removeLast() }
             let target = try Paths.member(path, in: root)
-            guard seen.count < maxEntries, seen.insert(path.lowercased()).inserted,
-                  entry.uncompressedSize <= budget else { throw AppIssue("压缩包超出限制或包含重名文件") }
+            entries += 1
+            guard entries <= maxEntries else { throw AppIssue("压缩包内文件超过 50,000 个。") }
+            guard entry.uncompressedSize <= budget else { throw AppIssue("解压后超过单个游戏 32 GiB 的限制。") }
             if entry.type == .directory {
                 try manager.createDirectory(at: target, withIntermediateDirectories: true)
                 continue
             }
             if entry.uncompressedSize > 4_194_304 { try checkSpace(entry.uncompressedSize, at: root) }
             try manager.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+            // Duplicate/case-conflicting entries: later one wins instead
+            // of rejecting the whole pack (same policy as 7z/RAR path).
+            if manager.fileExists(atPath: target.path) { try manager.removeItem(at: target) }
             guard manager.createFile(atPath: target.path, contents: nil) else { throw AppIssue("无法写入游戏") }
             let output = try FileHandle(forWritingTo: target)
             defer { try? output.close() }
@@ -69,6 +73,6 @@ enum Package {
             guard crc == entry.checksum, actual == entry.uncompressedSize else { throw AppIssue("ZIP 校验失败") }
             budget -= actual
         }
-        if seen.isEmpty { throw AppIssue("ZIP 为空或已加密，请使用解压工具检查后再导入。") }
+        if entries == 0 { throw AppIssue("ZIP 为空或已加密，请使用解压工具检查后再导入。") }
     }
 }

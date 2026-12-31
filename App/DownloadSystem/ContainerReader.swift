@@ -41,16 +41,27 @@ extension Package {
     }
     static var invalid: AppIssue { AppIssue("压缩包不完整或校验失败，请检查分卷、文件大小或重新下载。") }
 
-    private static func validate(_ result: Int32) throws {
+    /// Map a native result code to a user message, appending libarchive's
+    /// real error text when there is one so failures stay diagnosable
+    /// instead of collapsing into one generic "damaged archive" line.
+    private static func validate(_ result: Int32, detail: String = "") throws {
         if result >= 0 { return }
+        let suffix = detail.isEmpty ? "" : "（\(detail.prefix(200))）"
         switch result {
         case Int32(ZR_ENCRYPTED): throw passwordError
         case Int32(ZR_SPLIT): throw splitError
-        case Int32(ZR_UNSAFE): throw AppIssue("压缩包含链接或特殊文件，已停止解压。请选择普通游戏目录。")
-        case Int32(ZR_FILENAME): throw AppIssue("无法读取压缩包内的文件名，请用支持原始编码的工具解压后导入。")
-        case Int32(ZR_UNSUPPORTED): throw AppIssue("当前不支持这种压缩方法，请先用其他工具解压再导入文件夹。")
-        default: throw invalid
+        case Int32(ZR_UNSAFE): throw AppIssue("压缩包含链接或特殊文件，已停止解压。请选择普通游戏目录。\(suffix)")
+        case Int32(ZR_FILENAME): throw AppIssue("无法读取压缩包内的文件名，请用支持原始编码的工具解压后导入。\(suffix)")
+        case Int32(ZR_UNSUPPORTED):
+            throw AppIssue("当前不支持这种压缩方法（可能是 ZSTD 编码的 7z），请先用其他工具解压再导入文件夹。\(suffix)")
+        default:
+            throw AppIssue("压缩包解压失败，请检查分卷、文件大小或重新下载。\(suffix)")
         }
+    }
+
+    private static func lastError(_ reader: OpaquePointer) -> String {
+        guard let text = zr_last_error(reader) else { return "" }
+        return String(cString: text)
     }
 
     static func checkSpace(_ bytes: UInt64, at root: URL) throws {
@@ -63,10 +74,11 @@ extension Package {
 
     static func extractNative(_ file: URL, into root: URL) throws {
         var cursor: OpaquePointer?
-        try validate(file.path.withCString { zr_open($0, &cursor) })
+        let opened = file.path.withCString { zr_open($0, &cursor) }
+        try validate(opened, detail: zr_open_error().map { String(cString: $0) } ?? "")
         guard let reader = cursor else { throw invalid }
         defer { zr_close(reader) }
-        var seen = Set<String>()
+        var entries = 0
         var budget = maxExpandedBytes
         var block = [UInt8](repeating: 0, count: 256 * 1024)
         let fm = FileManager.default
@@ -75,23 +87,30 @@ extension Package {
             var name: UnsafePointer<CChar>?
             var size: Int64 = 0
             let result = zr_next(reader, &name, &size)
-            try validate(result)
+            try validate(result, detail: lastError(reader))
             if result == 0 { break }
-            guard let name, var path = String(validatingUTF8: name), !path.isEmpty, size >= 0 else { throw invalid }
+            guard let name, var path = String(validatingUTF8: name), !path.isEmpty, size >= 0 else {
+                throw AppIssue("压缩包内文件名不是 UTF-8，无法导入：\(lastError(reader))")
+            }
             let folder = result == Int32(ZR_DIRECTORY)
             if folder && path.hasSuffix("/") { path.removeLast() }
             let target = try Paths.member(path, in: root)
-            guard seen.count < maxEntries else { throw AppIssue("压缩包内文件超过 50,000 个。") }
-            guard seen.insert(path.precomposedStringWithCanonicalMapping.lowercased()).inserted else {
-                throw AppIssue("包内存在重复或仅大小写不同的路径：\(path.prefix(120))")
-            }
+            entries += 1
+            guard entries <= maxEntries else { throw AppIssue("压缩包内文件超过 50,000 个。") }
             if folder {
+                // Repeated directory entries are common in merged packs;
+                // creating an existing folder is a no-op, not an error.
                 try fm.createDirectory(at: target, withIntermediateDirectories: true)
                 continue
             }
             guard UInt64(size) <= budget else { throw AppIssue("解压后超过单个游戏 32 GiB 的限制。") }
-            if size > 4_194_304 || seen.count == 1 { try checkSpace(UInt64(size), at: root) }
+            if size > 4_194_304 || entries == 1 { try checkSpace(UInt64(size), at: root) }
             try fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+            // Duplicate or case-only-different paths (Data/ vs data/ in
+            // Windows-made packs) must not reject the whole archive: the
+            // later entry wins, matching what desktop extractors do.
+            // The target is already validated to stay inside root.
+            if fm.fileExists(atPath: target.path) { try fm.removeItem(at: target) }
             try Data().write(to: target, options: .withoutOverwriting)
             let output = try FileHandle(forWritingTo: target)
             defer { try? output.close() }
@@ -99,15 +118,19 @@ extension Package {
             while true {
                 try Task.checkCancellation()
                 let count = block.withUnsafeMutableBytes { raw in zr_read(reader, raw.baseAddress, raw.count) }
-                try validate(count)
+                try validate(count, detail: lastError(reader))
                 if count == 0 { break }
                 written += Int64(count)
-                guard written <= size else { throw invalid }
+                guard written <= size else {
+                    throw AppIssue("解压数据超过包内声明大小，压缩包可能已损坏：\(path.prefix(120))")
+                }
                 try output.write(contentsOf: Data(block.prefix(Int(count))))
             }
-            guard written == size else { throw invalid }
+            guard written == size else {
+                throw AppIssue("文件解压不完整（应 \(size) 字节，实得 \(written) 字节），压缩包可能未下载完整：\(path.prefix(120))")
+            }
             budget -= UInt64(written)
         }
-        if seen.isEmpty { throw AppIssue("压缩包是空的，请确认选择了游戏本体。") }
+        if entries == 0 { throw AppIssue("压缩包是空的，请确认选择了游戏本体。") }
     }
 }
