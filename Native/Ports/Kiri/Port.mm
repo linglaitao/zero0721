@@ -53,6 +53,10 @@ __attribute__((visibility("default")))
     _host = self.view.window;
     [self seedFonts];
     ZRKrkrPrepareCompatibility();
+    // krkrz treats non-option argv[1] as a file argument when acceptfilenameargument
+    // is set; give InitPath an explicit project directory via environment.
+    setenv("KRKRZ_PROJECT_PATH", _root.fileSystemRepresentation, 1);
+    NSLog(@"KRKR start project=%@ datapath=%@", _root, _data);
     SDL_SetMainReady();
     char *args[] = {(char *)NSBundle.mainBundle.executablePath.fileSystemRepresentation, (char *)_root.fileSystemRepresentation,
         (char *)_data.UTF8String, (char *)_name.UTF8String, (char *)"-deffont=Noto Sans JP", nullptr};

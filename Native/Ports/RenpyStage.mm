@@ -11,7 +11,6 @@
     NSString *_root, *_save, *_font, *_session;
     void *_handle;
     CADisplayLink *_display;
-    UIView *_touch;
     int _frame;
 }
 - (instancetype)initWithRoot:(NSString *)root saves:(NSString *)saves font:(NSString *)font {
@@ -44,14 +43,16 @@
     NSString *path = [_session stringByAppendingPathComponent:@"manifest.json"];
     NSData *data = [NSJSONSerialization dataWithJSONObject:info options:0 error:&issue];
     if (![data writeToFile:path options:NSDataWritingAtomic error:&issue]) { [self failed:issue.localizedDescription]; return; }
+    self.view.backgroundColor = UIColor.blackColor;
     char *error = nullptr;
+    NSLog(@"RenpyStage: native open begin sdk=%@", sdk);
     _handle = aether_renpy_native_open((uint64_t)(__bridge void *)self.view, sdk.UTF8String, path.UTF8String,
         [_session stringByAppendingPathComponent:@"embedded.py"].UTF8String,
         [sdk stringByAppendingPathComponent:@"lib/python3.12/site-packages"].UTF8String, &error);
+    NSLog(@"RenpyStage: native open end handle=%@", _handle ? @"ok" : @"null");
     if (!_handle) { [self failed:error ? [NSString stringWithUTF8String:error] : @"Renios 初始化失败"]; free(error); return; }
-    _touch = [[UIView alloc] initWithFrame:self.view.bounds];
-    _touch.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    [self.view addSubview:_touch];
+    // Aether's container disables hitTest; touches land on self.view and reach us
+    // through the view controller responder chain without an overlay subview.
     [self resize];
     _display = [CADisplayLink displayLinkWithTarget:self selector:@selector(frame:)];
     [_display addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
@@ -59,6 +60,7 @@
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(resume:) name:UIApplicationDidBecomeActiveNotification object:nil];
 }
 - (void)failed:(NSString *)message {
+    NSLog(@"RenpyStage failed: %@", message);
     [self stop];
     UILabel *label = [[UILabel alloc] initWithFrame:CGRectInset(self.view.bounds, 18, 12)];
     label.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
@@ -75,7 +77,6 @@
 - (void)frame:(CADisplayLink *)link {
     if (!_handle) return;
     if (!aether_renpy_native_step(_handle)) { [self failed:@"原生渲染循环已停止。"]; return; }
-    [self.view bringSubviewToFront:_touch];
     if (++_frame % 20 != 0) return;
     NSData *data = [NSData dataWithContentsOfFile:[_session stringByAppendingPathComponent:@"state.json"]];
     if (!data || data.length > 1048576) return;

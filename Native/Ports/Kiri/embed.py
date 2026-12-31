@@ -17,6 +17,9 @@ replace("sdl3/environ/stdapp.cpp", """		checkLastDelimiter(projectPath, delimite
 	} else {""", """		if (std::filesystem::is_regular_file(p)) projectPath += ">";
         else checkLastDelimiter(projectPath, delimiter);
     } else {""")
+replace("sdl3/environ/stdapp.cpp", "#include <filesystem>", "#include <filesystem>\n#include <cstdlib>")
+replace("sdl3/environ/stdapp.cpp", "\tstd::string projectPath;\n\tif (!acceptFileArgument && _nargs.size() > 1 &&",
+        '\tstd::string projectPath;\n\tif (const char *envProj = getenv("KRKRZ_PROJECT_PATH")) { projectPath = envProj; if (!projectPath.empty()) checkLastDelimiter(projectPath, delimiter); }\n\tif (!projectPath.empty()) {\n\t} else if (!acceptFileArgument && _nargs.size() > 1 &&')
 replace("sdl3/environ/app.cpp", '_DataPath = TJS_W("user://./");',
         '''if (TVPGetCommandLine(TJS_W("-datapath"), &val))
         _DataPath = ((ttstr)val).AsStdString();
