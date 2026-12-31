@@ -102,6 +102,31 @@ int main(void) {
     printf("advance %s %s\n",get_script_file_name(),get_line_string());
     REQUIRE(!strcmp(get_script_file_name(),"dawn.txt"));
     REQUIRE(fades>1 && heard[SE_STREAM]>0 && s2_surface->pixels[300000]!=night);
+    tap(); tick(10);
+    REQUIRE(get_command_type()==COMMAND_MESSAGE);
+    tap(); tick(10);
+
+    REQUIRE(get_command_type()==COMMAND_CHOOSE);
+    draw_stage_to_thumb();
+    REQUIRE(quick_save(true));
+    for(int i=0;i<2;i++){
+        if(i) {
+            REQUIRE(quick_load(true));
+            if(is_in_command_repetition())stop_command_repetition();
+            clear_input_state();
+            tick(10);
+        }
+        int x=800, y=i ? 476 : 335;
+        on_event_mouse_move(x,y);
+        tick(2);
+        on_event_mouse_press(MOUSE_LEFT,x,y);
+        on_event_mouse_release(MOUSE_LEFT,x,y);
+        tick(8);
+
+        REQUIRE(get_command_type()==(i?COMMAND_MESSAGE:COMMAND_SERIF));
+        tap();tick(9);
+        REQUIRE(get_command_type()==(i?COMMAND_SERIF:COMMAND_MESSAGE));
+    }
     REQUIRE(quick_load(false));
     if(is_in_command_repetition())stop_command_repetition();
     clear_input_state();
@@ -113,7 +138,7 @@ int main(void) {
     tick(10);
     REQUIRE(have_quick_save_data());
     end_session();
-    printf("PASS full Suika2: event loop, glyph, 2 scripts, %d blended frames, BGM %d + SE %d PCM samples, quick save + load, reboot\n",
+    printf("PASS full Suika2: event loop, glyph, 2 scripts, both branches, %d blended frames, BGM %d + SE %d PCM samples, quick save + load, reboot\n",
            fades,heard[BGM_STREAM],heard[SE_STREAM]);
     return 0;
 }

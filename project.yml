@@ -55,7 +55,7 @@ targets:
         CLANG_ENABLE_MODULES: YES
         CLANG_ENABLE_OBJC_ARC: YES
         ENABLE_USER_SCRIPT_SANDBOXING: NO
-        OTHER_LDFLAGS: "$(inherited) -L$(DERIVED_FILE_DIR) -lsuika"
+        OTHER_LDFLAGS: "$(inherited) -L$(DERIVED_FILE_DIR) -lsuika -lz"
         PRODUCT_BUNDLE_IDENTIFIER: app.linglaitao.zero0721
         SWIFT_OBJC_BRIDGING_HEADER: Native/S2Bridge.h
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

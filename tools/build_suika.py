@@ -50,7 +50,7 @@ def unpack(dst):
 def compile_slice(arch):
     work = out / ('suika-' + arch)
     work.mkdir(exist_ok=True)
-    signature = hashlib.sha256(Path(__file__).read_bytes() + (vendor/'SHA256SUMS').read_bytes()).hexdigest()
+    signature = hashlib.sha256((vendor/'SHA256SUMS').read_bytes() + unpack.__code__.co_code).hexdigest()
     marker = work/'prepared'
     if not marker.exists() or marker.read_text() != signature:
         unpack(work)
@@ -74,7 +74,9 @@ def compile_slice(arch):
         return sorted(str(p.relative_to(folder)) for p in folder.glob(pattern) if p.name not in exclude)
 
     z = work/'zlib-1.2.11'
-    add(z, glob(z,'*.c', ['example.c','minigzip.c']), [] if win else ['-DHAVE_UNISTD_H'])
+    # Apple's zlib avoids legacy zutil.h redefining fdopen on SDK 26.
+    if not apple:
+        add(z, glob(z,'*.c', ['example.c','minigzip.c']), [] if win else ['-DHAVE_UNISTD_H'])
     bz = work/'bzip2-1.0.6'
     add(bz,'blocksort.c huffman.c crctable.c randtable.c compress.c decompress.c bzlib.c'.split())
     brotli = work/'brotli-1.1.0/c'
@@ -108,8 +110,10 @@ def compile_slice(arch):
         add(sources,['apple/aunit.c'],includes + (['-DS2_TRACE'] if os.environ.get('CONFIGURATION') == 'Debug' else []))
     def build(pair):
         f, extra = pair
+        if apple:
+            extra = [item for item in extra if item != '-I'+str(z)]
         obj = work / (hashlib.sha256(str(f).encode()).hexdigest()[:10]+'-'+f.stem+'.o')
-        if not obj.exists() or obj.stat().st_mtime < max(marker.stat().st_mtime,f.stat().st_mtime,headers if sources in f.parents else 0):
+        if not obj.exists() or obj.stat().st_mtime < max(marker.stat().st_mtime,f.stat().st_mtime,headers if sources in f.parents else 0, Path(__file__).stat().st_mtime):
             subprocess.run(cc+flags+extra+['-c',str(f),'-o',str(obj)],check=True)
         return obj
     headers = max(h.stat().st_mtime for h in sources.rglob('*.h'))
@@ -119,7 +123,8 @@ def compile_slice(arch):
     archive = work / 'libsuika.a'
     if archive.exists():
         archive.unlink()
-    subprocess.run(ar+['rcs',archive.name]+[f.name for f in objects], cwd=work,check=True)
+    pack = ['xcrun','libtool','-static','-o',archive.name] if apple else ar+['rcs',archive.name]
+    subprocess.run(pack+[f.name for f in objects], cwd=work,check=True)
     return archive
 
 
