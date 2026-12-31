@@ -111,30 +111,6 @@ bool init_aunit(void)
 }
 
 /* オーディオユニットを作成する */
-    if(!create_audio_unit())
-        return false;
-
-    /* ミューテックスを初期化する */
-    pthread_mutex_init(&mutex, NULL);
-
-    /* ボリュームを設定する */
-    for (n = 0; n < MIXER_STREAMS; n++)
-        volume[n] = 1.0f;
-
-    /* 初期化済みとする */
-    isInitialized = true;
-
-    /* オーディオ再生を開始する */
-    ret = AudioOutputUnitStart(au) == noErr;
-    if (!ret)
-        log_api_error("AudioOutputUnitStart");
-    else
-        isPlaying = true;
-
-    return ret;
-}
-
-/* オーディオユニットを作成する */
 static bool create_audio_unit(void)
 {
     AudioComponentDescription cd;
@@ -312,7 +288,7 @@ static OSStatus callback(void *inRef,
 
     /* 再生バッファをひとまずゼロクリアする */
     if (!ioData || !ioData->mNumberBuffers || !ioData->mBuffers[0].mData ||
-        ioData->mBuffers[0].mDataByteSize < inNumberFrames * sizeof(uint32_t)) return kAudio_ParamError;
+        ioData->mBuffers[0].mDataByteSize < inNumberFrames * sizeof(uint32_t)) return (OSStatus)-50;
     atomic_fetch_add(&callbacks, 1);
     samplePtr = (uint32_t *)ioData->mBuffers[0].mData;
     memset(samplePtr, 0, sizeof(uint32_t) * inNumberFrames);
