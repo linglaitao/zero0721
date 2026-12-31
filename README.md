@@ -4,14 +4,14 @@
 
 零七二一是 iOS 17+ 的视觉小说游戏库。可以从「文件」导入游戏，也可以在「发现」搜索公开来源，下载有权使用的 ZIP。游戏库会标明作品能否启动。
 
-[build-16 未签名 IPA](https://github.com/linglaitao/zero0721/releases/download/build-16/Zero0721-unsigned.ipa) · [校验文件](https://github.com/linglaitao/zero0721/releases/download/build-16/SHA256SUMS) · [实测记录与截图](docs/验收.md)
+[build-18 未签名 IPA](https://github.com/linglaitao/zero0721/releases/download/build-18/Zero0721-unsigned.ipa) · [校验文件](https://github.com/linglaitao/zero0721/releases/download/build-18/SHA256SUMS) · [实测记录与截图](docs/验收.md)
 
 ## 第一次运行
 
-1. 在「发现」的 Suika2 分类打开《零点之后》，点「下载并自动导入」。也可把 [midnight.zip](https://raw.githubusercontent.com/linglaitao/zero0721/build-16/Catalog/midnight.zip) 从「文件」导入。作品独立托管，IPA 不预装游戏。
+1. 在「发现」的 Suika2 分类打开《零点之后》，点「下载并自动导入」。也可把 [midnight.zip](https://raw.githubusercontent.com/linglaitao/zero0721/build-18/Catalog/midnight.zip) 从「文件」导入。作品独立托管，IPA 不预装游戏。
 2. 下载完成后直接点「开始游戏」。进入天文台后先点存档，轻触画面进入黎明，点读档返回夜景。继续轻触可选方向。游戏库卡片、详情和横屏封面流显示累计前台游玩时长。
 3. 进入「设置」选择跟随系统、浅色或深色。长按游戏卡片或在详情点垃圾桶，确认后删除安装文件和记录。已有存档可选择保留。存档随安装副本编号保存，目前重新导入不会自动关联旧存档。
-4. 「发现」默认启用直链和磁力来源。搜索「千恋万花」「魔女的夜宴」，优先显示真红小站的压缩包版本。选择文件后加入后台下载，7z 和 RAR 在下载页点「存到文件」。这些作品的平台与 Suika2 不同，下载完成不代表能在 iOS 启动。登录、验证及提取码操作在原站进行。
+4. 「发现」默认启用直链和磁力来源。在「设置」开启未分级列表可以浏览更多平台目录。搜索「千恋万花」「魔女的夜宴」，优先显示真红小站的压缩包版本。选择文件后加入后台下载，7z 和 RAR 在下载页点「存到文件」。这些作品的平台与 Suika2 不同，下载完成不代表能在 iOS 启动。登录、验证及提取码操作在原站进行。
 
 ### 旧版升级
 
@@ -46,7 +46,7 @@ open Zero0721.xcodeproj
 | 作品运行 | Suika2 iOS 引擎负责图像、对话、动画、跨脚本、转场、音频与存档。支持带 conf/config.txt、txt/init.txt 的完整游戏目录及 data01.arc。Ink 作为轻量剧情核心，支持已编译 JSON 和部分标准 Web 导出包。 |
 | 格式识别 | Ren’Py、ONScripter、KiriKiri 仅识别格式。完整 Suika2 资源在启动时验证。它使用独立的脚本语言，不能直接运行 KAG 剧本。 |
 | 发现 | 项目 ZIP、真红小站直链、TouchGal 公开分享、GGBases 磁力与 Csze 近期种子。鲲需单独开启，仅提供搜索与作品资料。TouchGal 受站点验证限制，原站可在应用内打开，实站直链仍待验证。 |
-| 下载 | 后台 URLSession、进度、暂停续传、取消、CRC、可选 SHA-256、ZIP 自动解压入库。支持 Live Activity、灵动岛和下载后启动。无内置 BT、分卷、加密 ZIP、RAR 或 7z。|
+| 下载 | 后台 URLSession、进度、暂停续传、取消、CRC、可选 SHA-256、ZIP 自动解压入库。支持 Live Activity、灵动岛和下载后启动。7z、RAR 和分卷可下载后导出，未内置相应解压功能。BT 交给外部客户端，加密 ZIP 需先解密。|
 | 界面 | 四个标签页，三档外观，横屏封面流移植自 [ashishgogula/coverflow](https://github.com/ashishgogula/coverflow)。iOS 26 使用系统玻璃材质。|
 
 ## 代码位置
