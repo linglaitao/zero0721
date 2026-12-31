@@ -46,6 +46,8 @@ LOG(info, NO)
 LOG(warn, NO)
 LOG(error, YES)
 
+extern float s2_fade_fraction(void);
+
 @interface S2Viewport : UIView
 @property(nonatomic,strong) UIView *screen;
 @property(nonatomic,strong) AVPlayerLayer *movie;
@@ -75,6 +77,7 @@ LOG(error, YES)
     AVPlayer *_player;
     CFTimeInterval _lastFrame, _began;
     BOOL _opened, _audio, _initialized, _events, _paused, _saved, _loaded;
+    BOOL _captureFade;
     NSString *_audioCategory;
     AVAudioSessionCategoryOptions _audioOptions;
     NSString *_audioMode;
@@ -126,7 +129,9 @@ LOG(error, YES)
         if (!s2_surface) return [self fail:@"无法创建 Suika2 画布。"];
         clear_image_black(s2_surface);
     }
-    UIView *screen = _metal ?: [[UIView alloc] initWithFrame:CGRectZero];
+    UIImageView *screen = [[UIImageView alloc] initWithFrame:CGRectZero];
+    screen.userInteractionEnabled = YES;
+    screen.contentMode = UIViewContentModeScaleToFill;
     _host.screen = screen;
     [_host addSubview:screen];
     screen.isAccessibilityElement = YES;
@@ -159,9 +164,14 @@ LOG(error, YES)
     if (!on_event_init()) return [self fail:@"Suika2 初始化失败，请检查脚本、字库和图像。"];
     _initialized = YES;
     _opened = YES;
+#if DEBUG
+    _captureFade = [NSProcessInfo.processInfo.arguments containsObject:@"-UITests"];
+    if (_captureFade) [NSFileManager.defaultManager removeItemAtURL:
+        [[NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject URLByAppendingPathComponent:@"suika.png"] error:nil];
+#endif
     _began = _lastFrame = CACurrentMediaTime();
     _clock = [CADisplayLink displayLinkWithTarget:self selector:@selector(frame:)];
-    _clock.preferredFramesPerSecond = _metal ? 60 : 30;
+    _clock.preferredFramesPerSecond = 30;
     [_clock addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
     lastError = nil;
     NSLog(@"Suika2 on_event_init %dx%d %@",conf_window_width,conf_window_height,_metal ? @"Metal" : @"CPU");
@@ -182,25 +192,39 @@ LOG(error, YES)
     S2PumpSimulatorAudio((unsigned)(44100 * MIN(0.2,now-_lastFrame)), now-_began > 1);
     _lastFrame = now;
     BOOL running;
+    const void *pixels;
+    size_t stride;
     if (_metal) {
-        [_metal draw];
+        [_renderer drawInMTKView:_metal];
         running = !S2Finished();
+        pixels = _renderer.frameBytes;
+        stride = _renderer.rowBytes;
     } else {
         running = on_event_frame();
-        if (running && !_player) {
-            // This is the engine's composited BGRA framebuffer, including text and transitions.
-            size_t stride = (size_t)s2_surface->width * 4;
-            CFDataRef data = CFDataCreate(NULL,(const UInt8 *)s2_surface->pixels,stride*s2_surface->height);
-            CGDataProviderRef pixels = CGDataProviderCreateWithCFData(data);
-            CGColorSpaceRef rgb = CGColorSpaceCreateDeviceRGB();
-            CGImageRef frame = CGImageCreate(s2_surface->width,s2_surface->height,8,32,stride,rgb,
-                kCGBitmapByteOrder32Little|kCGImageAlphaNoneSkipFirst,pixels,NULL,true,kCGRenderingIntentDefault);
-            _host.screen.layer.contents = (__bridge id)frame;
-            CGImageRelease(frame);
-            CGColorSpaceRelease(rgb);
-            CGDataProviderRelease(pixels);
-            CFRelease(data);
+        pixels = s2_surface->pixels;
+        stride = (size_t)s2_surface->width * 4;
+    }
+    if (running && !_player && pixels) {
+        // Only transport the engine's final BGRA buffer. Background, transitions,
+        // text, sprites and choices have already been rendered by Suika2.
+        CFDataRef data = CFDataCreate(NULL,pixels,stride*conf_window_height);
+        CGDataProviderRef provider = CGDataProviderCreateWithCFData(data);
+        CGColorSpaceRef rgb = CGColorSpaceCreateDeviceRGB();
+        CGImageRef frame = CGImageCreate(conf_window_width,conf_window_height,8,32,stride,rgb,
+            kCGBitmapByteOrder32Little|kCGImageAlphaNoneSkipFirst,provider,NULL,true,kCGRenderingIntentDefault);
+        ((UIImageView *)_host.screen).image = [UIImage imageWithCGImage:frame];
+#if DEBUG
+        if (_captureFade && s2_fade_fraction() >= 0.40f && s2_fade_fraction() <= 0.65f &&
+            get_script_file_name() && strcmp(get_script_file_name(), "dawn.txt") == 0) {
+            NSURL *docs = [NSFileManager.defaultManager URLsForDirectory:NSDocumentDirectory inDomains:NSUserDomainMask].firstObject;
+            _captureFade = ![UIImagePNGRepresentation(((UIImageView *)_host.screen).image)
+                writeToURL:[docs URLByAppendingPathComponent:@"suika.png"] atomically:YES];
         }
+#endif
+        CGImageRelease(frame);
+        CGColorSpaceRelease(rgb);
+        CGDataProviderRelease(provider);
+        CFRelease(data);
     }
     if (!running) {
         [self suspendEngine:YES];
@@ -316,6 +340,7 @@ LOG(error, YES)
     cleanup_file();
     if (s2_surface) { destroy_image(s2_surface); s2_surface = NULL; }
     _metal.delegate = nil;
+    ((UIImageView *)_host.screen).image = nil;
     [_host.screen removeFromSuperview];
     _host.screen = nil;
     _metal = nil;

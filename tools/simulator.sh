@@ -47,7 +47,7 @@ for attempt in 1 2; do
   fi
   if [[ "$phase" != core ]]; then
     container=$(xcrun simctl get_app_container "$device" app.linglaitao.zero0721 data || true)
-    for ext in json wav; do
+    for ext in json wav png; do
       file="$container/Documents/suika.$ext"
       if [[ -f "$file" ]]; then
         cp "$file" "build/evidence/$tag-suika.$ext"
@@ -57,6 +57,7 @@ for attempt in 1 2; do
   if [[ "$rc" == 0 ]]; then
     if [[ "$phase" != core ]]; then
       python3 tools/verify_scene.py "build/evidence/$tag-suika"
+      python3 tools/verify_pixels.py "build/shots/$tag"
       test -n "$(find "build/shots/$tag" \( -iname '*.png' -o -iname '*.jpeg' -o -iname '*.jpg' -o -iname '*.heic' \) -print -quit)"
     fi
     exit 0

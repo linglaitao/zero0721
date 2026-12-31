@@ -17,6 +17,8 @@
 - (nonnull instancetype)initWithMetalKitView:(nonnull MTKView *)mtkView andController:(nonnull id<GameViewControllerProtocol>)controller;
 - (void)mtkView:(nonnull MTKView *)view drawableSizeWillChange:(CGSize)size;
 
+- (const void * _Nullable)frameBytes;
+- (size_t)rowBytes;
 @end
 
 void S2ResetRenderer(id<GameViewControllerProtocol> _Nullable controller);

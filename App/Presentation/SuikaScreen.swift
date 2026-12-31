@@ -69,11 +69,7 @@ struct SuikaScreen: View {
             feedback = ""
         }
         .onChange(of: phase) { _, next in update(next) }
-        .onDisappear {
-            account(false)
-            running = false
-            session.shutdown()
-        }
+        .onDisappear { stop() }
         .alert("Suika2", isPresented: Binding(get: { finish != nil }, set: { if !$0 { finish = nil } })) {
             Button("返回") { dismiss() }
         } message: { Text(finish ?? "") }
@@ -82,7 +78,10 @@ struct SuikaScreen: View {
     private func controls(wide: Bool) -> some View {
         let layout = wide ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
         return layout {
-            Button("退出", systemImage: "xmark") { dismiss() }
+            Button("退出", systemImage: "xmark") {
+                stop()
+                dismiss()
+            }
                 .floatingAction().accessibilityIdentifier("exit")
             Spacer()
             Button("快速存档", systemImage: "square.and.arrow.down") {
@@ -96,6 +95,12 @@ struct SuikaScreen: View {
         .labelStyle(.iconOnly)
         .padding(8)
         .frame(width: wide ? 68 : nil, height: wide ? nil : 64)
+    }
+
+    private func stop() {
+        account(false)
+        running = false
+        session.shutdown()
     }
 
     private func update(_ next: ScenePhase) {

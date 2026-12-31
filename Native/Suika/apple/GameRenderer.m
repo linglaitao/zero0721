@@ -40,7 +40,7 @@ static id<MTLRenderPipelineState> theRulePipelineState;
 static id<MTLRenderPipelineState> theMeltPipelineState;
 static id<MTLCommandBuffer> theCommandBuffer;
 static id<MTLRenderCommandEncoder> theRenderEncoder;
-static dispatch_semaphore_t in_flight_semaphore;
+static MTLRenderPassDescriptor *framePass;
 
 //
 // Forward declarations
@@ -64,11 +64,16 @@ static void drawPrimitives3D(float x1, float y1, float x2, float y2, float x3, f
 //
 
 @interface GameRenderer ()
+- (BOOL)completeFrame;
 @end
 
 @implementation GameRenderer
 {
     id<MTLCommandQueue> _commandQueue;
+    id<MTLTexture> _target;
+    id<MTLBuffer> _output;
+    size_t _pitch;
+    BOOL _available;
 }
 
 - (nonnull instancetype)initWithMetalKitView:(nonnull MTKView *)mtkView andController:(nonnull id<GameViewControllerProtocol>)controller {
@@ -177,53 +182,79 @@ static void drawPrimitives3D(float x1, float y1, float x2, float y2, float x3, f
     // Create a command queue.
     _commandQueue = [theDevice newCommandQueue];
 
-    in_flight_semaphore = dispatch_semaphore_create(1);
+    // Use one owned target for the complete Suika2 frame. UIKit can snapshot this
+    // same output during orientation changes without relying on a CAMetalDrawable.
+    MTLTextureDescriptor *target = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:mtkView.colorPixelFormat
+        width:conf_window_width height:conf_window_height mipmapped:NO];
+    target.storageMode = MTLStorageModePrivate;
+    target.usage = MTLTextureUsageRenderTarget;
+    _target = [theDevice newTextureWithDescriptor:target];
+    _pitch = ((size_t)conf_window_width * 4 + 255) & ~(size_t)255;
+    _output = [theDevice newBufferWithLength:_pitch * conf_window_height options:MTLResourceStorageModeShared];
+    if (!_target || !_output || !_commandQueue) return nil;
+    framePass = [MTLRenderPassDescriptor renderPassDescriptor];
+    framePass.colorAttachments[0].texture = _target;
+    framePass.colorAttachments[0].loadAction = MTLLoadActionClear;
+    framePass.colorAttachments[0].storeAction = MTLStoreActionStore;
 
+    // Verify the actual texture upload, shader, render pass and readback once,
+    // before on_event_init creates the game's textures. Never present this probe.
+    struct image *probe = create_image(4, 4);
+    if (!probe) return nil;
+    clear_image_color(probe, make_pixel(255, 34, 113, 192));
+    theCommandBuffer = [_commandQueue commandBuffer];
+    drawPrimitives(0, 0, conf_window_width, conf_window_height, probe, NULL,
+                   0, 0, 4, 4, 255, theNormalPipelineState);
+    BOOL rendered = [self completeFrame];
+    destroy_image(probe);
+    const uint8_t *center = (const uint8_t *)_output.contents +
+        _pitch * (conf_window_height / 2) + (conf_window_width / 2) * 4;
+    if (!rendered || abs(center[2]-34) > 3 || abs(center[1]-113) > 3 || abs(center[0]-192) > 3) {
+        NSLog(@"Suika2 Metal readback failed, using software rendering");
+        return nil;
+    }
     return self;
 }
 
 - (void)drawInMTKView:(nonnull MTKView *)view {
-    if (finished || view.currentRenderPassDescriptor == nil)
+    _available = NO;
+    if (finished) return;
+    if ([theViewController isVideoPlaying]) {
+        if (!runSuika2Frame()) finished = true;
         return;
-    if([theViewController isVideoPlaying]) {
-            if(!runSuika2Frame())
-                    finished = true;
-            return;
     }
-
-    // Create a command buffer.
     theCommandBuffer = [_commandQueue commandBuffer];
-    theCommandBuffer.label = @"MyCommand";
-
-    // Nil-ify the encoders.
+    theCommandBuffer.label = @"Suika2 stage";
     theRenderEncoder = nil;
+    if (!runSuika2Frame()) finished = true;
+    _available = [self completeFrame];
+}
 
-    dispatch_semaphore_wait(in_flight_semaphore, DISPATCH_TIME_FOREVER);
-    __block dispatch_semaphore_t block_sema = in_flight_semaphore;
-    [theCommandBuffer addCompletedHandler:^(id<MTLCommandBuffer> buffer) {
-         dispatch_semaphore_signal(block_sema);
-    }];
-
-    // Run a Suika2 frame event and do rendering.
-    if(!runSuika2Frame())
-        finished = true;
-
-    // End encodings.
-    if (theRenderEncoder != nil)
+- (BOOL)completeFrame {
+    BOOL drawn = theRenderEncoder != nil;
+    if (drawn) {
         [theRenderEncoder endEncoding];
-
-    // Schedule a rendering to the current drawable.
-    [theCommandBuffer presentDrawable:view.currentDrawable];
-
-    // Push the command buffer to the GPU.
+        id<MTLBlitCommandEncoder> copy = [theCommandBuffer blitCommandEncoder];
+        [copy copyFromTexture:_target sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0,0,0)
+                   sourceSize:MTLSizeMake(_target.width,_target.height,1)
+                     toBuffer:_output destinationOffset:0 destinationBytesPerRow:_pitch
+        destinationBytesPerImage:_pitch * _target.height];
+        [copy endEncoding];
+    }
     [theCommandBuffer commit];
-
-    // Synchronize.
     [theCommandBuffer waitUntilCompleted];
-
+    if (theCommandBuffer.status == MTLCommandBufferStatusError) {
+        NSLog(@"Suika2 Metal command failed: %@",theCommandBuffer.error);
+        drawn = NO;
+        finished = true;
+    }
     theCommandBuffer = nil;
     theRenderEncoder = nil;
+    return drawn;
 }
+
+- (const void *)frameBytes { return _available ? _output.contents : NULL; }
+- (size_t)rowBytes { return _pitch; }
 
 - (void)mtkView:(nonnull MTKView *)view drawableSizeWillChange:(CGSize)size {
 }
@@ -295,7 +326,7 @@ void S2ResetRenderer(id<GameViewControllerProtocol> controller)
     theRulePipelineState = theMeltPipelineState = nil;
     theCommandBuffer = nil;
     theRenderEncoder = nil;
-    in_flight_semaphore = nil;
+    framePass = nil;
     finished = false;
     blended = 0;
 }
@@ -438,29 +469,27 @@ static void drawPrimitives(int dst_left, int dst_top, int dst_width, int dst_hei
     vsIn[22] = (float)alpha / 255.0f;                        // Alpha (0.0 to 1.0)
     vsIn[23] = 0;                                            // Padding for a 64-bit boundary
 
-    // Upload textures if they are pending.
-
-
     // Draw two triangles.
     if (theRenderEncoder == nil) {
-        theMTKView.currentRenderPassDescriptor.colorAttachments[0].loadAction = MTLLoadActionClear;
-        theMTKView.currentRenderPassDescriptor.colorAttachments[0].storeAction = MTLStoreActionStore;
-        theMTKView.currentRenderPassDescriptor.colorAttachments[0].clearColor = conf_window_white ?
+        framePass.colorAttachments[0].loadAction = MTLLoadActionClear;
+        framePass.colorAttachments[0].storeAction = MTLStoreActionStore;
+        framePass.colorAttachments[0].clearColor = conf_window_white ?
             MTLClearColorMake(1.0, 1.0, 1.0, 1.0) :
             MTLClearColorMake(0.0, 0.0, 0.0, 1.0);
-        theRenderEncoder = [theCommandBuffer renderCommandEncoderWithDescriptor:theMTKView.currentRenderPassDescriptor];
+        theRenderEncoder = [theCommandBuffer renderCommandEncoderWithDescriptor:framePass];
         theRenderEncoder.label = @"MyRenderEncoder";
 
         MTLViewport viewport;
         viewport.originX = [theViewController screenOffset].x;
         viewport.originY = [theViewController screenOffset].y;
-        viewport.width = [theViewController screenSize].width;
-        viewport.height = [theViewController screenSize].height;
-        viewport.zfar = 0;
+        viewport.width = conf_window_width;
+        viewport.height = conf_window_height;
+        viewport.zfar = 1;
         viewport.znear = 0;
         [theRenderEncoder setViewport:viewport];
     }
     [theRenderEncoder setRenderPipelineState:pipeline];
+    if (!src_image->texture) notify_image_update(src_image);
     id<MTLTexture> tex1 = (__bridge id<MTLTexture> _Nullable)(src_image->texture);
     id<MTLTexture> tex2 = rule_image != NULL ? (__bridge id<MTLTexture> _Nullable)(rule_image->texture) : nil;
     [theRenderEncoder setVertexBytes:vsIn length:sizeof(vsIn) atIndex:GameVertexInputIndexVertices];
@@ -550,29 +579,27 @@ static void drawPrimitives3D(float x1, float y1,
     vsIn[22] = (float)alpha / 255.0f;               // Alpha (0.0 to 1.0)
     vsIn[23] = 0;                                   // Padding for a 64-bit boundary
 
-    // Upload textures if they are pending.
-
-
     // Draw two triangles.
     if (theRenderEncoder == nil) {
-        theMTKView.currentRenderPassDescriptor.colorAttachments[0].loadAction = MTLLoadActionClear;
-        theMTKView.currentRenderPassDescriptor.colorAttachments[0].storeAction = MTLStoreActionStore;
-        theMTKView.currentRenderPassDescriptor.colorAttachments[0].clearColor = conf_window_white ?
+        framePass.colorAttachments[0].loadAction = MTLLoadActionClear;
+        framePass.colorAttachments[0].storeAction = MTLStoreActionStore;
+        framePass.colorAttachments[0].clearColor = conf_window_white ?
             MTLClearColorMake(1.0, 1.0, 1.0, 1.0) :
             MTLClearColorMake(0.0, 0.0, 0.0, 1.0);
-        theRenderEncoder = [theCommandBuffer renderCommandEncoderWithDescriptor:theMTKView.currentRenderPassDescriptor];
+        theRenderEncoder = [theCommandBuffer renderCommandEncoderWithDescriptor:framePass];
         theRenderEncoder.label = @"MyRenderEncoder";
 
         MTLViewport viewport;
         viewport.originX = [theViewController screenOffset].x;
         viewport.originY = [theViewController screenOffset].y;
-        viewport.width = [theViewController screenSize].width;
-        viewport.height = [theViewController screenSize].height;
-        viewport.zfar = 0;
+        viewport.width = conf_window_width;
+        viewport.height = conf_window_height;
+        viewport.zfar = 1;
         viewport.znear = 0;
         [theRenderEncoder setViewport:viewport];
     }
     [theRenderEncoder setRenderPipelineState:pipeline];
+    if (!src_image->texture) notify_image_update(src_image);
     id<MTLTexture> tex1 = (__bridge id<MTLTexture> _Nullable)(src_image->texture);
     id<MTLTexture> tex2 = rule_image != NULL ? (__bridge id<MTLTexture> _Nullable)(rule_image->texture) : nil;
     [theRenderEncoder setVertexBytes:vsIn length:sizeof(vsIn) atIndex:GameVertexInputIndexVertices];

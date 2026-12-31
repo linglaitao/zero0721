@@ -150,8 +150,12 @@ struct LibraryScreen: View {
                 .frame(maxWidth: 980)
             }
             .searchable(text: $search, prompt: "名称或开发者")
-            .onAppear {
-                if let id = library.selected { proxy.scrollTo(id, anchor: .center) }
+            .task {
+                // A single card is visible without scrolling. Avoid issuing a synchronous
+                // scroll while the tab and its searchable navigation bar are mounting.
+                guard visible.count > 1, let id = library.selected else { return }
+                await Task.yield()
+                if !Task.isCancelled { proxy.scrollTo(id, anchor: .center) }
             }
         }
     }

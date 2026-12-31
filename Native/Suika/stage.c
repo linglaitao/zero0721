@@ -206,6 +206,9 @@ static int fade_method;
 /* FI/FOフェードの進捗 */
 static float fi_fo_fade_progress;
 
+/* iOS integration test captures the same composited frame as the viewport. */
+float s2_fade_fraction(void) { return fi_fo_fade_progress; }
+
 /* shake用の画面表示オフセット */
 static int shake_offset_x;
 static int shake_offset_y;
