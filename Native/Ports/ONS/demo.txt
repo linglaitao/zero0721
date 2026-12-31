@@ -1,0 +1,18 @@
+*define
+caption "Zero After Midnight"
+rmenu "Save",save,"Load",load,"Back",lookback
+game
+
+*start
+bg "bg/night.jpg",1
+dwave 0,"se/contact.ogg"
+click
+select "Dawn",*dawn,"Stay",*stay
+*dawn
+bg "bg/dawn.jpg",1
+click
+goto *start
+*stay
+bg black,1
+click
+goto *start

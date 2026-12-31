@@ -6,14 +6,15 @@ permissions:
   contents: read
 jobs:
   krkr:
-    runs-on: macos-15
+    if: contains(github.event.head_commit.message, '[kr]')
+    runs-on: macos-15-intel
     timeout-minutes: 160
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with:
           path: ~/.cache/zero-ports
-          key: krkr-ios-arm64-v1
+          key: krkr-ios-intel-v1
       - run: bash tools/lab/report.sh bash tools/lab/krkr.sh
       - if: always()
         uses: actions/upload-artifact@v4
@@ -21,7 +22,8 @@ jobs:
           name: krkr
           path: build/lab
   renios:
-    runs-on: macos-15
+    if: contains(github.event.head_commit.message, '[ren]')
+    runs-on: macos-15-intel
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
@@ -41,10 +43,27 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: build/aether/.devtools/renpy
-          key: renios-853-arm64-v1
+          key: renios-853-intel-v1
       - run: bash tools/lab/report.sh bash tools/lab/renios.sh
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: renios
+          path: build/lab
+
+  ons:
+    if: contains(github.event.head_commit.message, '[ons]')
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zero-ports
+          key: onsyuri-ios-intel-v1
+      - run: bash tools/lab/report.sh bash tools/lab/ons.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ons
           path: build/lab

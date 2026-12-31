@@ -30,6 +30,6 @@ PY
 sed -i '' 's/KAGParser\.dll/KAGParserEx.dll/g' ../krkrz_dev/script/KAG3/data/startup.tjs
 make configure SDK=simulator CONFIG=Release
 echo "CHECK configured KiriKiri Z with static SDL3 and plugins"
-xcodebuild -project build/ios/simulator-arm64/krkrz_ios.xcodeproj -target krkrz -configuration Release -sdk iphonesimulator -arch arm64 CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project build/ios/simulator-$(uname -m)/krkrz_ios.xcodeproj -target krkrz -configuration Release -sdk iphonesimulator -arch "$(uname -m)" CODE_SIGNING_ALLOWED=NO build
 echo "CHECK KiriKiri Z simulator linked"
 bash "$root/tools/lab/launch.sh" "$(find "$PWD/build" -name 'krkrz.app' -type d | head -1)" "$root/build/lab"
