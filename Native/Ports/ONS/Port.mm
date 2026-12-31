@@ -35,6 +35,10 @@ using namespace aetherkiri::onscripter;
     if (![fm fileExistsAtPath:localFont]) localFont = [_root stringByAppendingPathComponent:@"default.TTF"];
     if ([fm fileExistsAtPath:localFont]) _engine->set_option("default_font", localFont.UTF8String);
     else if (_font.length) _engine->set_option("default_font", _font.UTF8String);
+    // Most original ONS scripts are Shift-JIS; Chinese ports can specify --enc:gbk in ons_args.
+    NSString *argsText = [NSString stringWithContentsOfFile:[_root stringByAppendingPathComponent:@"ons_args"]
+                                                   encoding:NSUTF8StringEncoding error:nil] ?: @"";
+    if (![argsText containsString:@"--enc:"]) _engine->set_option("onscripter_encoding", "sjis");
     if (!_engine->open_game(_root.UTF8String)) { [self failed]; return; }
     _display = [CADisplayLink displayLinkWithTarget:self selector:@selector(frame:)];
     [_display addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
@@ -46,6 +50,7 @@ using namespace aetherkiri::onscripter;
     UILabel *label = [[UILabel alloc] initWithFrame:CGRectInset(self.view.bounds,24,20)];
     label.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     label.numberOfLines = 0; label.textColor = UIColor.whiteColor;
+    label.accessibilityIdentifier = @"native-error";
     label.text = [@"ONScripter 无法启动，请检查脚本、字体和游戏资源。\n" stringByAppendingString:reason];
     [self.view addSubview:label];
 }
