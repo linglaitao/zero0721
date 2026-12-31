@@ -1,0 +1,50 @@
+name: Runtime qualification
+on:
+  push:
+    branches: [engine-lab/ios21]
+permissions:
+  contents: read
+jobs:
+  krkr:
+    runs-on: macos-15
+    timeout-minutes: 160
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/zero-ports
+          key: krkr-ios-arm64-v1
+      - run: bash tools/lab/report.sh bash tools/lab/krkr.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: krkr
+          path: build/lab
+  renios:
+    runs-on: macos-15
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: AetherKiri/Aether
+          ref: 44ebced651f8d83e7e6de7eae3041582b52bf80f
+          path: build/aether
+          persist-credentials: false
+          sparse-checkout: |
+            tools
+            bridge/renpy_runtime
+            bridge/godot_extension/src
+            tests/renpy_mobile
+            tests/fixtures/renpy_host
+            apps/godot_app/renpy_runtime
+      - uses: actions/cache@v4
+        with:
+          path: build/aether/.devtools/renpy
+          key: renios-853-arm64-v1
+      - run: bash tools/lab/report.sh bash tools/lab/renios.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: renios
+          path: build/lab
