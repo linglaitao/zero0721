@@ -19,6 +19,8 @@ jobs:
           python-version: "3.12"
       - run: python3 -m pip install -r tools/requirements.txt
       - run: python3 tools/preflight.py
+      - name: Install host compression headers
+        run: sudo apt-get update -qq && sudo apt-get install -y libbz2-dev zlib1g-dev
       - name: Build and exercise archive readers
         run: bash tools/report.sh -c 'python3 tools/build_archive.py'
       - name: Run Suika2 native core tests
