@@ -30,7 +30,11 @@ using namespace aetherkiri::onscripter;
     NSString *cache = [NSTemporaryDirectory() stringByAppendingPathComponent:@"ons"];
     [NSFileManager.defaultManager createDirectoryAtPath:cache withIntermediateDirectories:YES attributes:nil error:nil];
     if (!_engine->initialize(_save.UTF8String, cache.UTF8String)) { [self failed]; return; }
-    if (_font.length) _engine->set_option("default_font", _font.UTF8String);
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *localFont = [_root stringByAppendingPathComponent:@"default.ttf"];
+    if (![fm fileExistsAtPath:localFont]) localFont = [_root stringByAppendingPathComponent:@"default.TTF"];
+    if ([fm fileExistsAtPath:localFont]) _engine->set_option("default_font", localFont.UTF8String);
+    else if (_font.length) _engine->set_option("default_font", _font.UTF8String);
     if (!_engine->open_game(_root.UTF8String)) { [self failed]; return; }
     _display = [CADisplayLink displayLinkWithTarget:self selector:@selector(frame:)];
     [_display addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
@@ -81,6 +85,21 @@ using namespace aetherkiri::onscripter;
 - (void)rightClick {
     if (!_engine) return;
     for (int t : {1,3}) _engine->send_pointer_event(t,0,_size.width/2,_size.height/2,0,0,1,0);
+}
+- (void)sendKey:(NSString *)key {
+    if (!_engine) return;
+    static NSDictionary<NSString *, NSNumber *> *map;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        map = @{@"esc":@0x1b, @"return":@0x0d, @"enter":@0x0d, @"space":@0x20, @"tab":@0x09,
+                @"up":@0x26, @"down":@0x28, @"left":@0x25, @"right":@0x27,
+                @"f1":@0x70, @"f5":@0x74, @"f9":@0x78, @"f12":@0x7b};
+    });
+    NSNumber *code = map[key.lowercaseString];
+    if (!code) return;
+    int vk = code.intValue;
+    _engine->send_key_event(true, vk, 0, 0);
+    _engine->send_key_event(false, vk, 0, 0);
 }
 - (void)pause:(NSNotification *)note { if (_engine) _engine->pause(); }
 - (void)resume:(NSNotification *)note { if (_engine) _engine->resume(); }

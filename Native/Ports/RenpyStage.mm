@@ -84,7 +84,7 @@
         [self failed:[state[@"error"] description]];
     } else if ([state[@"phase"] isEqual:@"exited"]) {
         [self stop];
-        [self dismissViewControllerAnimated:YES completion:nil];
+        [ZRStage exitController:self];
     }
 }
 - (void)send:(NSDictionary *)event {

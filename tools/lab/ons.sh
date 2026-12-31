@@ -34,6 +34,12 @@ mkdir -p "$dest/Frameworks" "$dest/PortAssets"
 ditto "$PWD/$sdk/ZeroONS.framework" "$dest/Frameworks/ZeroONS.framework"
 cp aether/packages/AetherONScripterYuri/LICENSE "$dest/PortAssets/OnscripterYuri.txt"
 cp aether/LICENSE "$dest/PortAssets/Aether-GPL.txt"
+python3 - "$root/Catalog/midnight.zip" "$dest/PortAssets" <<'PY'
+import sys, zipfile, pathlib
+with zipfile.ZipFile(sys.argv[1]) as z:
+    pathlib.Path(sys.argv[2], "OnsFont.ttf").write_bytes(z.read("font/midnight.ttf"))
+    pathlib.Path(sys.argv[2], "OnsFont-OFL.txt").write_bytes(z.read("font/OFL.txt"))
+PY
 echo 'CHECK ONScripterYuri runtime linked'
 if [[ "$sdk" == iphonesimulator ]]; then
   app="$PWD/$sdk/ZeroONSTest.app"

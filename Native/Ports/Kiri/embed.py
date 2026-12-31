@@ -13,8 +13,8 @@ def replace(file, old, new):
 replace("CMakeLists.txt", "add_executable(${EXENAME} MACOSX_BUNDLE", "add_library(${EXENAME} STATIC")
 replace("CMakeLists.txt", "if(COMMAND krkrz_platform_target_hook)", "if(FALSE)")
 replace("sdl3/environ/main.cpp", "#define SDL_MAIN_USE_CALLBACKS", "#define SDL_MAIN_NOIMPL\n#define SDL_MAIN_USE_CALLBACKS")
-replace("sdl3/environ/stdapp.cpp", """\t\tcheckLastDelimiter(projectPath, delimiter);
-\t} else {""", """\t\tif (std::filesystem::is_regular_file(p)) projectPath += ">";
+replace("sdl3/environ/stdapp.cpp", """		checkLastDelimiter(projectPath, delimiter);
+	} else {""", """		if (std::filesystem::is_regular_file(p)) projectPath += ">";
         else checkLastDelimiter(projectPath, delimiter);
     } else {""")
 replace("sdl3/environ/app.cpp", '_DataPath = TJS_W("user://./");',
@@ -24,8 +24,9 @@ replace("sdl3/environ/app.cpp", '_DataPath = TJS_W("user://./");',
         _DataPath = TJS_W("user://./");''')
 with (core / 'CMakeLists.txt').open("a") as out:
     out.write("""
-add_library(ZeroKiri SHARED "${ZERO_KIRI_PORT}/Port.mm")
-target_compile_options(ZeroKiri PRIVATE -fobjc-arc)
+add_library(ZeroKiri SHARED "${ZERO_KIRI_PORT}/Port.mm" "${ZERO_KIRI_PORT}/Compat.cpp")
+set_source_files_properties("${ZERO_KIRI_PORT}/Port.mm" PROPERTIES COMPILE_OPTIONS -fobjc-arc)
+target_include_directories(ZeroKiri PRIVATE ${KRKRZ_INC} ${KRKRZ_INC_GENERIC})
 target_link_libraries(ZeroKiri PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,krkrz>" SDL3::SDL3 "-framework UIKit" "-framework QuartzCore")
 set_target_properties(ZeroKiri PROPERTIES FRAMEWORK TRUE MACOSX_FRAMEWORK_IDENTIFIER app.linglaitao.zero0721.krkr
     INSTALL_NAME_DIR "@rpath" BUILD_WITH_INSTALL_NAME_DIR YES XCODE_ATTRIBUTE_GENERATE_INFOPLIST_FILE YES)

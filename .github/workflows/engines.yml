@@ -1,51 +1,70 @@
 name: Runtime qualification
 on:
   push:
-    branches: [engine-lab/ios21]
+    branches: [engine-integration, engine-lab/ios21]
+    paths:
+      - "Native/Ports/**"
+      - "tools/lab/krkr.sh"
+      - "tools/lab/ons.sh"
+      - "tools/lab/renios.sh"
+      - "tools/lab/package.sh"
+      - "tools/lab/launch.sh"
+      - "tools/lab/report.sh"
+      - ".github/workflows/engines.yml"
+  workflow_dispatch:
+    inputs:
+      publish_tag:
+        description: "Release tag that receives prebuilt port bundles"
+        required: false
+        default: "engines-v1"
+
 permissions:
   contents: read
+
 jobs:
   krkr:
-    if: contains(github.event.head_commit.message, '[kr]')
-    runs-on: macos-15
+    runs-on: macos-15-intel
     strategy:
       fail-fast: false
       matrix:
         target: [device, simulator]
-    timeout-minutes: 165
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
         with:
           path: ~/.cache/zero-ports
-          key: krkr-ios-${{ matrix.target }}-v2-${{ github.run_id }}
-          restore-keys: krkr-ios-${{ matrix.target }}-v2-
+          key: krkr-ios-${{ matrix.target }}-v3-${{ github.run_id }}
+          restore-keys: |
+            krkr-ios-${{ matrix.target }}-v3-
+            krkr-ios-${{ matrix.target }}-v2-
       - run: bash tools/lab/report.sh bash tools/lab/krkr.sh ${{ matrix.target }}
       - run: bash tools/lab/report.sh bash tools/lab/package.sh krkr ${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
           name: port-krkr-${{ matrix.target }}
           path: build/krkr-*.tar.gz
-          retention-days: 10
+          retention-days: 14
           if-no-files-found: error
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: evidence-krkr-${{ matrix.target }}
           path: build/lab
+          retention-days: 14
       - if: always()
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/zero-ports
-          key: krkr-ios-${{ matrix.target }}-v2-${{ github.run_id }}
+          key: krkr-ios-${{ matrix.target }}-v3-${{ github.run_id }}
+
   renios:
-    if: contains(github.event.head_commit.message, '[ren]')
-    runs-on: macos-15
+    runs-on: macos-15-intel
     strategy:
       fail-fast: false
       matrix:
         target: [device, simulator]
-    timeout-minutes: 55
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -64,51 +83,83 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: build/aether/.devtools/renpy
-          key: renios-853-arm64-v2
+          key: renios-853-${{ matrix.target }}-v3
       - run: bash tools/lab/report.sh bash tools/lab/renios.sh ${{ matrix.target }}
       - run: bash tools/lab/package.sh renios ${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
           name: port-renios-${{ matrix.target }}
           path: build/renios-*.tar.gz
-          retention-days: 10
+          retention-days: 14
           if-no-files-found: error
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: evidence-renios-${{ matrix.target }}
           path: build/lab
+          retention-days: 14
 
   ons:
-    if: contains(github.event.head_commit.message, '[ons]')
-    runs-on: macos-15
+    runs-on: macos-15-intel
     strategy:
       fail-fast: false
       matrix:
         target: [device, simulator]
-    timeout-minutes: 165
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
         with:
           path: ~/.cache/zero-ports
-          key: ons-ios-${{ matrix.target }}-v2-${{ github.run_id }}
-          restore-keys: ons-ios-${{ matrix.target }}-v2-
+          key: ons-ios-${{ matrix.target }}-v3-${{ github.run_id }}
+          restore-keys: |
+            ons-ios-${{ matrix.target }}-v3-
+            ons-ios-${{ matrix.target }}-v2-
       - run: bash tools/lab/report.sh bash tools/lab/ons.sh ${{ matrix.target }}
       - run: bash tools/lab/report.sh bash tools/lab/package.sh ons ${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
           name: port-ons-${{ matrix.target }}
           path: build/ons-*.tar.gz
-          retention-days: 10
+          retention-days: 14
           if-no-files-found: error
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: evidence-ons-${{ matrix.target }}
           path: build/lab
+          retention-days: 14
       - if: always()
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/zero-ports
-          key: ons-ios-${{ matrix.target }}-v2-${{ github.run_id }}
+          key: ons-ios-${{ matrix.target }}-v3-${{ github.run_id }}
+
+  publish:
+    needs: [krkr, renios, ons]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: port-*
+          merge-multiple: true
+          path: dist
+      - name: Publish prebuilt engine bundles and SHA-256 manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.publish_tag || 'engines-v1' }}
+        run: |
+          set -euo pipefail
+          cd dist
+          ls -lh
+          for name in krkr renios ons; do
+            for target in device simulator; do test -s "$name-$target.tar.gz"; done
+          done
+          sha256sum *.tar.gz > SHA256SUMS
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --title "零七二一 引擎运行库预编译包 ($TAG)" \
+              --notes "KiriKiri Z / Renios 8.5.3 / ONScripterYuri prebuilt device (arm64) and simulator (x86_64) bundles. Unsigned; re-signed when embedding into Zero0721." .
+          fi
+          gh release upload "$TAG" --clobber *.tar.gz SHA256SUMS

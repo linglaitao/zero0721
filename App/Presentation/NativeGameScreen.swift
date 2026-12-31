@@ -83,6 +83,7 @@ struct NativeGameScreen: View {
             guard let controller = ZRStage.open(port.rawValue, root: root.path, saves: game.saveURL.path) else {
                 throw AppIssue("无法加载\(port.title)。请检查应用签名是否包含引擎框架。")
             }
+            ZRStage.setExitHandler({ dismiss() }, for: controller)
             started = true
             stage = controller
             game.lastPlayed = .now

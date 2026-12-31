@@ -1,9 +1,12 @@
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
+#import "../Stage.h"
 #define SDL_MAIN_NOIMPL
 #define SDL_MAIN_USE_CALLBACKS
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+
+extern "C" void ZRKrkrPrepareCompatibility();
 
 // UIKit owns the run loop. The engine retains its SDL3 renderer, event handlers,
 // audio callback, TJS VM, storage and statically registered plugins.
@@ -26,24 +29,40 @@ __attribute__((visibility("default")))
     }
     return self;
 }
+- (void)seedFonts {
+    // The generic/SDL engine returns an empty OS font list on iOS. Seed the Noto CJK
+    // fonts.json registry into the project's data folder unless the game ships its own.
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *bundled = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"PortAssets/KiriFonts"];
+    for (NSString *item in @[@"fonts.json", @"fonts"]) {
+        NSString *src = [bundled stringByAppendingPathComponent:item];
+        NSString *dst = [_root stringByAppendingPathComponent:item];
+        if ([fm fileExistsAtPath:src] && ![fm fileExistsAtPath:dst]) {
+            [fm copyItemAtPath:src toPath:dst error:nil];
+        }
+    }
+}
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
     if (_started) return;
     _started = YES;
     _host = self.view.window;
+    [self seedFonts];
+    ZRKrkrPrepareCompatibility();
     SDL_SetMainReady();
     char *args[] = {(char *)NSBundle.mainBundle.executablePath.fileSystemRepresentation, (char *)_root.fileSystemRepresentation,
-        (char *)_data.UTF8String, (char *)_name.UTF8String, nullptr};
-    SDL_AppResult status = SDL_AppInit(&_state,4,args);
+        (char *)_data.UTF8String, (char *)_name.UTF8String, (char *)"-deffont=Noto Sans JP", nullptr};
+    SDL_AppResult status = SDL_AppInit(&_state,5,args);
     _running = YES;
     if (status != SDL_APP_CONTINUE) { [self fail]; return; }
     _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(render:)];
     [_link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
 }
-- (UIButton *)button:(NSString *)symbol title:(NSString *)title action:(SEL)action {
+- (UIButton *)button:(NSString *)symbol title:(NSString *)title ident:(NSString *)ident action:(SEL)action {
     UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
     [button setImage:[UIImage systemImageNamed:symbol] forState:UIControlStateNormal];
     button.accessibilityLabel = title;
+    button.accessibilityIdentifier = ident;
     button.tintColor = UIColor.whiteColor;
     button.backgroundColor = [UIColor colorWithWhite:0 alpha:0.52];
     button.layer.cornerRadius = 22;
@@ -62,8 +81,8 @@ __attribute__((visibility("default")))
         if (window.windowScene != _host.windowScene) window.windowScene = _host.windowScene;
         [window makeKeyAndVisible];
         _controls = [[UIStackView alloc] initWithArrangedSubviews:@[
-            [self button:@"xmark" title:@"退出" action:@selector(closeGame)],
-            [self button:@"ellipsis" title:@"游戏菜单" action:@selector(rightClick)]]];
+            [self button:@"xmark" title:@"退出" ident:@"krkr-exit" action:@selector(closeGame)],
+            [self button:@"ellipsis" title:@"游戏菜单" ident:@"krkr-menu" action:@selector(rightClick)]]];
         _controls.spacing = 8; _controls.translatesAutoresizingMaskIntoConstraints = NO;
         [window addSubview:_controls];
         [NSLayoutConstraint activateConstraints:@[
@@ -88,13 +107,22 @@ __attribute__((visibility("default")))
 - (void)rightClick {
     SDL_Window *window = SDL_GetMouseFocus();
     if (!window) window = SDL_GetKeyboardFocus();
+    if (!window) {
+        int count = 0;
+        SDL_Window **windows = SDL_GetWindows(&count);
+        if (windows && count) window = windows[0];
+        SDL_free(windows);
+    }
     if (!window) return;
+    int w = 0, h = 0;
+    SDL_GetWindowSize(window, &w, &h);
     for (int i=0; i<2; i++) {
         SDL_Event e = {};
         e.type = i ? SDL_EVENT_MOUSE_BUTTON_UP : SDL_EVENT_MOUSE_BUTTON_DOWN;
         e.button.windowID = SDL_GetWindowID(window);
+        e.button.x = w > 0 ? w * 0.5f : 200;
+        e.button.y = h > 0 ? h * 0.5f : 200;
         e.button.button = SDL_BUTTON_RIGHT; e.button.down = !i;
-        SDL_GetMouseState(&e.button.x, &e.button.y);
         SDL_PushEvent(&e);
     }
 }
@@ -110,7 +138,7 @@ __attribute__((visibility("default")))
 }
 - (void)closeGame {
     [self stop];
-    [self dismissViewControllerAnimated:YES completion:nil];
+    [ZRStage exitController:self];
 }
 - (void)fail {
     NSString *reason = [NSString stringWithUTF8String:SDL_GetError()];

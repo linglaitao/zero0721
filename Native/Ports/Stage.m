@@ -1,4 +1,7 @@
 #import "Stage.h"
+#import <objc/runtime.h>
+
+static const void *ZRStageExitKey = &ZRStageExitKey;
 
 @implementation ZRStage
 + (UIViewController *)open:(NSString *)port root:(NSString *)root saves:(NSString *)saves {
@@ -14,8 +17,20 @@
     Class type = NSClassFromString(name);
     if (![type isSubclassOfClass:UIViewController.class] || ![type instancesRespondToSelector:@selector(initWithRoot:saves:font:)]) return nil;
     NSString *font = [app.bundlePath stringByAppendingPathComponent:@"PortAssets/font.ttf"];
+    if ([port isEqual:@"ZeroONS"]) {
+        NSString *onsFont = [app.bundlePath stringByAppendingPathComponent:@"PortAssets/OnsFont.ttf"];
+        if ([NSFileManager.defaultManager fileExistsAtPath:onsFont]) font = onsFont;
+    }
     UIViewController<ZRController> *controller = [(id<ZRController>)[type alloc] initWithRoot:root saves:saves font:font];
     return controller;
+}
++ (void)setExitHandler:(void (^)(void))handler forController:(UIViewController *)controller {
+    objc_setAssociatedObject(controller, ZRStageExitKey, handler, OBJC_ASSOCIATION_COPY_NONATOMIC);
+}
++ (void)exitController:(UIViewController *)controller {
+    void (^handler)(void) = objc_getAssociatedObject(controller, ZRStageExitKey);
+    if (handler) handler();
+    else [controller dismissViewControllerAnimated:YES completion:nil];
 }
 + (void)command:(NSString *)command controller:(UIViewController *)controller {
     id<ZRController> stage = (id<ZRController>)controller;
