@@ -1,5 +1,6 @@
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
+#import <objc/message.h>
 #import "../Stage.h"
 #define SDL_MAIN_NOIMPL
 #define SDL_MAIN_USE_CALLBACKS
@@ -169,7 +170,14 @@ __attribute__((visibility("default")))
 }
 - (void)closeGame {
     [self stop];
-    [ZRStage exitController:self];
+    // ZRStage lives in the host executable, not in this framework; resolve it at runtime.
+    Class stage = NSClassFromString(@"ZRStage");
+    SEL exitSel = NSSelectorFromString(@"exitController:");
+    if (stage && [stage respondsToSelector:exitSel]) {
+        ((void (*)(id, SEL, id))objc_msgSend)(stage, exitSel, self);
+    } else {
+        [self dismissViewControllerAnimated:YES completion:nil];
+    }
 }
 - (void)fail {
     NSString *reason = [NSString stringWithUTF8String:SDL_GetError()];
