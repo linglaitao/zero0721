@@ -24,3 +24,17 @@ xcrun clang -target arm64-apple-ios17.0 -isysroot "$sdk" -fmodules -fobjc-arc -D
 xcrun clang -target arm64-apple-ios17.0 -isysroot "$sdk" -std=gnu11 -DS2_TRACE \
   -fsyntax-only Native/Suika/apple/aunit.c
 xcodegen generate
+# Resolve Swift packages once into a shared workspace directory and reuse the
+# checkout in ipa.sh and simulator.sh. GitHub clone hiccups get bounded retries.
+git config --global http.version HTTP/1.1
+for attempt in 1 2 3 4; do
+  if xcodebuild -project Zero0721.xcodeproj -scheme Zero0721 \
+      -clonedSourcePackagesDirPath "$PWD/build/SourcePackages" -resolvePackageDependencies; then
+    break
+  fi
+  if [[ "$attempt" == 4 ]]; then
+    echo "Package resolution failed after 4 attempts" >&2
+    exit 1
+  fi
+  sleep $((attempt * 10))
+done

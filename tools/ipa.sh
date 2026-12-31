@@ -3,6 +3,7 @@ set -euo pipefail
 build=${GITHUB_RUN_NUMBER:-1}
 xcodebuild -project Zero0721.xcodeproj -scheme Zero0721 -sdk iphoneos \
   -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/device \
+  -clonedSourcePackagesDirPath "$PWD/build/SourcePackages" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CURRENT_PROJECT_VERSION="$build" clean build
 app=build/device/Build/Products/Release-iphoneos/Zero0721.app
 test -x "$app/Zero0721"
