@@ -72,7 +72,7 @@ using namespace aetherkiri::onscripter;
     if (scale <= 0) return;
     CGFloat x = (p.x - v.width/2)/scale + _size.width/2;
     CGFloat y = (p.y - v.height/2)/scale + _size.height/2;
-    _engine->send_pointer_event(type,0,MAX(0,MIN(_size.width-1,x)),MAX(0,MIN(_size.height-1,y)),0,0,1,0);
+    _engine->send_pointer_event(type,0,MAX(0,MIN(_size.width-1,x)),MAX(0,MIN(_size.height-1,y)),0,0,0,0);
 }
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event { [self send:touches.anyObject type:1]; }
 - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event { [self send:touches.anyObject type:2]; }
@@ -80,7 +80,7 @@ using namespace aetherkiri::onscripter;
 - (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event { [self send:touches.anyObject type:3]; }
 - (void)rightClick {
     if (!_engine) return;
-    for (int t : {1,3}) _engine->send_pointer_event(t,0,_size.width/2,_size.height/2,0,0,2,0);
+    for (int t : {1,3}) _engine->send_pointer_event(t,0,_size.width/2,_size.height/2,0,0,1,0);
 }
 - (void)pause:(NSNotification *)note { if (_engine) _engine->pause(); }
 - (void)resume:(NSNotification *)note { if (_engine) _engine->resume(); }

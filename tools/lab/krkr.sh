@@ -29,8 +29,33 @@ d['assetPack']['sources'][0]['from']='${KRKRZ_BASE}/krkrz_dev/script/KAG3/data'
 json.dump(d,open(p,'w'))
 PY
 python3 "$root/Native/Ports/Kiri/sample.py" ../krkrz_dev/script/KAG3
-make configure SDK=simulator CONFIG=Release
-echo "CHECK configured KiriKiri Z with static SDL3 and plugins"
-xcodebuild -project build/ios/simulator-$(uname -m)/krkrz_ios.xcodeproj -target krkrz -configuration Release -sdk iphonesimulator -arch "$(uname -m)" CODE_SIGNING_ALLOWED=NO build
-echo "CHECK KiriKiri Z simulator linked"
-bash "$root/tools/lab/launch.sh" "$(find "$PWD/build" -name 'krkrz.app' -type d | head -1)" "$root/build/lab"
+sdk=iphonesimulator
+platform=simulator
+arch=$(uname -m)
+if [[ "${1:-}" == device ]]; then sdk=iphoneos; platform=device; arch=arm64; fi
+out="build/ios/$platform-$arch"
+export CMAKE_POLICY_VERSION_MINIMUM=3.5
+flags="-DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DZERO_KIRI_PORT=$root/Native/Ports/Kiri"
+compile() {
+  make configure SDK="$platform" CONFIG=Release CMAKEOPT="$flags"
+  echo "CHECK configured KiriKiri Z with static SDL3 and plugins"
+  xcodebuild -project "$out/krkrz_ios.xcodeproj" -target "$1" -configuration Release -sdk "$sdk" -arch "$arch" CODE_SIGNING_ALLOWED=NO build
+}
+if [[ "$platform" == simulator ]]; then
+  compile krkrz
+  app=$(find "$PWD/$out" -name 'krkrz.app' -type d | head -1)
+  test -f "$app/data/startup.tjs"
+  bash "$root/tools/lab/launch.sh" "$app" "$root/build/lab"
+fi
+python3 "$root/Native/Ports/Kiri/embed.py" ../krkrz_dev/src/core
+compile ZeroKiri
+dest="$root/build/ports/$sdk"
+mkdir -p "$dest/Frameworks" "$dest/PortAssets"
+fw=$(find "$PWD/$out" -name ZeroKiri.framework -type d | head -1)
+test -f "$fw/ZeroKiri"
+ditto "$fw" "$dest/Frameworks/ZeroKiri.framework"
+cp ../krkrz_dev/src/core/LICENSE "$dest/PortAssets/KiriKiri-Z.txt"
+cp LICENSE "$dest/PortAssets/KiriKiri-iOS.txt"
+mkdir -p "$dest/Samples"
+ditto ../krkrz_dev/script/KAG3/data "$dest/Samples/Observatory"
+echo "CHECK static KiriKiri Z engine+SDL3 in ZeroKiri.framework"

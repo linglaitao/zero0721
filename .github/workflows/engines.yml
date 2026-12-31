@@ -7,20 +7,37 @@ permissions:
 jobs:
   krkr:
     if: contains(github.event.head_commit.message, '[kr]')
-    runs-on: macos-15-intel
-    timeout-minutes: 160
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [device, simulator]
+    timeout-minutes: 165
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: ~/.cache/zero-ports
-          key: krkr-ios-intel-v1
-      - run: bash tools/lab/report.sh bash tools/lab/krkr.sh
+          key: krkr-ios-${{ matrix.target }}-v2-${{ github.run_id }}
+          restore-keys: krkr-ios-${{ matrix.target }}-v2-
+      - run: bash tools/lab/report.sh bash tools/lab/krkr.sh ${{ matrix.target }}
+      - run: bash tools/lab/report.sh bash tools/lab/package.sh krkr ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: port-krkr-${{ matrix.target }}
+          path: build/krkr-*.tar.gz
+          retention-days: 10
+          if-no-files-found: error
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: krkr
+          name: evidence-krkr-${{ matrix.target }}
           path: build/lab
+      - if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/zero-ports
+          key: krkr-ios-${{ matrix.target }}-v2-${{ github.run_id }}
   renios:
     if: contains(github.event.head_commit.message, '[ren]')
     runs-on: macos-15
@@ -69,15 +86,16 @@ jobs:
       fail-fast: false
       matrix:
         target: [device, simulator]
-    timeout-minutes: 90
+    timeout-minutes: 165
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: ~/.cache/zero-ports
-          key: onsyuri-ios-${{ matrix.target }}-v2
+          key: ons-ios-${{ matrix.target }}-v2-${{ github.run_id }}
+          restore-keys: ons-ios-${{ matrix.target }}-v2-
       - run: bash tools/lab/report.sh bash tools/lab/ons.sh ${{ matrix.target }}
-      - run: bash tools/lab/package.sh ons ${{ matrix.target }}
+      - run: bash tools/lab/report.sh bash tools/lab/package.sh ons ${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
           name: port-ons-${{ matrix.target }}
@@ -89,3 +107,8 @@ jobs:
         with:
           name: evidence-ons-${{ matrix.target }}
           path: build/lab
+      - if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/zero-ports
+          key: ons-ios-${{ matrix.target }}-v2-${{ github.run_id }}
