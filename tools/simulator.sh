@@ -54,21 +54,22 @@ for attempt in 1 2 3; do
     container=$(xcrun simctl get_app_container "$device" app.linglaitao.zero0721 data || true)
     if [[ "$phase" == ports ]]; then
       saves="build/evidence/port-saves-$tag"
-      mkdir -p "$saves/save-dirs" "$saves/savedata-dirs" "$saves/kdt" "$saves/manifest"
+      mkdir -p "$saves/save-dirs" "$saves/savedata-dirs" "$saves/kdt"
       zero="$container/Library/Application Support/Zero"
       if [[ -d "$zero" ]]; then
         for d in "$zero"/*.save; do
           [[ -d "$d" ]] || continue
           cp -R "$d" "$saves/save-dirs/" || true
         done
-        for inst in "$zero"/*; do
-          [[ -d "$inst/savedata" ]] || continue
-          cp -R "$inst/savedata" "$saves/savedata-dirs/$(basename "$inst")-savedata" || true
-        done
       fi
       if [[ -n "$container" && -d "$container" ]]; then
+        n=0
+        while IFS= read -r -d '' sd; do
+          n=$((n + 1))
+          cp -R "$sd" "$saves/savedata-dirs/savedata-$n" || true
+        done < <(find "$container" -type d -name savedata -print0 2>/dev/null)
         find "$container" -type f -name '*.kdt' -print0 2>/dev/null | while IFS= read -r -d '' f; do
-          cp "$f" "$saves/kdt/$(basename "$f")" || true
+          cp "$f" "$saves/kdt/$(basename "$f")-$(basename "$(dirname "$f")")" || cp "$f" "$saves/kdt/$(basename "$f")" || true
         done
       fi
       manifest="build/evidence/port-saves-$tag.txt"
@@ -77,7 +78,15 @@ for attempt in 1 2 3; do
         size=$(stat -f%z "$f")
         digest=$(shasum -a 256 "$f" | cut -d' ' -f1)
         printf '%s  %s  %s\n' "$size" "$digest" "${f#"$saves"/}" >> "$manifest"
-      done < <(find "$saves" -type f ! -name manifest -print0)
+      done < <(find "$saves" -type f -print0)
+      if [[ "$rc" != 0 ]]; then
+        mkdir -p "build/evidence/crash-reports-$tag"
+        ls -t "$HOME/Library/Logs/DiagnosticReports/"Zero0721*.ips 2>/dev/null | head -6 | while IFS= read -r ips; do
+          cp "$ips" "build/evidence/crash-reports-$tag/" || true
+        done
+        xcrun simctl spawn "$device" log show --last 40m --style compact \
+          --predicate 'process == "Zero0721"' > "build/evidence/app-syslog-$tag.txt" 2>/dev/null || true
+      fi
     else
       for ext in json wav png; do
         file="$container/Documents/suika.$ext"
@@ -93,7 +102,13 @@ for attempt in 1 2 3; do
       python3 tools/verify_pixels.py "build/shots/$tag"
       test -n "$(find "build/shots/$tag" \( -iname '*.png' -o -iname '*.jpeg' -o -iname '*.jpg' -o -iname '*.heic' \) -print -quit)"
     elif [[ "$phase" == ports ]]; then
-      test -s "build/evidence/port-saves-$tag.txt"
+      # Require real per-engine save slot files on disk, not just metadata files.
+      saves="build/evidence/port-saves-$tag"
+      rensave=$(find "$saves/save-dirs" -type f -name '*.save' -size +32c -print -quit)
+      onssave=$(find "$saves/savedata-dirs" -type f -name 'save*.dat' -size +64c -print -quit)
+      krkrsave=$(find "$saves/kdt" "$saves/save-dirs" -type f -name '*.kdt' -size +32c -print -quit)
+      echo "Save evidence: ren='${rensave:-MISSING}' ons='${onssave:-MISSING}' krkr='${krkrsave:-MISSING}'"
+      test -n "$rensave" && test -n "$onssave" && test -n "$krkrsave"
     fi
     exit 0
   fi

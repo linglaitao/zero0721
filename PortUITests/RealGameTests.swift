@@ -234,6 +234,131 @@ final class RealGameTests: XCTestCase {
         XCTAssertLessThan(backToSaved, stayAtAdvanced, "Q.Load did not return closer to saved state than leaving current state")
     }
 
+    /// Locate dark text rows inside the brightest white menu/dialog box of a screenshot.
+    /// Returns normalized screen points (x = center of the leftmost word cluster).
+    private func menuTextRows(_ shot: XCUIScreenshot) -> [CGPoint] {
+        guard let cg = shot.image.cgImage else { return [] }
+        let w = cg.width, h = cg.height
+        var buf = [UInt8](repeating: 0, count: w * h * 4)
+        let ok = buf.withUnsafeMutableBytes { raw -> Bool in
+            guard let base = raw.baseAddress,
+                  let ctx = CGContext(data: base, width: w, height: h, bitsPerComponent: 8,
+                                      bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        guard ok else { return [] }
+        func bright(_ x: Int, _ y: Int) -> Bool {
+            let i = (y * w + x) * 4
+            return buf[i] > 222 && buf[i + 1] > 222 && buf[i + 2] > 222
+        }
+        func dark(_ x: Int, _ y: Int) -> Bool {
+            let i = (y * w + x) * 4
+            return buf[i] < 130 && buf[i + 1] < 130 && buf[i + 2] < 130
+        }
+        var spans: [(Int, Int)] = []
+        var curStart = -1, lastBright = -10
+        for y in stride(from: 0, to: h, by: 2) {
+            var b = 0, n = 0
+            var x = 0
+            while x < w { n += 1; if bright(x, y) { b += 1 }; x += 6 }
+            if Double(b) > Double(n) * 0.5 {
+                if curStart < 0 { curStart = y }
+                lastBright = y
+            } else if curStart >= 0 {
+                if lastBright - curStart > 80 { spans.append((curStart, lastBright)) }
+                curStart = -1
+            }
+        }
+        if curStart >= 0 && lastBright - curStart > 80 { spans.append((curStart, lastBright)) }
+        guard let box = spans.max(by: { $0.1 - $0.0 < $1.1 - $1.0 }) else { return [] }
+        let y0 = box.0, y1 = box.1
+        var pxMin = w, pxMax = 0
+        for x in 0..<w where bright(x, min(y1, y0 + 2)) {
+            pxMin = min(pxMin, x); pxMax = max(pxMax, x)
+        }
+        guard pxMax > pxMin else { return [] }
+        var groups: [(Int, Int)] = []
+        var gStart = -1, lastDark = -20
+        for y in y0...y1 {
+            var c = 0, x = pxMin
+            while x < pxMax { if dark(x, y) { c += 1 }; x += 2 }
+            if c >= 8 {
+                if gStart < 0 { gStart = y }
+                lastDark = y
+            } else if gStart >= 0 && y - lastDark > 8 {
+                groups.append((gStart, lastDark)); gStart = -1
+            }
+        }
+        if gStart >= 0 { groups.append((gStart, lastDark)) }
+        let mergeX = max(14, Int(Double(w) * 0.016))
+        var result: [CGPoint] = []
+        for (gt, gb) in groups where gb - gt >= 8 {
+            var cols: [Bool] = []
+            for x in pxMin..<pxMax {
+                var has = false
+                var yy = gt
+                while yy <= gb { if dark(x, yy) { has = true; break }; yy += 2 }
+                cols.append(has)
+            }
+            guard let first = cols.firstIndex(of: true) else { continue }
+            var lastFirst = first, gap = 0
+            for i in first..<cols.count {
+                if cols[i] { lastFirst = i; gap = 0 } else { gap += 1; if gap > mergeX { break } }
+            }
+            let cx = CGFloat(pxMin) + CGFloat(first + lastFirst) / 2
+            let cy = CGFloat(gt + gb) / 2
+            result.append(CGPoint(x: cx / CGFloat(w), y: cy / CGFloat(h)))
+        }
+        return result
+    }
+
+    private func tapRow(_ app: XCUIApplication, _ rows: [CGPoint], _ index: Int) {
+        guard index >= 0, index < rows.count else {
+            XCTFail("Menu row index \(index) out of range (found \(rows.count) rows)")
+            return
+        }
+        app.coordinate(withNormalizedOffset: rows[index]).tap()
+    }
+
+    @discardableResult
+    private func onsSaveOrLoad(_ app: XCUIApplication, save: Bool) -> XCUIScreenshot {
+        openMenuCommand(app, "游戏菜单")
+        Thread.sleep(forTimeInterval: 2.5)
+        let menuShot = capture(save ? "ons-05-system-menu" : "ons-10-system-menu-again")
+        let menuRows = menuTextRows(menuShot)
+        print("ONS_MENU_ROWS \(save ? "save" : "load") count=\(menuRows.count)")
+        guard !menuRows.isEmpty else {
+            XCTFail("ONS system menu text rows not detected")
+            return menuShot
+        }
+        // OnscripterYuri default system menu: row 0 = Save, row 1 = Load.
+        tapRow(app, menuRows, save ? 0 : 1)
+        Thread.sleep(forTimeInterval: 2.5)
+        let listShot = capture(save ? "ons-06-save-screen" : "ons-11-load-screen")
+        XCTAssertGreaterThan(meanDiff(menuShot, listShot), 3, "Selecting Save/Load did not open the save list")
+        let listRows = menuTextRows(listShot)
+        print("ONS_LIST_ROWS \(save ? "save" : "load") count=\(listRows.count)")
+        // Row 0 is the list title, row 1 is bookmark slot 1.
+        guard listRows.count >= 2 else {
+            XCTFail("ONS save/load list rows not detected: \(listRows.count)")
+            return listShot
+        }
+        tapRow(app, listRows, 1)
+        Thread.sleep(forTimeInterval: 2)
+        let confirmShot = capture(save ? "ons-07-save-confirm" : "ons-12-load-confirm")
+        let confirmRows = menuTextRows(confirmShot)
+        print("ONS_CONFIRM_ROWS \(save ? "save" : "load") count=\(confirmRows.count)")
+        guard let yesRow = confirmRows.last else {
+            XCTFail("ONS Yes/No confirm row not detected")
+            return confirmShot
+        }
+        app.coordinate(withNormalizedOffset: yesRow).tap()
+        Thread.sleep(forTimeInterval: save ? 3 : 5)
+        return capture(save ? "ons-08-after-save-confirm" : "ons-13-after-load")
+    }
+
     func testOnsNarcissu() throws {
         let app = try launchAndRun("ONS")
         defer { app.terminate() }
@@ -266,48 +391,22 @@ final class RealGameTests: XCTestCase {
             Thread.sleep(forTimeInterval: 1.5)
         }
         let page2 = capture("ons-04-dialogue-more")
-        let advanceDiff = meanDiff(dialogueShot, page2)
-        print("ONS_DIFF intro=\(meanDiff(titleShot, introShot)) advance=\(advanceDiff)")
-
-        // Open system rmenu via right click, then choose item 3 (Save) and slot 1.
         let beforeSave = page2
-        openMenuCommand(app, "游戏菜单")
-        Thread.sleep(forTimeInterval: 2.5)
-        capture("ons-05-system-menu")
-        tapVirtual(app, x: 402, y: 289, vw: 800, vh: 600)
-        Thread.sleep(forTimeInterval: 2.5)
-        capture("ons-06-save-screen")
-        tapVirtual(app, x: 300, y: 129, vw: 800, vh: 600)
-        Thread.sleep(forTimeInterval: 2)
-        capture("ons-07-save-confirm")
-        tapVirtual(app, x: 338, y: 319, vw: 800, vh: 600)
-        Thread.sleep(forTimeInterval: 3)
-        capture("ons-08-after-save-confirm")
 
+        onsSaveOrLoad(app, save: true)
         for _ in 0..<4 {
             tapVirtual(app, x: 300, y: 450, vw: 800, vh: 600)
             Thread.sleep(forTimeInterval: 1.4)
         }
         let advanced = capture("ons-09-after-advance")
 
-        openMenuCommand(app, "游戏菜单")
-        Thread.sleep(forTimeInterval: 2.5)
-        capture("ons-10-system-menu-again")
-        tapVirtual(app, x: 402, y: 309, vw: 800, vh: 600)
-        Thread.sleep(forTimeInterval: 2.5)
-        capture("ons-11-load-screen")
-        tapVirtual(app, x: 300, y: 129, vw: 800, vh: 600)
-        Thread.sleep(forTimeInterval: 2)
-        capture("ons-12-load-confirm")
-        tapVirtual(app, x: 338, y: 319, vw: 800, vh: 600)
-        Thread.sleep(forTimeInterval: 5)
-        let restored = capture("ons-13-after-load")
+        let restored = onsSaveOrLoad(app, save: false)
 
         assertNoNativeError(app, "save-load")
         let change = meanDiff(beforeSave, advanced)
         let backToSaved = meanDiff(beforeSave, restored)
         let stayAtAdvanced = meanDiff(advanced, restored)
-        print("ONS_DIFF_SAVE change=\(change) backToSaved=\(backToSaved) stayAtAdvanced=\(stayAtAdvanced)")
+        print("ONS_DIFF intro=\(meanDiff(titleShot, introShot)) change=\(change) backToSaved=\(backToSaved) stayAtAdvanced=\(stayAtAdvanced)")
         XCTAssertGreaterThan(change, 0.5, "Narcissu screen did not advance after saving")
         XCTAssertLessThan(backToSaved, stayAtAdvanced, "ONS load did not restore closer to the saved screen")
     }
