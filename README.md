@@ -2,36 +2,43 @@
 
 [GitHub 仓库](https://github.com/linglaitao/zero0721) · [Actions 构建](https://github.com/linglaitao/zero0721/actions/workflows/ios.yml) · [Releases](https://github.com/linglaitao/zero0721/releases) · [更新清单](更新清单.md)
 
-零七二一是 iOS 17+ 的视觉小说游戏库。可以从「文件」导入游戏，也可以在「发现」搜索公开来源，下载有权使用的 ZIP。游戏库会标明作品能否启动。
+零七二一是 iOS 17+ 的视觉小说游戏库。可以从「文件」导入游戏，也可以在「发现」搜索公开来源，下载有权使用的 ZIP、7z 或 RAR。游戏库会标明作品能否启动。
 
-[build-18 未签名 IPA](https://github.com/linglaitao/zero0721/releases/download/build-18/Zero0721-unsigned.ipa) · [校验文件](https://github.com/linglaitao/zero0721/releases/download/build-18/SHA256SUMS) · [实测记录与截图](docs/验收.md)
+[build-20 未签名 IPA](https://github.com/linglaitao/zero0721/releases/download/build-20/Zero0721-unsigned.ipa) · [校验文件](https://github.com/linglaitao/zero0721/releases/download/build-20/SHA256SUMS) · [实测记录与截图](docs/验收.md)
 
 ## 第一次运行
 
-1. 在「发现」的 Suika2 分类打开《零点之后》，点「下载并自动导入」。也可把 [midnight.zip](https://raw.githubusercontent.com/linglaitao/zero0721/build-18/Catalog/midnight.zip) 从「文件」导入。作品独立托管，IPA 不预装游戏。
+1. 在「发现」的 Suika2 分类打开《零点之后》，点「下载并自动导入」。也可把 [midnight.zip](https://raw.githubusercontent.com/linglaitao/zero0721/build-20/Catalog/midnight.zip) 从「文件」导入。作品独立托管，IPA 不预装游戏。
 2. 下载完成后直接点「开始游戏」。进入天文台后先点存档，轻触画面进入黎明，点读档返回夜景。继续轻触可选方向。游戏库卡片、详情和横屏封面流显示累计前台游玩时长。
 3. 进入「设置」选择跟随系统、浅色或深色。长按游戏卡片或在详情点垃圾桶，确认后删除安装文件和记录。已有存档可选择保留。存档随安装副本编号保存，目前重新导入不会自动关联旧存档。
-4. 「发现」默认启用直链和磁力来源。在「设置」开启未分级列表可以浏览更多平台目录。搜索「千恋万花」「魔女的夜宴」，优先显示真红小站的压缩包版本。选择文件后加入后台下载，7z 和 RAR 在下载页点「存到文件」。这些作品的平台与 Suika2 不同，下载完成不代表能在 iOS 启动。登录、验证及提取码操作在原站进行。
+4. 「发现」默认启用直链和磁力来源。在「设置」开启未分级列表可以浏览更多平台目录。搜索「千恋万花」「魔女的夜宴」，优先显示真红小站的压缩包版本。选择文件后加入后台下载，下载完成后会校验、解压并识别引擎，成功后直接入库。这些作品的平台与 Suika2 不同，下载完成不代表能在 iOS 启动。登录、验证及提取码操作在原站进行。
 
 ### 旧版升级
 
 已下载的《零点之后》1.0 缺少新引擎需要的字库、配置、界面与声音文件。请从发现页重新下载 2.0。两份安装独立，旧版脚本快照无法当作 Suika2 原生存档读取。
 
+## 压缩包入库
+
+- 在游戏库点「导入游戏」或「从文件导入」，选择压缩包或完整游戏文件夹。可用 [Suika2 测试包](https://raw.githubusercontent.com/linglaitao/zero0721/build-20/TestData/midnight.7z) 验证本地导入，完成后在游戏库搜索「零点之后」。
+- 升级前已经下载的文件，在「下载」中点「解压入库」，无需重下。成功后会清理下载缓存。「文件」中的原件会保留。
+- 如果提示分卷或密码，请保存所有分卷，在外部工具中从首卷解压，按需输入密码，再选择完整游戏目录。遇到嵌套包，请选择内层游戏本体。下载后解压失败时仍可导出原件。
+- 单个压缩包上限 16 GiB，解压后上限 32 GiB、50,000 个条目。请给原包和解压结果都留足空间。Windows 应用或仅支持识别的引擎会显示兼容性说明。
+
 ## 编译与测试
 
-需要 Xcode 26、iOS 模拟器、XcodeGen、Python 3.12 和 Node.js 22+。Git 不跟踪生成的 Xcode 工程。macOS 下在仓库根目录运行以下命令。
+需要 Xcode 26、iOS 模拟器、XcodeGen、CMake、Python 3.12 和 Node.js 22+。Git 不跟踪生成的 Xcode 工程。macOS 下在仓库根目录运行以下命令。
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r tools/requirements.txt
 python3 tools/preflight.py
-brew install xcodegen
+brew install xcodegen cmake
 xcodegen generate
 open Zero0721.xcodeproj
 ```
 
-第一次编译会从 Vendor/Suika 下的源码归档生成 iOS 静态库，需要完整的 Xcode 命令行工具。选 Zero0721 scheme 和 iPhone 模拟器运行。也可以运行 `bash tools/simulator.sh` 做两种外观的 XCTest 和 XCUITest，或 `bash tools/ipa.sh` 生成 `build/Zero0721-unsigned.ipa`。本地再次跑模拟器前请移出旧的 `build/*.xcresult`。
+第一次编译会从 Vendor/Suika 和 Vendor/Archive 下的源码归档生成 iOS 静态库，需要完整的 Xcode 命令行工具。选 Zero0721 scheme 和 iPhone 模拟器运行。也可以运行 `bash tools/simulator.sh` 做两种外观的 XCTest 和 XCUITest，或 `bash tools/ipa.sh` 生成 `build/Zero0721-unsigned.ipa`。本地再次跑模拟器前请移出旧的 `build/*.xcresult`。
 
 - 一条命令复查本机全部项目用 `python tools/preflight.py --strict --live`。严格模式要求本机有 Actionlint、Bash 和 Liquid Glass 技能脚本。没有这些工具可去掉 `--strict`，缺少项会列为 SKIP。
 - `--live` 检查真红两部作品的 7z 文件头、GGBases 与 Csze 的磁力、鲲的资料。未下载完整游戏。TouchGal 使用本地响应样本。
@@ -46,20 +53,22 @@ open Zero0721.xcodeproj
 | 作品运行 | Suika2 iOS 引擎负责图像、对话、动画、跨脚本、转场、音频与存档。支持带 conf/config.txt、txt/init.txt 的完整游戏目录及 data01.arc。Ink 作为轻量剧情核心，支持已编译 JSON 和部分标准 Web 导出包。 |
 | 格式识别 | Ren’Py、ONScripter、KiriKiri 仅识别格式。完整 Suika2 资源在启动时验证。它使用独立的脚本语言，不能直接运行 KAG 剧本。 |
 | 发现 | 项目 ZIP、真红小站直链、TouchGal 公开分享、GGBases 磁力与 Csze 近期种子。鲲需单独开启，仅提供搜索与作品资料。TouchGal 受站点验证限制，原站可在应用内打开，实站直链仍待验证。 |
-| 下载 | 后台 URLSession、进度、暂停续传、取消、CRC、可选 SHA-256、ZIP 自动解压入库。支持 Live Activity、灵动岛和下载后启动。7z、RAR 和分卷可下载后导出，未内置相应解压功能。BT 交给外部客户端，加密 ZIP 需先解密。|
+| 下载 | 后台 URLSession、进度、暂停续传、取消、CRC、可选 SHA-256、ZIP、7z、RAR 自动解压入库。支持 Live Activity、灵动岛和下载后启动。支持重试和导出未入库的下载。BT 交给外部客户端，加密或分卷包需先在外部解压。|
 | 界面 | 四个标签页，三档外观，横屏封面流移植自 [ashishgogula/coverflow](https://github.com/ashishgogula/coverflow)。iOS 26 使用系统玻璃材质。|
 
 ## 代码位置
 
 - `App/Presentation` 存放四个页面、封面布局和阅读器。
 - `App/Core` 管理 SwiftData、目录复制、导入和元数据。
-- `App/DownloadSystem` 管理后台传输、校验与 ZIPFoundation 解压。
+- `App/DownloadSystem` 管理后台传输、校验与解压。ZIP 走 ZIPFoundation，7z、RAR 和 RAR5 通过 Native/ArchiveReader.c 调用 libarchive。
 - `App/SourceProviders` 与 `Assets/providers.js` 负责来源配置、网络调度和解析。域名与功能状态在 [sources.json](sources.json) 维护。
 - Native/Suika 与 Native/S2Bridge.m 负责完整原生引擎，App/EngineRuntime 与 Assets/player.js 保留 Ink。[架构决策](docs/架构.md) 及 [交接记录](docs/交接.md) 包含实现边界。
 
 ## 许可与数据
 
-本项目以 [MIT](LICENSE) 开源，基础功能免费。只导入或获取有权使用的内容。第三方站点的内容、授权和可用性由各站负责。应用不预装游戏。打开「发现」会向已启用的榜单来源请求作品，封面由对应图片主机提供。输入的搜索词或对应译名会发送到已启用的搜索站点，可在设置分别关闭。启动时从本仓库读取来源清单。游戏与存档保留在设备应用目录。
+本项目以 [MIT](LICENSE) 开源，基础功能免费。只导入或获取有权使用的内容。第三方站点的内容、授权和可用性由各站负责。应用不预装游戏。打开「发现」会向已启用的榜单来源请求作品，封面由对应图片主机提供。真红的文件目录没有图片字段，应用优先读取本地封面网址索引。缺图时可能将可见条目的作品名发送到 VNDB 或 Bangumi 查图，不会发送本地游戏路径。输入的搜索词或对应译名会发送到已启用的搜索站点，可在设置分别关闭。启动时从本仓库读取来源清单。游戏与存档保留在设备应用目录。
+
+[libarchive](https://github.com/libarchive/libarchive/releases/tag/v3.8.12) 与 [XZ Utils](https://github.com/tukaani-project/xz/releases/tag/v5.8.5) 的来源与许可见 [Archive-LICENSE](Assets/Archive-LICENSE.md)。在 Linux 上安装 CMake、C 编译器、libbz2-dev 与 zlib1g-dev 后运行 `python3 tools/build_archive.py`，可单独编译并检查解压模块。
 
 [inkjs](https://github.com/y-lohse/inkjs) 使用 [MIT](Assets/Ink-LICENSE.md)，[ZIPFoundation](https://github.com/weichsel/ZIPFoundation) 使用 [MIT](Assets/ZIP-LICENSE.md)。应用图标由项目方提供，原图保存在 Assets/AppIcon-source.jpg。
 
