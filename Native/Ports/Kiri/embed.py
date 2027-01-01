@@ -42,10 +42,85 @@ if(_krkr_def)
 endif()
 set_source_files_properties("${ZERO_KIRI_PORT}/Port.mm" PROPERTIES COMPILE_OPTIONS -fobjc-arc)
 target_include_directories(ZeroKiri PRIVATE ${KRKRZ_INC} ${KRKRZ_INC_GENERIC})
-target_link_libraries(ZeroKiri PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,krkrz>" SDL3::SDL3 "-framework UIKit" "-framework QuartzCore")
+target_link_libraries(ZeroKiri PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,krkrz>" SDL3::SDL3 "-framework UIKit" "-framework QuartzCore" "-liconv")
 set_target_properties(ZeroKiri PROPERTIES FRAMEWORK TRUE MACOSX_FRAMEWORK_IDENTIFIER app.linglaitao.zero0721.krkr
     INSTALL_NAME_DIR "@rpath" BUILD_WITH_INSTALL_NAME_DIR YES XCODE_ATTRIBUTE_GENERATE_INFOPLIST_FILE YES)
 """)
+
+# Chinese-translated KiriKiri games often store scripts and text as GBK /
+# GB18030, while TJS narrow strings are hard-wired to CP932. Keep CP932 for
+# valid Japanese text and try GB18030 only when CP932 rejects the bytes, so
+# those games decode instead of throwing TJSNarrowToWideConversionError.
+config = core / "common/tjs2/tjsConfig.cpp"
+text = config.read_text("utf8")
+if "zero0721_gbk_fallback" not in text:
+    assert text.count("#include <errno.h>") == 1
+    text = text.replace("#include <errno.h>",
+        "#include <errno.h>\n#if defined(__APPLE__)\n#include <iconv.h>\n#include <vector>\n#endif", 1)
+    start = text.index("size_t TJS_mbstowcs(tjs_char *pwcs, const tjs_nchar *s, size_t n)")
+    end = text.index("size_t TJS_wcstombs(", start)
+    text = text[:start] + """#if defined(__APPLE__)
+/* zero0721_gbk_fallback */
+static bool Zero0721GB18030ToWide(const tjs_nchar *s, std::vector<tjs_char> &out)
+{
+\tout.clear();
+\tsize_t inlen = 0;
+\twhile (s[inlen]) ++inlen;
+\tif (inlen == 0) return true;
+\ticonv_t cd = iconv_open("UTF-16LE", "GB18030");
+\tif (cd == (iconv_t)-1) return false;
+\tout.resize(inlen + 1);
+\tchar *outp = reinterpret_cast<char *>(out.data());
+\tsize_t outbytes = out.size() * sizeof(tjs_char);
+\tconst char *inp = reinterpret_cast<const char *>(s);
+\tsize_t inleft = inlen;
+\tsize_t r = iconv(cd, &inp, &inleft, &outp, &outbytes);
+\ticonv_close(cd);
+\tif (r == (size_t)-1 || inleft != 0) { out.clear(); return false; }
+\tout.resize((outp - reinterpret_cast<char *>(out.data())) / sizeof(tjs_char));
+\treturn true;
+}
+#endif
+
+size_t TJS_mbstowcs(tjs_char *pwcs, const tjs_nchar *s, size_t n)
+{
+\tif(pwcs && n == 0) return 0;
+
+\tif(pwcs)
+\t{
+\t\tsize_t count = SJISToUnicodeString( s, pwcs, n );
+#if defined(__APPLE__)
+\t\tif (count == (size_t)-1) {
+\t\t\tstd::vector<tjs_char> wide;
+\t\t\tif (Zero0721GB18030ToWide(s, wide)) {
+\t\t\t\tsize_t copy = wide.size() < n ? wide.size() : n;
+\t\t\t\tfor (size_t i = 0; i < copy; ++i) pwcs[i] = wide[i];
+\t\t\t\tif (n > copy) pwcs[copy] = TJS_W('\\0');
+\t\t\t\treturn wide.size();
+\t\t\t}
+\t\t}
+#endif
+\t\tif( n > count )
+\t\t{
+\t\t\tpwcs[count] = TJS_W('\\0');
+\t\t}
+\t\treturn count;
+\t}
+\telse
+\t{\t// count length
+\t\tsize_t count = SJISToUnicodeString( s, NULL );
+#if defined(__APPLE__)
+\t\tif (count == (size_t)-1) {
+\t\t\tstd::vector<tjs_char> wide;
+\t\t\tif (Zero0721GB18030ToWide(s, wide)) return wide.size();
+\t\t}
+#endif
+\t\treturn count;
+\t}
+}
+//---------------------------------------------------------------------------
+""" + text[end:]
+    config.write_text(text, "utf8")
 
 # The simulator probe samples the real float buffer, before it enters SDL.
 # The audio callback only sets an atomic flag. UIKit handles file I/O.
