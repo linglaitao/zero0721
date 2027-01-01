@@ -6,6 +6,8 @@ import UIKit
 /// Each test launches a fresh app process so SDL/TJS/Python state never leaks between engines.
 @MainActor
 final class RealGameTests: XCTestCase {
+    private var usesSDLWindow = false
+
     override func setUpWithError() throws {
         try super.setUpWithError()
         executionTimeAllowance = 900
@@ -71,7 +73,9 @@ final class RealGameTests: XCTestCase {
     /// Map a point in virtual canvas pixels (letterboxed aspect-fit) to a screen tap.
     private func tapVirtual(_ app: XCUIApplication, x: CGFloat, y: CGFloat, vw: CGFloat, vh: CGFloat) {
         let stage = app.descendants(matching: .any)["native-game"].firstMatch
-        let frame = stage.exists && stage.frame.width > 20 ? stage.frame : app.frame
+        // KiriKiri owns a full-screen UIWindow. The underlying host rectangle
+        // excludes the toolbar and must never be used to scale SDL input.
+        let frame = !usesSDLWindow && stage.exists && stage.frame.width > 20 ? stage.frame : app.frame
         let scale = min(frame.width / vw, frame.height / vh)
         let originX = frame.minX + (frame.width - vw * scale) / 2
         let originY = frame.minY + (frame.height - vh * scale) / 2
@@ -93,6 +97,7 @@ final class RealGameTests: XCTestCase {
         guard let url = Bundle(for: RealGameTests.self).url(forResource: zipName, withExtension: "zip") else {
             throw NSError(domain: "RealGameTests", code: 1, userInfo: [NSLocalizedDescriptionKey: "Missing resource \(zipName).zip"])
         }
+        usesSDLWindow = zipName == "KiriKiri"
         let app = XCUIApplication()
         app.launchEnvironment["ZERO_PORT_TRACE"] = "1"
         app.launchEnvironment["ZERO_TEST_STORE"] = UUID().uuidString
@@ -144,11 +149,13 @@ final class RealGameTests: XCTestCase {
             return app
         }
         run.tap()
-        let stage = app.descendants(matching: .any)["native-game"].firstMatch
-        XCTAssertTrue(stage.waitForExistence(timeout: 15))
+        let stage = usesSDLWindow ? app.buttons["krkr-save"].firstMatch
+            : app.descendants(matching: .any)["native-game"].firstMatch
+        XCTAssertTrue(stage.waitForExistence(timeout: 40))
         var landscape = false
         for _ in 0..<24 {
-            if stage.frame.width > stage.frame.height { landscape = true; break }
+            let frame = usesSDLWindow ? app.frame : stage.frame
+            if frame.width > frame.height { landscape = true; break }
             Thread.sleep(forTimeInterval: 0.25)
         }
         XCTAssertTrue(landscape, "Entering native game did not rotate to landscape")

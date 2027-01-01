@@ -834,12 +834,15 @@ def build_kiri():
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     stamp = OUT / ".version"
+    inputs = [Path(__file__), ROOT / "tools/test-games/trace.rpy",
+              ROOT / "tools/test-games/after-midnight.txt", ROOT / "Catalog/midnight.zip"]
+    version = STAMP_VERSION + "-" + hashlib.sha256(b"".join(p.read_bytes() for p in inputs)).hexdigest()
     expected = {"KiriKiri.zip", "ONS.zip", "RenPy.zip"}
     if os.getenv("ZERO_NARCISSU"):
         expected.add("Narcissu.zip")
     elif (OUT / "Narcissu.zip").exists():
         (OUT / "Narcissu.zip").unlink()
-    if stamp.exists() and stamp.read_text() == STAMP_VERSION and all((OUT / n).is_file() for n in expected):
+    if stamp.exists() and stamp.read_text() == version and all((OUT / n).is_file() for n in expected):
         print("Test game archives already prepared", flush=True)
         return
     build_renpy()
@@ -853,7 +856,7 @@ def main():
     for extra in OUT.iterdir():
         if extra.name not in expected | {"MANIFEST.json", ".version"}:
             raise SystemExit(f"Unexpected file in test-games directory: {extra}")
-    stamp.write_text(STAMP_VERSION)
+    stamp.write_text(version)
 
 
 if __name__ == "__main__":

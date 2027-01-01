@@ -25,6 +25,16 @@ xcrun clang -target arm64-apple-ios17.0 -isysroot "$sdk" -std=gnu11 -DS2_TRACE \
   -fsyntax-only Native/Suika/apple/aunit.c
 python3 tools/prepare_test_games.py
 xcodegen generate
+# Fail before a costly simulator boot if a required archive is missing or the
+# optional local edition was put in the build graph without the file.
+for archive in KiriKiri ONS RenPy; do
+  test -s "build/test-games/$archive.zip"
+  grep -Fq "$archive.zip in Resources" Zero0721.xcodeproj/project.pbxproj
+done
+if [[ ! -s build/test-games/Narcissu.zip ]] && grep -Fq 'Narcissu.zip in Resources' Zero0721.xcodeproj/project.pbxproj; then
+  echo "Unexpected reference to absent local game archive" >&2
+  exit 1
+fi
 # Resolve Swift packages once into a shared workspace directory and reuse the
 # checkout in ipa.sh and simulator.sh. GitHub clone hiccups get bounded retries.
 git config --global http.version HTTP/1.1

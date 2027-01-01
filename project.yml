@@ -160,14 +160,12 @@ targets:
     platform: iOS
     sources:
       - path: PortUITests
-      - path: build/test-games/RenPy.zip
-        buildPhase: resources
-      - path: build/test-games/KiriKiri.zip
-        buildPhase: resources
-      - path: build/test-games/Narcissu.zip
-        optional: true
-        buildPhase: resources
-      - path: build/test-games/ONS.zip
+      # XcodeGen indexes only the archives prepared on this runner. An
+      # explicit optional file reference still generates a Copy Bundle phase.
+      - path: build/test-games
+        type: group
+        includes:
+          - "*.zip"
         buildPhase: resources
     dependencies:
       - target: Zero0721
