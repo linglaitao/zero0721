@@ -43,4 +43,5 @@ data=$(xcrun simctl get_app_container "$phone" "$id" data)
 find "$data/Documents" -type f \( -name '*.kdt' -o -name '*.pcm-ok' \) > "$out/files.txt"
 cp "$data/Documents/kiri.pcm-ok" "$out/"
 test -s "$out/kiri.pcm-ok"
+grep -q "/data0.kdt$" "$out/files.txt"
 echo 'CHECK KAG3 iOS standalone mixer produced non-silent samples'

@@ -13,3 +13,8 @@ init python:
             renpy.music.stop(channel="sound", fadeout=0)
 
     config.periodic_callbacks.append(zero_sound_probe)
+
+    def zero_loaded():
+        zero_evidence("loaded", "restored")
+
+    config.after_load_callbacks.append(zero_loaded)

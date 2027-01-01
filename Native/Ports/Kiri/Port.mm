@@ -54,8 +54,12 @@ __attribute__((visibility("default")))
     if (_started) return;
     _started = YES;
     _host = self.view.window;
-    // Use the game's own Font.addFont font via PolyfillInitialize rather than
-    // fonts.json system font registry, which routes through SDLResourceMedia checks.
+    // Leave games with their own polyfill font untouched. Stock KAG3 projects
+    // without one need a fallback font on iOS, which has no generic OS registry.
+    if (![_root.pathExtension.lowercaseString isEqualToString:@"xp3"] &&
+        ![NSFileManager.defaultManager fileExistsAtPath:[_root stringByAppendingPathComponent:@"system_polyfill/font.ttf"]]) {
+        [self seedFonts];
+    }
     ZRKrkrPrepareCompatibility();
     // krkrz treats non-option argv[1] as a file argument when acceptfilenameargument
     // is set; give InitPath an explicit project directory via environment.
@@ -98,12 +102,13 @@ __attribute__((visibility("default")))
             [self button:@"square.and.arrow.down" title:@"存档槽位1" ident:@"krkr-save" action:@selector(saveSlot1)],
             [self button:@"clock.arrow.circlepath" title:@"读档槽位1" ident:@"krkr-load" action:@selector(loadSlot1)],
             [self button:@"ellipsis" title:@"右键菜单" ident:@"krkr-menu" action:@selector(rightClick)]]];
-        _controls.axis = UILayoutConstraintAxisHorizontal;
+        // Keep the row out of the title and dialogue on 4:3 games.
+        _controls.axis = UILayoutConstraintAxisVertical;
         _controls.spacing = 8; _controls.translatesAutoresizingMaskIntoConstraints = NO;
         [window addSubview:_controls];
         [NSLayoutConstraint activateConstraints:@[
             [_controls.leadingAnchor constraintEqualToAnchor:window.safeAreaLayoutGuide.leadingAnchor constant:8],
-            [_controls.topAnchor constraintEqualToAnchor:window.safeAreaLayoutGuide.topAnchor constant:6]]];
+            [_controls.centerYAnchor constraintEqualToAnchor:window.safeAreaLayoutGuide.centerYAnchor]]];
         break;
     }
     SDL_free(windows);
@@ -111,8 +116,8 @@ __attribute__((visibility("default")))
 - (void)saveSlot1 { [self sendKey:@"save1"]; }
 - (void)loadSlot1 { [self sendKey:@"load1"]; }
 - (void)sendKey:(NSString *)key {
-    if ([key isEqual:@"save1"]) { [_pendingTjs addObject:@"if (typeof global.kag === \"Object\") kag.saveBookMark(1, true);"]; return; }
-    if ([key isEqual:@"load1"]) { [_pendingTjs addObject:@"if (typeof global.kag === \"Object\") kag.loadBookMark(1, true);"]; return; }
+    if ([key isEqual:@"save1"]) { [_pendingTjs addObject:@"if (typeof global.kag === \"Object\") kag.saveBookMark(0, true);"]; return; }
+    if ([key isEqual:@"load1"]) { [_pendingTjs addObject:@"if (typeof global.kag === \"Object\") kag.loadBookMark(0, true);"]; return; }
     int keycode = 0;
     if ([key isEqual:@"esc"]) keycode = SDLK_ESCAPE;
     else if ([key isEqual:@"enter"] || [key isEqual:@"return"]) keycode = SDLK_RETURN;

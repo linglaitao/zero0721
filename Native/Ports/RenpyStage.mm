@@ -76,6 +76,15 @@
 - (void)viewDidLayoutSubviews { [super viewDidLayoutSubviews]; [self resize]; }
 - (void)frame:(CADisplayLink *)link {
     if (!_handle) return;
+    // SDL can reapply the full UIWindow frame after a system menu closes.
+    // Keep its drawable in the same bounds used for normalized input.
+    AetherRenpyNativeHost *host = (__bridge AetherRenpyNativeHost *)_handle;
+    if (host.view && host.view.superview == host.parent &&
+        !CGRectEqualToRect(host.view.frame, host.parent.bounds)) {
+        host.view.frame = host.parent.bounds;
+        [host.view setNeedsLayout];
+        [host.view layoutIfNeeded];
+    }
     if (!aether_renpy_native_step(_handle)) { [self failed:@"原生渲染循环已停止。"]; return; }
     if (++_frame % 20 != 0) return;
     NSData *data = [NSData dataWithContentsOfFile:[_session stringByAppendingPathComponent:@"state.json"]];

@@ -32,7 +32,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/test-games"
 CACHE = ROOT / "build/test-game-cache"
-STAMP_VERSION = "v3" + ("-local" if os.getenv("ZERO_NARCISSU") else "")
+STAMP_VERSION = "v4" + ("-local" if os.getenv("ZERO_NARCISSU") else "")
 
 KAG_REV = "44ebced651f8d83e7e6de7eae3041582b52bf80f"
 RP_REV = "8.5.3.26051504"

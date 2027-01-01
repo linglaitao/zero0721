@@ -19,7 +19,9 @@ static const void *ZRStageExitKey = &ZRStageExitKey;
     NSString *font = [app.bundlePath stringByAppendingPathComponent:@"PortAssets/font.ttf"];
     if ([port isEqual:@"ZeroONS"]) {
         NSString *onsFont = [app.bundlePath stringByAppendingPathComponent:@"PortAssets/OnsFont.ttf"];
-        if ([NSFileManager.defaultManager fileExistsAtPath:onsFont]) font = onsFont;
+        // Use the full host font by default. The observatory subset only contains
+        // the glyphs used by that story. An explicit game default.ttf still wins.
+        if (![NSFileManager.defaultManager fileExistsAtPath:font]) font = onsFont;
     }
     UIViewController<ZRController> *controller = [(id<ZRController>)[type alloc] initWithRoot:root saves:saves font:font];
     return controller;

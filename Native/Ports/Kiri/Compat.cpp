@@ -49,6 +49,12 @@ extern "C" void ZRKrkrPrepareCompatibility() {
 
 extern "C" bool ZRKrkrExecTJS(const char *utf8) {
     if (!utf8 || !TVPGetScriptEngine()) return false;
-    TVPGetScriptEngine()->ExecScript(ttstr(utf8));
-    return true;
+    // A game may provide a different KAG implementation without bookmark APIs.
+    // Do not propagate exceptions through the Objective-C display link.
+    try {
+        TVPGetScriptEngine()->ExecScript(ttstr(utf8));
+        return true;
+    } catch (...) {
+        return false;
+    }
 }

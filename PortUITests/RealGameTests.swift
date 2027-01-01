@@ -261,8 +261,10 @@ final class RealGameTests: XCTestCase {
         let restored = capture("renpy-07-after-load")
 
         assertNoNativeError(app, "save-load")
-        let change = meanDiff(beforeSave, advanced)
-        let backToSaved = meanDiff(beforeSave, restored)
+        // Compare two frames immediately after returning from a game menu.
+        // They must show the same dialogue, and the interpreter also reports the load.
+        let change = meanDiff(backToStory, advanced)
+        let backToSaved = meanDiff(backToStory, restored)
         let stayAtAdvanced = meanDiff(advanced, restored)
         print("RENPY_DIFF branch=\(meanDiff(bootShot, branchShot)) change=\(change) backToSaved=\(backToSaved) stayAtAdvanced=\(stayAtAdvanced)")
         XCTAssertGreaterThan(change, 0.3, "Advancing dialogue after saving did not change the screen")

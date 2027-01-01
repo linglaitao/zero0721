@@ -64,7 +64,7 @@ for attempt in 1 2 3; do
         done
       fi
       if [[ -n "$container" && -d "$container" ]]; then
-        for name in kiri.pcm-ok ons.pcm-ok renpy.sound-pos renpy.branch; do
+        for name in kiri.pcm-ok ons.pcm-ok renpy.sound-pos renpy.branch renpy.loaded; do
           marker=$(find "$container" -type f -name "$name" -size +0c -print -quit)
           if [[ -n "$marker" ]]; then
             cp "$marker" "$saves/$name"
@@ -77,7 +77,7 @@ for attempt in 1 2 3; do
           cp -R "$sd" "$saves/savedata-dirs/savedata-$n" || true
         done < <(find "$container" -type d -name savedata -print0 2>/dev/null)
         find "$container" -type f -name '*.kdt' -print0 2>/dev/null | while IFS= read -r -d '' f; do
-          cp "$f" "$saves/kdt/$(basename "$f")-$(basename "$(dirname "$f")")" || cp "$f" "$saves/kdt/$(basename "$f")" || true
+          cp "$f" "$saves/kdt/$(basename "$(dirname "$f")")-$(basename "$f")"
         done
       fi
       manifest="build/evidence/port-saves-$tag.txt"
@@ -114,13 +114,14 @@ for attempt in 1 2 3; do
       saves="build/evidence/port-saves-$tag"
       rensave=$(find "$saves/save-dirs" -type f -name '*.save' -size +32c -print -quit)
       onssave=$(find "$saves/savedata-dirs" -type f -name 'save*.dat' -size +64c -print -quit)
-      krkrsave=$(find "$saves/kdt" "$saves/save-dirs" -type f -name '*.kdt' -size +32c -print -quit)
+      krkrsave=$(find "$saves/kdt" "$saves/save-dirs" -type f -name '*data0.kdt' -size +32c -print -quit)
       echo "Save evidence: ren='${rensave:-MISSING}' ons='${onssave:-MISSING}' krkr='${krkrsave:-MISSING}'"
       [[ -n "$rensave" && -n "$onssave" && -n "$krkrsave" ]] || exit 1
-      for name in kiri.pcm-ok ons.pcm-ok renpy.sound-pos renpy.branch; do
+      for name in kiri.pcm-ok ons.pcm-ok renpy.sound-pos renpy.branch renpy.loaded; do
         test -s "$saves/$name" || { echo "Missing engine evidence: $name"; exit 1; }
       done
       grep -qx rightaway "$saves/renpy.branch"
+      grep -qx restored "$saves/renpy.loaded"
     fi
     exit 0
   fi
