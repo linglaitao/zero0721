@@ -75,20 +75,9 @@ __attribute__((visibility("default")))
     _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(render:)];
     [_link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
 }
-- (UIButton *)button:(NSString *)symbol title:(NSString *)title ident:(NSString *)ident action:(SEL)action {
-    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
-    [button setImage:[UIImage systemImageNamed:symbol] forState:UIControlStateNormal];
-    button.accessibilityLabel = title;
-    button.accessibilityIdentifier = ident;
-    button.tintColor = UIColor.whiteColor;
-    button.backgroundColor = [UIColor colorWithWhite:0 alpha:0.52];
-    button.layer.cornerRadius = 22;
-    [button.widthAnchor constraintEqualToConstant:44].active = YES;
-    [button.heightAnchor constraintEqualToConstant:44].active = YES;
-    [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
-    return button;
-}
 - (void)attachControls {
+    // Keep only the SDL window handoff. On-screen controls live in the host's
+    // single liquid-glass speed dial so no legacy buttons cover the game.
     int count = 0;
     SDL_Window **windows = SDL_GetWindows(&count);
     for (int i=0; windows && i<count; ++i) {
@@ -97,18 +86,6 @@ __attribute__((visibility("default")))
         _engineWindow = window;
         if (window.windowScene != _host.windowScene) window.windowScene = _host.windowScene;
         [window makeKeyAndVisible];
-        _controls = [[UIStackView alloc] initWithArrangedSubviews:@[
-            [self button:@"xmark" title:@"退出" ident:@"krkr-exit" action:@selector(closeGame)],
-            [self button:@"square.and.arrow.down" title:@"存档槽位1" ident:@"krkr-save" action:@selector(saveSlot1)],
-            [self button:@"clock.arrow.circlepath" title:@"读档槽位1" ident:@"krkr-load" action:@selector(loadSlot1)],
-            [self button:@"ellipsis" title:@"右键菜单" ident:@"krkr-menu" action:@selector(rightClick)]]];
-        // Keep the row out of the title and dialogue on 4:3 games.
-        _controls.axis = UILayoutConstraintAxisVertical;
-        _controls.spacing = 8; _controls.translatesAutoresizingMaskIntoConstraints = NO;
-        [window addSubview:_controls];
-        [NSLayoutConstraint activateConstraints:@[
-            [_controls.leadingAnchor constraintEqualToAnchor:window.safeAreaLayoutGuide.leadingAnchor constant:8],
-            [_controls.centerYAnchor constraintEqualToAnchor:window.safeAreaLayoutGuide.centerYAnchor]]];
         break;
     }
     SDL_free(windows);
@@ -160,7 +137,7 @@ __attribute__((visibility("default")))
     _busy = NO;
     if (result == SDL_APP_FAILURE) { [self fail]; return; }
     if (result == SDL_APP_SUCCESS) { [self closeGame]; return; }
-    if (!_controls) [self attachControls];
+    if (!_engineWindow) [self attachControls];
 }
 - (void)rightClick {
     SDL_Window *window = SDL_GetMouseFocus();

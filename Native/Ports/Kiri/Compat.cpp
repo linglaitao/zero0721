@@ -49,8 +49,25 @@ iTVPStaticPlugin sMenuPlugin = { TJS_W("menu"), MenuStubLink, MenuStubUnlink };
 const tjs_char *kWin32DialogStub = TJS_W(
     "class WIN32Dialog\n"
     "{\n"
-    "  function WIN32Dialog() {}\n"
-    "  function messageBox(message, caption, type) { return !System.inform(message, caption, 2); }\n"
+    "  var owner; var modeless = false; var visible = false; var caption = \"\";\n"
+    "  function WIN32Dialog(win = void) { owner = win; }\n"
+    "  function messageBox(message, captionText = \"\", type = 0)\n"
+    "  {\n"
+    "    try { System.inform(message, captionText); } catch (e) {}\n"
+    "    return 1;\n"
+    "  }\n"
+    "  function loadResource(name) { return false; }\n"
+    "  function makeTemplate() { return 1; }\n"
+    "  function open() { visible = true; }\n"
+    "  function close() { visible = false; }\n"
+    "  function show(flag = true) { visible = flag; }\n"
+    "  function getItemText(id) { return \"\"; }\n"
+    "  function setItemText(id, text) { return 1; }\n"
+    "  function setItemEnabled(id, flag) {}\n"
+    "  function getItemEnabled(id) { return true; }\n"
+    "  function getItemInt(id) { return 0; }\n"
+    "  function setItemInt(id, v) {}\n"
+    "  function isExistentItem(id) { return false; }\n"
     "}\n");
 
 int32_t STDCALL Win32DialogStubLink(iTVPFunctionExporter *) {
