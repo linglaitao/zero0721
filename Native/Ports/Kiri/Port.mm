@@ -133,7 +133,12 @@ __attribute__((visibility("default")))
     }
     SDL_Event event;
     SDL_AppResult result = SDL_APP_CONTINUE;
-    while (result == SDL_APP_CONTINUE && SDL_PollEvent(&event)) result = SDL_AppEvent(_state,&event);
+    while (result == SDL_APP_CONTINUE && SDL_PollEvent(&event)) {
+        // Simulated gamepad hotplug triggers InitPadMapping -> resource:// gamecontrollerdb.txt,
+        // which aborts in SDLResourceMedia on iOS. Touch/keyboard play does not use pads.
+        if (event.type == SDL_EVENT_JOYSTICK_ADDED || event.type == SDL_EVENT_GAMEPAD_ADDED) continue;
+        result = SDL_AppEvent(_state,&event);
+    }
     if (result == SDL_APP_CONTINUE) result = SDL_AppIterate(_state);
     _busy = NO;
     if (result == SDL_APP_FAILURE) { [self fail]; return; }
