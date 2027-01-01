@@ -76,8 +76,13 @@ struct NativeGameScreen: View {
             if args.contains("-UITests") && args.contains("-TestPort") { start() }
         }
         #endif
+        .onAppear { PlayOrientation.lockLandscape() }
         .onChange(of: phase) { _, next in account(next == .active) }
-        .onDisappear { account(false); command("stop") }
+        .onDisappear {
+            account(false)
+            command("stop")
+            PlayOrientation.restorePortrait()
+        }
     }
 
     private func command(_ key: String) {

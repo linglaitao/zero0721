@@ -143,7 +143,14 @@ final class RealGameTests: XCTestCase {
             return app
         }
         run.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["native-game"].firstMatch.waitForExistence(timeout: 15))
+        let stage = app.descendants(matching: .any)["native-game"].firstMatch
+        XCTAssertTrue(stage.waitForExistence(timeout: 15))
+        var landscape = false
+        for _ in 0..<24 {
+            if stage.frame.width > stage.frame.height { landscape = true; break }
+            Thread.sleep(forTimeInterval: 0.25)
+        }
+        XCTAssertTrue(landscape, "Entering native game did not rotate to landscape")
         return app
     }
 
@@ -246,8 +253,8 @@ final class RealGameTests: XCTestCase {
         tapVirtual(app, x: 677, y: 275, vw: 1280, vh: 720)
         Thread.sleep(forTimeInterval: 2.5)
         let loadConfirm = capture("renpy-06d-load-confirm-modal")
-        // Ren'Py Load always asks for confirmation; Yes is at virtual (560, 395).
-        tapVirtual(app, x: 560, y: 395, vw: 1280, vh: 720)
+        // Ren'Py Load always asks for confirmation; Yes is at virtual (559, 417).
+        tapVirtual(app, x: 559, y: 417, vw: 1280, vh: 720)
         Thread.sleep(forTimeInterval: 6)
         let restored = capture("renpy-07-after-load")
 
@@ -451,27 +458,25 @@ final class RealGameTests: XCTestCase {
         XCTAssertGreaterThan(brightness(initial), 16, "KAG3 menu did not render")
 
         // KAG3 demo menu uses @style align=center, so link text sits on the center
-        // line. Non-link clicks on an @s link-wait are no-ops; probe center rows.
+        // line. Non-link clicks on an @s link-wait are no-ops; probe center rows in
+        // the 640x480 game canvas so the probe is independent of screen orientation.
         var entered = false
-        let xs: [CGFloat] = [0.5]
-        let ys: [CGFloat] = [0.20, 0.24, 0.28, 0.32, 0.36, 0.40, 0.44, 0.48, 0.52, 0.56, 0.60, 0.64, 0.68, 0.72]
-        for x in xs {
-            for y in ys {
-                tapScreen(app, x, y)
-                Thread.sleep(forTimeInterval: 2.0)
-                let now = capture("kag-link-probe-\(Int(y * 100))", attach: false)
-                if meanDiff(initial, now) > 1.5 {
-                    entered = true
-                    capture("kag-section-opened")
-                    break
-                }
+        var y = CGFloat(50)
+        while y <= 440 {
+            tapVirtual(app, x: 320, y: y, vw: 640, vh: 480)
+            Thread.sleep(forTimeInterval: 2.0)
+            let now = capture("kag-link-probe-\(Int(y))", attach: false)
+            if meanDiff(initial, now) > 1.5 {
+                entered = true
+                capture("kag-section-opened")
+                break
             }
-            if entered { break }
+            y += 16
         }
         XCTAssertTrue(entered, "No KAG3 menu link opened a scenario section")
 
         for _ in 0..<4 {
-            tapScreen(app, 0.5, 0.85)
+            tapVirtual(app, x: 320, y: 430, vw: 640, vh: 480)
             Thread.sleep(forTimeInterval: 1.4)
         }
         let beforeSave = capture("kag-02-before-save")
@@ -483,7 +488,7 @@ final class RealGameTests: XCTestCase {
         capture("kag-03-after-save")
 
         for _ in 0..<4 {
-            tapScreen(app, 0.5, 0.85)
+            tapVirtual(app, x: 320, y: 430, vw: 640, vh: 480)
             Thread.sleep(forTimeInterval: 1.4)
         }
         let advanced = capture("kag-04-advanced")
@@ -506,5 +511,12 @@ final class RealGameTests: XCTestCase {
         XCTAssertTrue(exitButton.waitForExistence(timeout: 10))
         exitButton.tap()
         XCTAssertTrue(app.buttons["launch"].waitForExistence(timeout: 20), "krkr-exit did not dismiss back to game info")
+        var portrait = false
+        for _ in 0..<24 {
+            let frame = app.windows.firstMatch.frame
+            if frame.height > frame.width { portrait = true; break }
+            Thread.sleep(forTimeInterval: 0.25)
+        }
+        XCTAssertTrue(portrait, "Leaving native game did not restore portrait orientation")
     }
 }

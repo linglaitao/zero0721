@@ -55,6 +55,9 @@ final class WakeDelegate: NSObject, UIApplicationDelegate {
                      completionHandler: @escaping () -> Void) {
         WakeDelegate.completion = completionHandler
     }
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        PlayOrientation.mask
+    }
 }
 
 // The session uses OperationQueue.main. Move the ephemeral download before returning to URLSession.
