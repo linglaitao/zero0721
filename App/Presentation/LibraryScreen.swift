@@ -110,6 +110,7 @@ struct LibraryScreen: View {
                 library.selected = games.dropFirst().first?.key
             }
             #endif
+            await library.backfillCovers()
         }
     }
 
@@ -243,39 +244,24 @@ struct GameInfo: View {
     let launch: () -> Void
     @State private var removal: Game?
 
+    private var engineBinding: Binding<String> {
+        Binding(
+            get: { game.engineOverride ?? "" },
+            set: { game.engineOverride = $0.isEmpty ? nil : $0; library.persist() }
+        )
+    }
+
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Artwork(url: game.cover, title: game.title, maxPixel: 1300)
-                        .aspectRatio(1.6, contentMode: .fit).clipShape(.rect(cornerRadius: 20))
-                    Text(game.title).font(.largeTitle.bold()).fontDesign(.serif)
-                    Label(game.playtime, systemImage: "clock").font(.headline.monospacedDigit())
-                        .accessibilityIdentifier("game-time")
-                    Text("\(game.studio) · \(game.category) · \(game.version)").foregroundStyle(.secondary)
-                    if !game.synopsis.isEmpty { Text(game.synopsis) }
-                    if let issue = game.launchIssue {
-                        Label(issue, systemImage: "info.circle").foregroundStyle(.secondary)
-                    } else {
-                        Button(action: launch) {
-                            Label("开始游戏", systemImage: "play.fill").frame(maxWidth: .infinity)
-                        }.mainAction().accessibilityIdentifier("launch")
-                    }
-                    Divider()
-                    Picker("运行引擎", selection: Binding(
-                        get: { game.engineOverride ?? "" },
-                        set: { game.engineOverride = $0.isEmpty ? nil : $0; library.persist() }
-                    )) {
-                        Text("自动（\(game.engineName)）").tag("")
-                        ForEach(Engine.allCases.filter { $0 != .windows }, id: \.rawValue) { engine in
-                            Text(engine.rawValue).tag(engine.rawValue)
-                        }
-                    }
-                    LabeledContent("安装状态", value: game.status)
-                    LabeledContent("启动次数", value: String(game.plays))
-                    if let date = game.lastPlayed { LabeledContent("上次游玩") { Text(date, style: .relative) } }
-                }.padding(20)
+            GeometryReader { geometry in
+                let landscape = geometry.size.width > geometry.size.height * 1.15 && geometry.size.width >= 560
+                if landscape {
+                    landscapeBody(size: geometry.size)
+                } else {
+                    portraitBody
+                }
             }
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("关闭") { dismiss() } }
                 ToolbarItem(placement: .primaryAction) {
@@ -290,6 +276,102 @@ struct GameInfo: View {
                 }
             }
             .modifier(RemoveGameDialog(game: $removal, after: { dismiss() }))
+        }
+    }
+
+    private var enginePicker: some View {
+        Picker("运行引擎", selection: engineBinding) {
+            Text("自动（\(game.engineName)）").tag("")
+            ForEach(Engine.allCases.filter { $0 != .windows }, id: \.rawValue) { engine in
+                Text(engine.rawValue).tag(engine.rawValue)
+            }
+        }
+    }
+
+    @ViewBuilder private var launchAction: some View {
+        Group {
+            if let issue = game.launchIssue {
+                Label(issue, systemImage: "info.circle").foregroundStyle(.secondary)
+            } else {
+                Button(action: launch) {
+                    Label("开始游戏", systemImage: "play.fill").frame(maxWidth: .infinity)
+                }.mainAction().accessibilityIdentifier("launch")
+            }
+        }
+    }
+
+    private var portraitBody: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Artwork(url: game.cover, title: game.title, maxPixel: 1300)
+                    .aspectRatio(1.6, contentMode: .fit).clipShape(.rect(cornerRadius: 20))
+                Text(game.title).font(.largeTitle.bold()).fontDesign(.serif)
+                    .accessibilityIdentifier("game-title")
+                Label(game.playtime, systemImage: "clock").font(.headline.monospacedDigit())
+                    .accessibilityIdentifier("game-time")
+                Text("\(game.studio) · \(game.category) · \(game.version)").foregroundStyle(.secondary)
+                if !game.synopsis.isEmpty { Text(game.synopsis) }
+                launchAction
+                Divider()
+                enginePicker
+                LabeledContent("安装状态", value: game.status)
+                LabeledContent("启动次数", value: String(game.plays))
+                if let date = game.lastPlayed { LabeledContent("上次游玩") { Text(date, style: .relative) } }
+            }.padding(20)
+        }
+    }
+
+    private func landscapeBody(size: CGSize) -> some View {
+        let coverWidth = min(max(132, min(size.height * 0.42, size.width * 0.2)), 220)
+        return HStack(alignment: .top, spacing: 22) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    Artwork(url: game.cover, title: game.title, maxPixel: 900, fit: true)
+                        .aspectRatio(0.74, contentMode: .fit)
+                        .frame(width: coverWidth)
+                        .clipShape(.rect(cornerRadius: 16))
+                        .shadow(color: Color.black.opacity(0.22), radius: 12, x: 0, y: 5)
+                    Text("\(game.studio) · \(game.category)").font(.subheadline).foregroundStyle(.secondary)
+                    Text("版本 \(game.version)").font(.caption).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 14)
+            }
+            .frame(width: coverWidth)
+            .scrollIndicators(.hidden)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(game.title).font(.title.bold()).fontDesign(.serif)
+                        .accessibilityIdentifier("game-title")
+                    HStack(spacing: 16) {
+                        Label(game.playtime, systemImage: "clock").font(.subheadline.monospacedDigit())
+                            .accessibilityIdentifier("game-time")
+                        Label(game.status, systemImage: "checkmark.circle").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    launchAction
+                    enginePicker
+                    if !game.synopsis.isEmpty {
+                        Divider()
+                        Text("简介").font(.headline)
+                        Text(game.synopsis).textSelection(.enabled).lineSpacing(3)
+                    }
+                    Divider()
+                    LabeledContent("启动次数", value: String(game.plays))
+                    if let date = game.lastPlayed { LabeledContent("上次游玩") { Text(date, style: .relative) } }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 14)
+            }
+            .frame(maxWidth: .infinity)
+            .scrollIndicators(.hidden)
+        }
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background {
+            Color.clear
+                .accessibilityElement()
+                .accessibilityIdentifier("game-info-landscape")
         }
     }
 }

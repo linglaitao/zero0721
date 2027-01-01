@@ -144,6 +144,7 @@ final class Library {
     var message: String?
     var busy = 0
     var selected: UUID?
+    @ObservationIgnored private var fetchingCovers = Set<UUID>()
 
     init(container: ModelContainer) { self.container = container }
 
@@ -160,6 +161,9 @@ final class Library {
             context.insert(game)
             try context.save()
             selected = game.key
+            if !CoverStore.hasLocalCover(game) {
+                Task { await self.backfillCovers([game]) }
+            }
             return game
         } catch {
             context.rollback()
@@ -214,5 +218,56 @@ final class Library {
     func persist() {
         do { try container.mainContext.save() }
         catch { container.mainContext.rollback(); message = error.localizedDescription }
+    }
+
+    /// Fill missing covers from local index, VNDB or Bangumi. Exact title/alias
+    /// matching lives in ShinnkuCovers; failures leave the placeholder untouched
+    /// and retry on a later pass.
+    func backfillCovers(_ games: [Game]? = nil) async {
+        let targets: [Game]
+        if let games {
+            targets = games
+        } else {
+            targets = (try? container.mainContext.fetch(FetchDescriptor<Game>())) ?? []
+        }
+        for game in targets {
+            if Task.isCancelled { return }
+            guard !CoverStore.hasLocalCover(game), !fetchingCovers.contains(game.key) else { continue }
+            fetchingCovers.insert(game.key)
+            await fetchCover(for: game)
+            fetchingCovers.remove(game.key)
+        }
+    }
+
+    func backfillCover(for game: Game, remoteURL: String?) async {
+        if CoverStore.hasLocalCover(game) { return }
+        if let remoteURL, let url = URL(string: remoteURL),
+           let image = await CoverThumbnails.shared.load(url),
+           CoverStore.save(image, for: game) {
+            persist()
+            return
+        }
+        await backfillCovers([game])
+    }
+
+    private func fetchCover(for game: Game) async {
+        let title = game.title
+        let cleaned = ShinnkuCovers.query(title)
+        var candidates = [ShinnkuCovers.indexed(title), ShinnkuCovers.indexed(cleaned)].compactMap { $0 }.compactMap { URL(string: $0) }
+        var lookedUp = false
+        while !Task.isCancelled, !candidates.isEmpty {
+            let next = candidates.removeFirst()
+            if let image = await CoverThumbnails.shared.load(next), !Task.isCancelled {
+                if CoverStore.save(image, for: game) { persist() }
+                return
+            }
+            if candidates.isEmpty && !lookedUp {
+                lookedUp = true
+                if let remote = await ShinnkuCovers.shared.find(title, excluding: next.absoluteString),
+                   remote.absoluteString != next.absoluteString {
+                    candidates.append(remote)
+                }
+            }
+        }
     }
 }

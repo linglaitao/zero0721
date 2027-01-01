@@ -149,12 +149,11 @@ final class RealGameTests: XCTestCase {
             return app
         }
         run.tap()
-        let stage = usesSDLWindow ? app.buttons["krkr-save"].firstMatch
-            : app.descendants(matching: .any)["native-game"].firstMatch
-        XCTAssertTrue(stage.waitForExistence(timeout: 40))
+        let dial = app.buttons["edge-fab-main"].firstMatch
+        XCTAssertTrue(dial.waitForExistence(timeout: 40), "Unified speed dial did not attach over game window")
         var landscape = false
         for _ in 0..<24 {
-            let frame = usesSDLWindow ? app.frame : stage.frame
+            let frame = app.frame
             if frame.width > frame.height { landscape = true; break }
             Thread.sleep(forTimeInterval: 0.25)
         }
@@ -162,25 +161,42 @@ final class RealGameTests: XCTestCase {
         return app
     }
 
+    /// Expand the unified liquid-glass speed dial and tap one child action.
+    /// Also asserts the child expands inward from the snapped edge and stays on screen.
+    private func tapDialItem(_ app: XCUIApplication, _ id: String) {
+        let main = app.buttons["edge-fab-main"].firstMatch
+        guard main.waitForExistence(timeout: 20) else {
+            capture("dial-main-missing-\(id)")
+            XCTFail("Speed dial main button missing")
+            return
+        }
+        if (main.value as? String) != "已展开" {
+            main.tap()
+            Thread.sleep(forTimeInterval: 1.0)
+        }
+        let item = app.buttons[id].firstMatch
+        guard item.waitForExistence(timeout: 6) else {
+            capture("dial-item-missing-\(id)")
+            XCTFail("Speed dial child \(id) missing")
+            return
+        }
+        XCTAssertEqual(main.value as? String, "已展开", "Main dial should be expanded")
+        let childFrame = item.frame
+        XCTAssertGreaterThanOrEqual(childFrame.minX, 0, "Child button off-screen left")
+        XCTAssertLessThanOrEqual(childFrame.maxX, app.frame.width + 4, "Child button off-screen right")
+        XCTAssertGreaterThanOrEqual(childFrame.minY, 0, "Child button off-screen top")
+        XCTAssertLessThanOrEqual(childFrame.maxY, app.frame.height + 4, "Child button off-screen bottom")
+        XCTAssertTrue(item.isHittable, "Speed dial child \(id) not hittable")
+        item.tap()
+        // Choosing a child collapses the dial automatically.
+        for _ in 0..<10 where (main.value as? String) == "已展开" {
+            Thread.sleep(forTimeInterval: 0.2)
+        }
+    }
+
     private func openMenuCommand(_ app: XCUIApplication, _ title: String) {
-        let menu = app.buttons["port-menu"].firstMatch.exists ? app.buttons["port-menu"].firstMatch : app.buttons["游戏操作"].firstMatch
-        if menu.waitForExistence(timeout: 8) {
-            menu.tap()
-        } else {
-            let fallback = app.buttons.matching(NSPredicate(format: "identifier == 'ellipsis' OR label == 'ellipsis'")).firstMatch
-            if fallback.exists { fallback.tap() } else {
-                XCTFail("Port operation menu button not found")
-                return
-            }
-        }
-        Thread.sleep(forTimeInterval: 0.6)
-        let candidates = [app.menuItems[title].firstMatch, app.buttons[title].firstMatch, app.staticTexts[title].firstMatch]
-        if let entry = candidates.first(where: { $0.exists }) {
-            entry.tap()
-        } else {
-            capture("menu-item-missing-\(title)")
-            XCTFail("Port menu item not found: \(title)")
-        }
+        // Ren'Py "Esc" (game menu) and ONS "游戏菜单" both live on port-menu in the dial.
+        tapDialItem(app, "port-menu")
     }
 
     func testRenpyTheQuestion() throws {
@@ -527,9 +543,31 @@ final class RealGameTests: XCTestCase {
         Thread.sleep(forTimeInterval: 5)
         let beforeSave = capture("kag-02-before-save")
 
-        let saveButton = app.buttons["krkr-save"]
-        XCTAssertTrue(saveButton.waitForExistence(timeout: 15), "KiriKiri save control not attached")
-        saveButton.tap()
+        // Exercise the draggable speed dial itself on KiriKiri's SDL window:
+        // drag from right edge to left edge, verify edge snap, inward fan and scrim collapse.
+        let mainDial = app.buttons["edge-fab-main"].firstMatch
+        XCTAssertTrue(mainDial.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["krkr-save"].firstMatch.isHittable, "Legacy KiriKiri native buttons must be removed")
+        let screenW = app.frame.width, screenH = app.frame.height
+        mainDial.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.2, thenDragTo: app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: 90, dy: screenH * 0.4)))
+        Thread.sleep(forTimeInterval: 1.2)
+        let snapped = mainDial.frame
+        XCTAssertLessThan(snapped.midX, screenW * 0.2, "Main dial did not snap to nearest (left) edge: \(snapped)")
+        mainDial.tap()
+        Thread.sleep(forTimeInterval: 1.0)
+        let menuChild = app.buttons["krkr-menu"].firstMatch
+        XCTAssertTrue(menuChild.waitForExistence(timeout: 5))
+        XCTAssertTrue(menuChild.isHittable)
+        XCTAssertGreaterThan(menuChild.frame.midX, mainDial.frame.midX, "Left-docked dial must fan children rightward")
+        capture("kag-dial-expanded-left")
+        let scrim = app.descendants(matching: .any)["edge-fab-scrim"].firstMatch
+        if scrim.exists { scrim.tap() } else { mainDial.tap() }
+        Thread.sleep(forTimeInterval: 0.8)
+        XCTAssertEqual(mainDial.value as? String, "已收起", "Blank tap must collapse the speed dial")
+
+        tapDialItem(app, "krkr-save")
         Thread.sleep(forTimeInterval: 3)
         capture("kag-03-after-save")
 
@@ -539,9 +577,7 @@ final class RealGameTests: XCTestCase {
         }
         let advanced = capture("kag-04-advanced")
 
-        let loadButton = app.buttons["krkr-load"]
-        XCTAssertTrue(loadButton.waitForExistence(timeout: 10))
-        loadButton.tap()
+        tapDialItem(app, "krkr-load")
         Thread.sleep(forTimeInterval: 5)
         let restored = capture("kag-05-after-load")
         assertNoNativeError(app, "save-load")
@@ -553,14 +589,12 @@ final class RealGameTests: XCTestCase {
         XCTAssertGreaterThan(change, 0.5, "KAG3 scenario did not advance after bookmark save")
         XCTAssertLessThan(backToSaved, stayAtAdvanced, "KAG3 bookmark load did not restore the saved state")
 
-        let exitButton = app.buttons["krkr-exit"]
-        XCTAssertTrue(exitButton.waitForExistence(timeout: 10))
-        exitButton.tap()
+        tapDialItem(app, "krkr-exit")
         // LibraryScreen dismisses the info sheet before presenting the game.
         // Exit must reveal the library. Reopen the tile to verify it remains usable.
         let tile = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'game-'")).firstMatch
         XCTAssertTrue(tile.waitForExistence(timeout: 25), "KiriKiri did not return to the library")
-        XCTAssertFalse(exitButton.exists, "The SDL overlay is still on screen")
+        XCTAssertFalse(mainDial.exists, "The game speed dial is still on screen after exit")
         var portrait = false
         for _ in 0..<24 {
             let frame = app.windows.firstMatch.frame

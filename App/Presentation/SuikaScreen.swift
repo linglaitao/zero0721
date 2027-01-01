@@ -19,15 +19,19 @@ struct SuikaScreen: View {
     @State private var feedback = ""
     @State private var finish: String?
 
+    private let dialItems = [
+        SpeedDialItem(id: "s2-save", title: "快速存档", symbol: "square.and.arrow.down", accessibilityID: "s2-save"),
+        SpeedDialItem(id: "s2-load", title: "读取快存", symbol: "clock.arrow.circlepath", accessibilityID: "s2-load"),
+        SpeedDialItem(id: "exit", title: "退出游戏", symbol: "power", accessibilityID: "exit")
+    ]
+
     var body: some View {
         GeometryReader { geo in
-            let wide = geo.size.width > geo.size.height
-            let layout = wide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
-            layout {
-                controls(wide: wide)
+            ZStack {
                 SuikaViewport(session: session)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            .frame(width: geo.size.width, height: geo.size.height)
             .overlay(alignment: .bottom) {
                 if !feedback.isEmpty {
                     Text(feedback)
@@ -42,6 +46,19 @@ struct SuikaScreen: View {
         }
         .environment(\.colorScheme, .dark)
         .background(Color.black.ignoresSafeArea())
+        .edgeSpeedDial(items: dialItems) { command in
+            switch command {
+            case "exit":
+                stop()
+                dismiss()
+            case "s2-save" where running:
+                feedback = session.checkpoint(restore: false)
+            case "s2-load" where running:
+                feedback = session.checkpoint(restore: true)
+            default:
+                break
+            }
+        }
         .task {
             guard !running else { return }
             session.ended = { message in
@@ -73,28 +90,6 @@ struct SuikaScreen: View {
         .alert("Suika2", isPresented: Binding(get: { finish != nil }, set: { if !$0 { finish = nil } })) {
             Button("返回") { dismiss() }
         } message: { Text(finish ?? "") }
-    }
-
-    private func controls(wide: Bool) -> some View {
-        let layout = wide ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-        return layout {
-            Button("退出", systemImage: "xmark") {
-                stop()
-                dismiss()
-            }
-                .floatingAction().accessibilityIdentifier("exit")
-            Spacer()
-            Button("快速存档", systemImage: "square.and.arrow.down") {
-                feedback = session.checkpoint(restore: false)
-            }.floatingAction().accessibilityIdentifier("s2-save").disabled(!running)
-            Button("读取快存", systemImage: "clock.arrow.circlepath") {
-                feedback = session.checkpoint(restore: true)
-            }.floatingAction().accessibilityIdentifier("s2-load").disabled(!running)
-        }
-        .controlSize(.large)
-        .labelStyle(.iconOnly)
-        .padding(8)
-        .frame(width: wide ? 68 : nil, height: wide ? nil : 64)
     }
 
     private func stop() {

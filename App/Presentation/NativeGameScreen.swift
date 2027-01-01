@@ -22,38 +22,40 @@ struct NativeGameScreen: View {
     @State private var clock = PlayClock()
     @State private var started = false
 
+    private var dialItems: [SpeedDialItem] {
+        switch port {
+        case .renios:
+            return [
+                SpeedDialItem(id: "esc", title: "游戏菜单", symbol: "slider.horizontal.3", accessibilityID: "port-menu"),
+                SpeedDialItem(id: "enter", title: "回车", symbol: "return", accessibilityID: "port-enter"),
+                SpeedDialItem(id: "space", title: "空格", symbol: "space", accessibilityID: "port-space"),
+                SpeedDialItem(id: "exit", title: "退出游戏", symbol: "power", accessibilityID: "port-exit")
+            ]
+        case .krkr:
+            return [
+                SpeedDialItem(id: "menu", title: "系统菜单", symbol: "ellipsis", accessibilityID: "krkr-menu"),
+                SpeedDialItem(id: "save1", title: "快存槽位 1", symbol: "square.and.arrow.down", accessibilityID: "krkr-save"),
+                SpeedDialItem(id: "load1", title: "快读槽位 1", symbol: "clock.arrow.circlepath", accessibilityID: "krkr-load"),
+                SpeedDialItem(id: "space", title: "推进文本", symbol: "space", accessibilityID: "krkr-space"),
+                SpeedDialItem(id: "exit", title: "退出游戏", symbol: "power", accessibilityID: "krkr-exit")
+            ]
+        case .yuri:
+            return [
+                SpeedDialItem(id: "menu", title: "系统菜单", symbol: "ellipsis", accessibilityID: "port-menu"),
+                SpeedDialItem(id: "esc", title: "Esc", symbol: "keyboard", accessibilityID: "port-esc"),
+                SpeedDialItem(id: "return", title: "回车", symbol: "return", accessibilityID: "port-return"),
+                SpeedDialItem(id: "space", title: "空格", symbol: "space", accessibilityID: "port-space"),
+                SpeedDialItem(id: "exit", title: "退出游戏", symbol: "power", accessibilityID: "port-exit")
+            ]
+        }
+    }
+
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Button("退出", systemImage: "xmark") { dismiss() }.accessibilityIdentifier("exit")
-                Spacer()
-                Text(port.title).font(.subheadline).foregroundStyle(.secondary)
-                Spacer()
-                Menu {
-                    Button("游戏菜单", systemImage: "ellipsis") { command("menu") }
-                    if port == .renios {
-                        Button("Esc", systemImage: "keyboard") { command("esc") }
-                        Button("回车", systemImage: "return") { command("enter") }
-                        Button("空格", systemImage: "space") { command("space") }
-                    }
-                    if port == .krkr {
-                        Button("存入槽位 1", systemImage: "square.and.arrow.down") { command("save1") }
-                        Button("读取槽位 1", systemImage: "clock.arrow.circlepath") { command("load1") }
-                    }
-                    if port == .yuri {
-                        Button("Esc", systemImage: "keyboard") { command("esc") }
-                        Button("回车", systemImage: "return") { command("return") }
-                    }
-                } label: {
-                    Label("游戏操作", systemImage: "ellipsis")
-                }
-                .accessibilityIdentifier("port-menu")
-                .disabled(stage == nil)
-            }
-            .labelStyle(.iconOnly).controlSize(.large).buttonStyle(.bordered)
-            .padding(.horizontal).padding(.vertical, 4)
+        ZStack {
+            Color.black.ignoresSafeArea()
             if let stage {
-                NativeViewport(controller: stage).accessibilityIdentifier("native-game")
+                NativeViewport(controller: stage)
+                    .accessibilityIdentifier("native-game")
             } else if let message {
                 ContentUnavailableView("无法启动", systemImage: "exclamationmark.triangle", description: Text(message))
             } else {
@@ -68,8 +70,14 @@ struct NativeGameScreen: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
+        .edgeSpeedDial(items: dialItems) { command in
+            if command == "exit" {
+                dismiss()
+            } else if stage != nil {
+                self.command(command)
+            }
+        }
         #if DEBUG && targetEnvironment(simulator)
         .task {
             let args = ProcessInfo.processInfo.arguments

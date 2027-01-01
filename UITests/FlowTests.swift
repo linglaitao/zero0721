@@ -24,6 +24,20 @@ final class FlowTests: XCTestCase {
         add(screen)
     }
 
+    private func tapDialButton(_ app: XCUIApplication, _ id: String) {
+        let main = app.buttons["edge-fab-main"].firstMatch
+        XCTAssertTrue(main.waitForExistence(timeout: 10), "Speed dial main button missing")
+        if (main.value as? String) != "已展开" {
+            main.tap()
+            Thread.sleep(forTimeInterval: 0.8)
+        }
+        let child = app.buttons[id].firstMatch
+        XCTAssertTrue(child.waitForExistence(timeout: 5), "Speed dial item \(id) missing")
+        XCTAssertTrue(child.isHittable, "Speed dial item \(id) not hittable")
+        child.tap()
+        Thread.sleep(forTimeInterval: 0.5)
+    }
+
     func testImportAndPlay() throws {
         continueAfterFailure = false
         let app = launch(["-TestImport"])
@@ -47,6 +61,37 @@ final class FlowTests: XCTestCase {
         line.tap()
         XCTAssertTrue(app.buttons["选择甲"].waitForExistence(timeout: 5))
         capture("04-choices")
+    }
+
+    func testLandscapeGameInfoLayout() throws {
+        continueAfterFailure = false
+        let app = launch(["-TestImport"])
+        XCTAssertTrue(app.buttons["select-file"].waitForExistence(timeout: 30))
+        app.buttons["select-file"].tap()
+        let tile = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'game-'")).firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 30))
+        tile.tap()
+        let launchButton = app.buttons["launch"]
+        XCTAssertTrue(launchButton.waitForExistence(timeout: 10))
+        let marker = app.descendants(matching: .any)["game-info-landscape"]
+        XCTAssertFalse(marker.exists, "Portrait detail should use single-column layout")
+
+        defer { XCUIDevice.shared.orientation = .portrait }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(marker.waitForExistence(timeout: 8), "Landscape detail layout did not activate")
+        let title = app.staticTexts["game-title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(launchButton.isHittable, "Launch button must be immediately usable in landscape")
+        XCTAssertGreaterThan(title.frame.minX, 150, "Title belongs in the right column beside the cover")
+        XCTAssertLessThan(launchButton.frame.midY, app.frame.height * 0.72, "Launch action pushed below landscape fold")
+        capture("landscape-game-info")
+
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(launchButton.waitForExistence(timeout: 8))
+        for _ in 0..<12 where marker.exists {
+            Thread.sleep(forTimeInterval: 0.25)
+        }
+        XCTAssertFalse(marker.exists, "Portrait rotation should restore single-column layout")
     }
 
     func testLiveDiscoverySearch() throws {
@@ -99,22 +144,36 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(stage.waitForExistence(timeout: 20))
         expectStage("label CONTAINS '天文台' AND value CONTAINS 'PCM'")
         capture("native-night")
-        app.buttons["s2-save"].tap()
+        tapDialButton(app, "s2-save")
         expectStage("value CONTAINS 'Saved'")
         defer { XCUIDevice.shared.orientation = .portrait }
         XCUIDevice.shared.orientation = .landscapeLeft
         expectStage("label CONTAINS '天文台'")
+        // After rotation the dial must stay inside the landscape safe area and fan leftward.
+        let mainDial = app.buttons["edge-fab-main"].firstMatch
+        XCTAssertTrue(mainDial.waitForExistence(timeout: 8))
+        let frame = mainDial.frame
+        XCTAssertLessThanOrEqual(frame.maxX, app.frame.width, "Dial out of landscape bounds")
+        XCTAssertGreaterThanOrEqual(frame.minX, 0, "Dial out of landscape bounds left")
+        if (mainDial.value as? String) != "已展开" { mainDial.tap() }
+        Thread.sleep(forTimeInterval: 0.8)
+        let saveChild = app.buttons["s2-save"].firstMatch
+        XCTAssertTrue(saveChild.waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(mainDial.frame.midX, saveChild.frame.midX, "Right-docked dial must fan children leftward")
+        capture("native-landscape-dial")
+        mainDial.tap()
+        Thread.sleep(forTimeInterval: 0.6)
         capture("native-landscape")
         stage.tap()
         Thread.sleep(forTimeInterval: 0.65)
         capture("native-fade")
         expectStage("label CONTAINS '天亮了' AND value CONTAINS 'dawn.txt'")
         capture("native-dawn")
-        app.buttons["s2-load"].tap()
+        tapDialButton(app, "s2-load")
         expectStage("label CONTAINS '天文台' AND value CONTAINS 'Loaded' AND value CONTAINS 'init.txt'")
         capture("native-restored")
         XCUIDevice.shared.orientation = .portrait
-        app.buttons["exit"].tap()
+        tapDialButton(app, "exit")
         let library = app.tabBars.buttons["游戏库"]
         XCTAssertTrue(library.waitForExistence(timeout: 10))
         library.tap()

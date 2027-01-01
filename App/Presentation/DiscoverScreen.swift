@@ -115,7 +115,9 @@ struct DiscoverScreen: View {
             }
             .sheet(item: $selection) { match in
                 RemoteInfo(match: model.matches.first(where: { $0.id == match.id }) ?? match) { name, url, digest, file in
-                    downloads.enqueue(name: name, url: url, digest: digest, file: file)
+                    let cover = match.availableSources.first(where: { $0.game.title == name })?.game.cover
+                        ?? match.first.cover
+                    downloads.enqueue(name: name, url: url, digest: digest, file: file, coverURL: cover)
                     selection = nil
                     tab = .downloads
                 }

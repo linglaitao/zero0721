@@ -11,6 +11,7 @@ struct Transfer: Codable, Identifiable {
     let url: URL
     let sha256: String?
     var file: RemoteFile? = nil
+    var coverURL: String? = nil
     var received: Int64 = 0
     var total: Int64 = 0
     var phase: Phase = .running
@@ -118,12 +119,12 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
 
     func updateActivities() { status.reconcile(jobs) }
 
-    func enqueue(name: String, url: URL, digest: String? = nil, file: RemoteFile? = nil) {
+    func enqueue(name: String, url: URL, digest: String? = nil, file: RemoteFile? = nil, coverURL: String? = nil) {
         guard url.scheme == "https", url.host != nil, url.user == nil, url.password == nil else {
             library.message = "请使用 HTTPS 直链"
             return
         }
-        let job = Transfer(id: UUID(), name: name, url: url, sha256: digest, file: file)
+        let job = Transfer(id: UUID(), name: name, url: url, sha256: digest, file: file, coverURL: coverURL)
         jobs.insert(job, at: 0)
         resume(job)
     }
@@ -245,6 +246,9 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
                 if installed.title == job.id.uuidString {
                     installed.title = (job.name as NSString).deletingPathExtension
                     library.persist()
+                }
+                if !CoverStore.hasLocalCover(installed) {
+                    await library.backfillCover(for: installed, remoteURL: job.coverURL)
                 }
                 try? FileManager.default.removeItem(at: job.archive)
                 if job.exported { try? FileManager.default.removeItem(at: job.folder) }
