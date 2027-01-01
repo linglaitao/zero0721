@@ -49,6 +49,13 @@ ditto "$fw" "$dest/Frameworks/ZeroKiri.framework"
 core=../krkrz_dev/src/core
 cp "$core/data/fonts.json" "$dest/PortAssets/KiriFonts/fonts.json"
 ditto "$core/data/fonts" "$dest/PortAssets/KiriFonts/fonts"
+# krkrz marks resource/* for an app bundle's Resources folder, which a static
+# engine library never populates. Ship them flat for .app root staging.
+mkdir -p "$dest/KrkrResource"
+for rf in "$core"/resource/*; do
+  [ -f "$rf" ] || continue
+  cp "$rf" "$dest/KrkrResource/"
+done
 cp "$core/licenses/texts/fonts-noto.txt" "$dest/PortAssets/KiriFonts-OFL.txt"
 cp "$core/LICENSE" "$dest/PortAssets/KiriKiri-Z.txt"
 cp LICENSE "$dest/PortAssets/KiriKiri-iOS.txt"
