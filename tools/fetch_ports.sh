@@ -4,7 +4,7 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
-tag="${PORTS_RELEASE_TAG:-engines-53080995171}"
+tag="${PORTS_RELEASE_TAG:-engines-53087610965}"
 base="${PORTS_RELEASE_BASE_URL:-https://github.com/linglaitao/zero0721/releases/download/$tag}"
 manifest="tools/ports-sha256.txt"
 test -s "$manifest"
