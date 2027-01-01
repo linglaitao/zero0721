@@ -51,7 +51,8 @@ __attribute__((visibility("default")))
     if (_started) return;
     _started = YES;
     _host = self.view.window;
-    [self seedFonts];
+    // Use the game's own Font.addFont font via PolyfillInitialize rather than
+    // fonts.json system font registry, which routes through SDLResourceMedia checks.
     ZRKrkrPrepareCompatibility();
     // krkrz treats non-option argv[1] as a file argument when acceptfilenameargument
     // is set; give InitPath an explicit project directory via environment.
@@ -59,8 +60,8 @@ __attribute__((visibility("default")))
     NSLog(@"KRKR start project=%@ datapath=%@", _root, _data);
     SDL_SetMainReady();
     char *args[] = {(char *)NSBundle.mainBundle.executablePath.fileSystemRepresentation, (char *)_root.fileSystemRepresentation,
-        (char *)_data.UTF8String, (char *)_name.UTF8String, (char *)"-deffont=Noto Sans JP", nullptr};
-    SDL_AppResult status = SDL_AppInit(&_state,5,args);
+        (char *)_data.UTF8String, (char *)_name.UTF8String, nullptr};
+    SDL_AppResult status = SDL_AppInit(&_state,4,args);
     _running = YES;
     if (status != SDL_APP_CONTINUE) { [self fail]; return; }
     _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(render:)];
