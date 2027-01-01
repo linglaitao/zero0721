@@ -10,10 +10,20 @@ lsp 0,":s/20,20,0;#ffffff23:59   A signal from the last train.",62,336
 lsp 1,":s/18,18,0;#ffffffListen",100,406
 lsp 2,":s/18,18,0;#ffffffReply",435,406
 print 1
+mov %2,23
 saveon
 savegame 1
+; Yuri initially restores a text window. This scene uses only sprites.
+textoff
+repaint
+if %2=23 goto *choice
+bg black,1
+click
+end
+*choice
 click
 getmousepos %0,%1
+mov %2,6
 dwave 0,"se/contact.ogg"
 csp -1
 if %0>320 goto *reply

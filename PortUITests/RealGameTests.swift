@@ -556,7 +556,11 @@ final class RealGameTests: XCTestCase {
         let exitButton = app.buttons["krkr-exit"]
         XCTAssertTrue(exitButton.waitForExistence(timeout: 10))
         exitButton.tap()
-        XCTAssertTrue(app.buttons["launch"].waitForExistence(timeout: 20), "krkr-exit did not dismiss back to game info")
+        // LibraryScreen dismisses the info sheet before presenting the game.
+        // Exit must reveal the library. Reopen the tile to verify it remains usable.
+        let tile = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'game-'")).firstMatch
+        XCTAssertTrue(tile.waitForExistence(timeout: 25), "KiriKiri did not return to the library")
+        XCTAssertFalse(exitButton.exists, "The SDL overlay is still on screen")
         var portrait = false
         for _ in 0..<24 {
             let frame = app.windows.firstMatch.frame
@@ -564,5 +568,8 @@ final class RealGameTests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.25)
         }
         XCTAssertTrue(portrait, "Leaving native game did not restore portrait orientation")
+        capture("kag-06-library")
+        tile.tap()
+        XCTAssertTrue(app.buttons["launch"].waitForExistence(timeout: 15), "Could not reopen game info")
     }
 }
