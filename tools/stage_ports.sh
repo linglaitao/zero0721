@@ -43,6 +43,12 @@ done
 for folder in renpy-runtime PortAssets; do
     if [[ -d "$src/$folder" ]]; then ditto "$src/$folder" "$app/$folder"; fi
 done
+if [[ -d "$src/KrkrResource" ]]; then
+    for rf in "$src"/KrkrResource/*; do
+        [[ -f "$rf" ]] || continue
+        ditto "$rf" "$app/$(basename "$rf")"
+    done
+fi
 if [[ "$CONFIGURATION" == Debug && "$PLATFORM_NAME" == iphonesimulator ]]; then
     if [[ -d "$src/Samples" ]]; then ditto "$src/Samples" "$app/PortSamples"; fi
     if [[ -d "$src/Frameworks/ZeroONS.framework" ]]; then

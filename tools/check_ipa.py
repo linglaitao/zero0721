@@ -39,6 +39,7 @@ def verify(path, build):
             "renpy-runtime/renpy.py",
             "PortAssets/font.ttf", "PortAssets/host.py", "PortAssets/embedded.py", "PortAssets/overlay.rpy",
             "PortAssets/KiriFonts/fonts.json", "PortAssets/KiriFonts/fonts/notosansjp-regular.otf",
+            "config.cf", "messages.json", "SysInitScript.tjs",
         ]:
             assert package.getinfo(prefix + runtime).file_size > 0, runtime
         assert not any(name.startswith(prefix + "PortSamples/") for name in names)

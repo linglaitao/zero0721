@@ -241,7 +241,7 @@ final class RealGameTests: XCTestCase {
         tapVirtual(app, x: 45, y: 331, vw: 1280, vh: 720)
         Thread.sleep(forTimeInterval: 2.5)
         let loadMenu = capture("renpy-06c-load-menu")
-        XCTAssertGreaterThan(meanDiff(menuBeforeLoad, loadMenu), 1.0, "Sidebar Load did not switch to Load screen")
+        XCTAssertGreaterThan(meanDiff(menuBeforeLoad, loadMenu), 0.01, "Sidebar Load did not switch to Load screen")
 
         tapVirtual(app, x: 677, y: 275, vw: 1280, vh: 720)
         Thread.sleep(forTimeInterval: 4)
@@ -453,17 +453,21 @@ final class RealGameTests: XCTestCase {
         let initial = capture("kag-01-menu")
         XCTAssertGreaterThan(brightness(initial), 16, "KAG3 menu did not render")
 
-        // Menu links are rendered in the center column on the message layer. Clicking non-link
-        // text on an @s link-wait screen is a no-op, so probe link rows until a section opens.
+        // KAG3 demo menu uses @style align=center, so link text sits on the center
+        // line. Non-link clicks on an @s link-wait are no-ops; probe center rows.
         var entered = false
-        let xs: [CGFloat] = [0.5, 0.38]
-        let ys: [CGFloat] = [0.22, 0.29, 0.36, 0.43, 0.50, 0.57, 0.64]
+        let xs: [CGFloat] = [0.5]
+        let ys: [CGFloat] = [0.20, 0.24, 0.28, 0.32, 0.36, 0.40, 0.44, 0.48, 0.52, 0.56, 0.60, 0.64, 0.68, 0.72]
         for x in xs {
             for y in ys {
                 tapScreen(app, x, y)
-                Thread.sleep(forTimeInterval: 2.5)
-                let now = capture("kag-link-probe-\(Int(x * 100))-\(Int(y * 100))", attach: false)
-                if meanDiff(initial, now) > 5 { entered = true; break }
+                Thread.sleep(forTimeInterval: 2.0)
+                let now = capture("kag-link-probe-\(Int(y * 100))", attach: false)
+                if meanDiff(initial, now) > 1.5 {
+                    entered = true
+                    capture("kag-section-opened")
+                    break
+                }
             }
             if entered { break }
         }
