@@ -1,0 +1,13 @@
+53080711846
+f08b643982638bff6f2d228dd499711a537aabaa
+ports-evidence
+sha256:53ba4b0c592937bf141e408198f59886375dcde0eae42791120827fa9dc03f43
+Stack: __pthread_kill / pthread_kill / abort / malloc_vreport / malloc_report / std::__1::basic_string<char, std::__1::char_traits<char>, std::__1:: / std::__1::basic_string<char, std::__1::char_traits<char>, std::__1:: / SDLResourceMedia::Resolve(std::__1::basic_string<char, std::__1::cha / SDLResourceMedia::CheckExistentStorage(TJS::tTJSString const&) / tTVPStorageMediaManager::CheckExistentStorage(TJS::tTJSString const& / TVPIsExistentStorageNoSearchNoNormalize(TJS::tTJSString const&) / TVPGetPlacedPath(TJS::tTJSString const&) / TVPGetFontStream(TJS::tTJSString const&) / tGenericFreeTypeFace::tGenericFreeTypeFace(std::__1::basic_string<ch / tFreeTypeFace::tFreeTypeFace(std::__1::vector<std::__1::basic_string / FreeTypeFontRasterizer::ApplyFont(tTVPFont const&) / FreeTypeFontRasterizer::ApplyFont(tTVPNativeBaseBitmap*, bool) / tTVPNativeBaseBitmap::ApplyFont() / tTVPNativeBaseBitmap::GetTextSize(TJS::tTJSString const&) / tTVPNativeBaseBitmap::GetTextWidth(TJS::tTJSString const&) / tTJSNI_BaseLayer::GetTextWidth(TJS::tTJSString const&) / tTJSNC_Font::tTJSNC_Font()::NCM_getTextWidth::Process(TJS::tTJSVaria
+97284 2cdca7e99d7918a142de89f48a85f0335056cd2ead5909394b692c076cd714a5 1-1-LT1.save
+96240 e7d3a28be6ea12f8a344d0c6f401e766088b16d571f54cd87edb78d828499641 auto-2-LT1.save
+97284 2cdca7e99d7918a142de89f48a85f0335056cd2ead5909394b692c076cd714a5 1-1-LT1.save
+96240 e7d3a28be6ea12f8a344d0c6f401e766088b16d571f54cd87edb78d828499641 auto-2-LT1.save
+95650 1d3285e87731bab95e4304322046329bda5e70122ae3d793b6184c8529cde041 auto-1-LT1.save
+95650 1d3285e87731bab95e4304322046329bda5e70122ae3d793b6184c8529cde041 auto-1-LT1.save
+evidence/ports-1.json [0, 3, 0]
+RENDPY_DIFF branch=36.30815972222222 change=52.5390625 backToSaved=35.12152777777778 stayAtAdvanced=39.32320601851852

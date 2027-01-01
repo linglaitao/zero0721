@@ -1,0 +1,6 @@
+53085976545
+d1a3c9c7bb0e149025038edc23c56a2c73a9dc4b
+standalone-kiri
+sha256:391099bcb7743e62ef7202d09caeeee15c6facd9b3e49e57e32fdc99be2e1aed
+data1.kdt
+Kiri PCM marker 24
