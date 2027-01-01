@@ -151,7 +151,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ inputs.publish_tag || 'engines-v1' }}
+          TAG: ${{ inputs.publish_tag || format('engines-{0}', github.run_id) }}
         run: |
           set -euo pipefail
           cd dist

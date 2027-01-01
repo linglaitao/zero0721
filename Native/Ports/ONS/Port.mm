@@ -1,4 +1,15 @@
 #import "Port.h"
+#if TARGET_OS_SIMULATOR
+#include <atomic>
+#include <SDL_mixer.h>
+static std::atomic<bool> onsAudio{false};
+static void SDLCALL meter(void *, Uint8 *stream, int count) {
+    for (int i=0; i+1<count && !onsAudio.load(); i+=2) {
+        Sint16 v = *reinterpret_cast<Sint16 *>(stream+i);
+        if (v > 32 || v < -32) onsAudio.store(true);
+    }
+}
+#endif
 #include "onscripter_runtime.h"
 
 using namespace aetherkiri::onscripter;
@@ -57,6 +68,17 @@ using namespace aetherkiri::onscripter;
 - (void)frame:(CADisplayLink *)link {
     if (!_engine) return;
     _engine->tick();
+#if TARGET_OS_SIMULATOR
+    static bool tapped = false;
+    if (!tapped && getenv("ZERO_PORT_TRACE") && Mix_QuerySpec(nullptr,nullptr,nullptr)) {
+        Mix_SetPostMix(meter,nullptr);
+        tapped = true;
+    }
+    if (tapped && onsAudio.exchange(false)) {
+        Mix_SetPostMix(nullptr,nullptr);
+        [@"OnscripterYuri SDL mixer output" writeToFile:[NSHomeDirectory() stringByAppendingPathComponent:@"Documents/ons.pcm-ok"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    }
+#endif
     if (_engine->startup_state()==StartupState::Failed) { [self failed]; return; }
     Frame f;
     if (!_engine->read_frame(f) || f.serial==_serial || !f.width || !f.height ||

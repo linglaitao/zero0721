@@ -7,6 +7,9 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
+#if TARGET_OS_SIMULATOR
+extern "C" bool zrKiriAudible();
+#endif
 extern "C" void ZRKrkrPrepareCompatibility();
 extern "C" bool ZRKrkrExecTJS(const char *utf8);
 
@@ -62,6 +65,7 @@ __attribute__((visibility("default")))
     char *args[] = {(char *)NSBundle.mainBundle.executablePath.fileSystemRepresentation, (char *)_root.fileSystemRepresentation,
         (char *)_data.UTF8String, (char *)_name.UTF8String, nullptr};
     SDL_AppResult status = SDL_AppInit(&_state,4,args);
+    unsetenv("KRKRZ_PROJECT_PATH");
     _running = YES;
     if (status != SDL_APP_CONTINUE) { [self fail]; return; }
     _link = [CADisplayLink displayLinkWithTarget:self selector:@selector(render:)];
@@ -127,6 +131,13 @@ __attribute__((visibility("default")))
 - (void)render:(CADisplayLink *)link {
     if (!_running || _busy) return;
     _busy = YES;
+#if TARGET_OS_SIMULATOR
+    static bool logged = false;
+    if (!logged && zrKiriAudible() && getenv("ZERO_PORT_TRACE")) {
+        logged = true;
+        [@"KiriKiri Z SDL float PCM" writeToFile:[NSHomeDirectory() stringByAppendingPathComponent:@"Documents/kiri.pcm-ok"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    }
+#endif
     if (_pendingTjs.count) {
         NSArray<NSString *> *batch = [_pendingTjs copy];
         [_pendingTjs removeAllObjects];

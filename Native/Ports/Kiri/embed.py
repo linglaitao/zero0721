@@ -19,7 +19,7 @@ replace("sdl3/environ/stdapp.cpp", """		checkLastDelimiter(projectPath, delimite
     } else {""")
 replace("sdl3/environ/stdapp.cpp", "#include <filesystem>", "#include <filesystem>\n#include <cstdlib>")
 replace("sdl3/environ/stdapp.cpp", "\tstd::string projectPath;\n\tif (!acceptFileArgument && _nargs.size() > 1 &&",
-        '\tstd::string projectPath;\n\tif (const char *envProj = getenv("KRKRZ_PROJECT_PATH")) { projectPath = envProj; if (!projectPath.empty()) checkLastDelimiter(projectPath, delimiter); }\n\tif (!projectPath.empty()) {\n\t} else if (!acceptFileArgument && _nargs.size() > 1 &&')
+        '\tstd::string projectPath;\n\tif (const char *envProj = getenv("KRKRZ_PROJECT_PATH")) { projectPath = envProj; if (std::filesystem::is_regular_file(std::filesystem::path(projectPath))) projectPath += ">"; else if (!projectPath.empty()) checkLastDelimiter(projectPath, delimiter); }\n\tif (!projectPath.empty()) {\n\t} else if (!acceptFileArgument && _nargs.size() > 1 &&')
 replace("sdl3/environ/app.cpp", '_DataPath = TJS_W("user://./");',
         '''if (TVPGetCommandLine(TJS_W("-datapath"), &val))
         _DataPath = ((ttstr)val).AsStdString();
@@ -46,3 +46,25 @@ target_link_libraries(ZeroKiri PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,krkrz>" SDL
 set_target_properties(ZeroKiri PROPERTIES FRAMEWORK TRUE MACOSX_FRAMEWORK_IDENTIFIER app.linglaitao.zero0721.krkr
     INSTALL_NAME_DIR "@rpath" BUILD_WITH_INSTALL_NAME_DIR YES XCODE_ATTRIBUTE_GENERATE_INFOPLIST_FILE YES)
 """)
+
+# The simulator probe samples the real float buffer, before it enters SDL.
+# The audio callback only sets an atomic flag. UIKit handles file I/O.
+audio = core / "sdl3/sound/audio.cpp"
+text = audio.read_text("utf8")
+call = "SDL_PutAudioStreamData(astream, &buffer[0], additional_amount);"
+assert text.count(call) == 1
+audio.write_text("""#include <TargetConditionals.h>
+#if TARGET_OS_SIMULATOR
+#include <atomic>
+static std::atomic<bool> zrSound{false};
+extern "C" bool zrKiriAudible() { return zrSound.load(); }
+#endif
+""" + text.replace(call, """#if TARGET_OS_SIMULATOR
+    if (!zrSound.load()) {
+        for (int i=0; i<frame_count * spec.channels; ++i) {
+            float v = reinterpret_cast<const float *>(buffer.data())[i];
+            if (v < -0.001f || v > 0.001f) { zrSound.store(true); break; }
+        }
+    }
+#endif
+    """ + call), "utf8")
