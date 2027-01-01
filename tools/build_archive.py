@@ -52,6 +52,26 @@ if apple:
 
 xz = unpack("xz-5.8.5", "753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2")
 archive = unpack("libarchive-3.8.12", "eee4c0cd98fd69ca77fa1d8aaca8fc5ecbb93551f3f577ab4fa81cee86faa950")
+
+# iOS devices ship only the C locale: setlocale() accepts just "C"/"POSIX"/
+# "" there, so nl_langinfo(CODESET) stays "US-ASCII" (the Simulator sees the
+# host's locale files and hides this). libarchive then refuses every UTF-16
+# 7z/ZIP filename with "Pathname cannot be converted from UTF-16 to current
+# locale". App paths are UTF-8 end to end, so convert archive names straight
+# to UTF-8 on Apple platforms instead of consulting the process locale.
+strings = archive / "libarchive/archive_string.c"
+source = strings.read_text()
+if "zero0721_utf8_names" not in source:
+    anchor = ("#if HAVE_LOCALE_CHARSET && HAVE_LOCALCHARSET_H && !defined(__APPLE__)\n"
+              "\t/* locale_charset() is broken on Mac OS */")
+    assert source.count(anchor) == 1
+    source = source.replace(anchor,
+        "/* zero0721_utf8_names */\n"
+        "#if defined(__APPLE__)\n"
+        "\treturn \"UTF-8\";\n"
+        "#elif HAVE_LOCALE_CHARSET && HAVE_LOCALCHARSET_H\n"
+        "\t/* locale_charset() is broken on Mac OS */")
+    strings.write_text(source)
 run("cmake", "-S", xz, "-B", "xz", *common, "-DXZ_THREADS=no", "-DXZ_NLS=OFF",
     "-DXZ_TOOL_XZ=OFF", "-DXZ_DOC=OFF", "-DXZ_TOOL_SCRIPTS=OFF")
 run("cmake", "--build", "xz", "--target", "liblzma", "--parallel", parallel)

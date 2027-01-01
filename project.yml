@@ -125,6 +125,8 @@ targets:
         buildPhase: resources
       - path: TestData/probe.zip
         buildPhase: resources
+      - path: TestData/witch.7z
+        buildPhase: resources
     dependencies:
       - target: Zero0721
     settings:

@@ -1,7 +1,6 @@
 #include "ArchiveReader.h"
 #include <archive.h>
 #include <archive_entry.h>
-#include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -37,28 +36,16 @@ static int failure(struct archive *a, char *slot, size_t capacity) {
     return ZR_INVALID;
 }
 
-// libarchive converts archive filenames (7z stores UTF-16LE) through the
-// process locale. An iOS app that never calls setlocale stays in the "C"
-// locale (US-ASCII), so every Chinese/Japanese filename fails conversion
-// with ARCHIVE_WARN and a NULL pathname -- which used to be reported as a
-// damaged archive. Switch the C locale to UTF-8 once, before any reader
-// is created. Only the C library locale is touched; Foundation/Swift
-// localization does not use it.
-static void ensure_utf8_locale(void) {
-    static int done = 0;
-    if (done) return;
-    done = 1;
-    const char *current = setlocale(LC_ALL, NULL);
-    if (current && (contains(current, "utf-8") || contains(current, "utf8"))) return;
-    if (setlocale(LC_ALL, "en_US.UTF-8")) return;
-    if (setlocale(LC_ALL, "C.UTF-8")) return;
-    setlocale(LC_ALL, "UTF-8");
-}
-
+// libarchive normally converts 7z/RAR filenames through the process locale.
+// iOS devices only have the "C" locale (setlocale() returns NULL for every
+// named locale; the Simulator reads the host's /usr/share/locale), so that
+// conversion fails with "Pathname cannot be converted from UTF-16 to current
+// locale". The vendored libarchive is built with archive names converted to
+// UTF-8 directly (see tools/build_archive.py), so no runtime locale setup is
+// needed or possible here. Every name returned by zr_next is UTF-8.
 int zr_open(const char *path, ZRReader **out) {
     *out = NULL;
     open_error[0] = '\0';
-    ensure_utf8_locale();
     struct archive *a = archive_read_new();
     if (!a) { remember(open_error, sizeof(open_error), "out of memory"); return ZR_INVALID; }
     archive_read_support_filter_none(a);

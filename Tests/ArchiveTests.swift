@@ -85,6 +85,29 @@ final class ArchiveTests: XCTestCase {
     }
 
     @MainActor
+    func testChineseSevenZipKiriKiriImport() async throws {
+        // Real devices only have the C locale, so libarchive must convert the
+        // UTF-16 7z names to UTF-8 without relying on setlocale().
+        let saved = setlocale(LC_ALL, nil).map { String(cString: $0) }
+        setlocale(LC_ALL, "C")
+        defer { if let saved { _ = saved.withCString { setlocale(LC_ALL, $0) } } }
+        let store = try library()
+        let source = try fixture("witch")
+        await store.addFile(source)
+        let game = try XCTUnwrap(store.container.mainContext.fetch(FetchDescriptor<Game>()).first, store.message ?? "")
+        defer { try? store.remove(game, includingSave: true) }
+        XCTAssertEqual(game.engineName, Engine.kiri.rawValue, store.message ?? "")
+        XCTAssertEqual(game.entry, "魔女的夜宴/data.xp3")
+        XCTAssertEqual(game.launchIssue == nil, EngineRuntime.krkr.bundled)
+        let data = game.folder.appending(path: "魔女的夜宴/data.xp3")
+        XCTAssertEqual(try Data(contentsOf: data).prefix(11),
+                       Data([0x58, 0x50, 0x33, 13, 10, 32, 10, 26, 139, 103, 1]))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: game.folder.appending(path: "魔女的夜宴/patch.tjs").path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: game.folder.appending(path: "魔女的夜宴/说明.txt").path))
+        print("ARCHIVE WITCH →", game.title, game.engineName, game.entry, game.launchIssue ?? "ready")
+    }
+
+    @MainActor
     func testShinnkuDirectSevenZip() async throws {
         // Public KiriKiri Z release with example startup.tjs files. No binary is launched.
         let store = try library()
