@@ -1,0 +1,54 @@
+"""Dedicated QA branch. Only export named game screenshots and diagnostic measurements."""
+from pathlib import Path
+import io, json, zipfile, subprocess, re, hashlib
+def gh(route):
+    return subprocess.check_output(['gh','api','repos/linglaitao/zero0721/actions/'+route])
+
+for row in Path('review.txt').read_text().splitlines():
+    rid,kind=row.split()
+    assert rid.isdecimal() and kind in ('ports-evidence','standalone-kiri','simulator-evidence')
+    meta=json.loads(gh('runs/'+rid))
+    assert meta['head_repository']['full_name'].lower()=='linglaitao/zero0721'
+    assert meta['head_branch'] in ['engine-integration','main'] and meta['event']=='push'
+    records=json.loads(gh('runs/'+rid+'/artifacts'))['artifacts']
+    artifact=next(x for x in records if x['name']==kind)
+    blob=gh('artifacts/'+str(artifact['id'])+'/zip')
+    assert 'sha256:'+hashlib.sha256(blob).hexdigest()==artifact['digest']
+    z=zipfile.ZipFile(io.BytesIO(blob))
+    dest=Path('docs/review')/rid
+    dest.mkdir(parents=True,exist_ok=True)
+    digests=[rid,meta['head_sha'],kind,artifact['digest']]
+    def image(name,src):
+        data=z.read(src)
+        assert data.startswith(b'\x89PNG\r\n\x1a\n') and len(data)<12*1024*1024
+        (dest/(name+'.png')).write_bytes(data)
+    for f in z.namelist():
+        if f=='scene.png':image('standalone',f)
+        if f=='kiri.pcm-ok':digests.append('Kiri PCM marker '+str(len(z.read(f))))
+        if f=='files.txt':
+            digests.extend(Path(line).name for line in z.read(f).decode().splitlines() if line.endswith('.kdt'))
+        if re.fullmatch(r'evidence/port-saves-ports-\d.txt',f):
+            for line in z.read(f).decode().splitlines():
+                name=Path(line.split()[-1]).name
+                if name.endswith(('.save','.dat','.kdt','sound-pos','pcm-ok','branch')):
+                    digests.append(' '.join(line.split()[:2])+' '+name)
+        if re.fullmatch(r'evidence/(ports|light|dark|core)-\d.json',f):
+            data=json.loads(z.read(f))
+            digests.append(f+' '+str([data.get(k) for k in ('passedTests','failedTests','skippedTests')]))
+        if re.fullmatch(r'evidence/ports-\d.log',f):
+            for line in z.read(f).decode(errors='replace').splitlines():
+                if '_DIFF ' in line:
+                    digests.append(line[:230])
+        if f.endswith('.ips'):
+            d=json.loads(z.read(f).decode().split('\n',1)[1])
+            frames=d['threads'][d['faultingThread']]['frames']
+            digests.append('Stack: '+' / '.join(t.get('symbol','?')[:68] for t in frames[:22]))
+        if re.fullmatch(r'shots/ports-\d/manifest.json',f):
+            for case in json.loads(z.read(f)):
+                for item in case['attachments']:
+                    name=item['suggestedHumanReadableName'].split('_')[0]
+                    if not re.fullmatch(r'(renpy|midnight|kag|native-error)-[a-zA-Z0-9-]+',name):continue
+                    if rid=='53080711846' and name not in ('renpy-04-before-save','renpy-06d-load-confirm-modal','renpy-07-after-load','kag-01-menu'):continue
+                    file=item['exportedFileName']
+                    if file.endswith('.png'):image(name,str(Path(f).parent/file))
+    (dest/(kind+'.txt')).write_text('\n'.join(digests)+'\n')

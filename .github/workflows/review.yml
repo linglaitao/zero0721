@@ -1,0 +1,26 @@
+name: Simulator review
+on:
+  push:
+    branches: [engine-review-21]
+    paths: [review.txt, .github/workflows/review.yml, tools/review.py]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect selected simulator frames and measurements
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/review.py
+          git add docs/review
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --cached --quiet; then
+            git commit -m 'Archive selected simulator evidence [skip ci]'
+            git push origin HEAD:engine-review-21
+          fi
