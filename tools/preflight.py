@@ -34,6 +34,13 @@ def project():
     assert all(Path(item["path"]).exists() for item in sources)
     assert len(spec["packages"]["ZIPFoundation"]["revision"]) == 40
     workflow = yaml.load(read(".github/workflows/ios.yml"), Loader=yaml.BaseLoader)
+    assert re.fullmatch("[1-9][0-9]*", read("BUILD_NUMBER").strip())
+    assert "cat BUILD_NUMBER" in read("tools/ipa.sh")
+    ports = read("tools/ports-sha256.txt").splitlines()
+    assert len(ports) == 6 and all(re.fullmatch(r"[a-f0-9]{64}  [a-z-]+\.tar\.gz", x) for x in ports)
+    assert {x.split()[1] for x in ports} == {
+        f"{engine}-{sdk}.tar.gz" for engine in ("krkr", "ons", "renios") for sdk in ("device", "simulator")
+    }
     assert "main" in workflow["on"]["push"]["branches"]
     jobs = workflow["jobs"]
     assert set(jobs["release"]["needs"]) == {"device", "simulator", "ports"}

@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
-build=${GITHUB_RUN_NUMBER:-1}
+build=$(cat BUILD_NUMBER)
+[[ "$build" =~ ^[1-9][0-9]*$ ]] || exit 1
 bash tools/fetch_ports.sh device
 xcodebuild -project Zero0721.xcodeproj -scheme Zero0721 -sdk iphoneos \
   -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build/device \
@@ -14,5 +15,5 @@ mkdir "$stage/Payload"
 ditto "$app" "$stage/Payload/Zero0721.app"
 (cd "$stage" && zip -qry Zero0721-unsigned.ipa Payload)
 mv "$stage/Zero0721-unsigned.ipa" build/
-python3 tools/check_ipa.py build/Zero0721-unsigned.ipa "$build"
+python3 tools/check_ipa.py build/Zero0721-unsigned.ipa "$build" build/ports/iphoneos
 (cd build && shasum -a 256 Zero0721-unsigned.ipa > SHA256SUMS)

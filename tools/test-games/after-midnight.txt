@@ -1,0 +1,31 @@
+;mode640
+*define
+caption "Zero After Midnight"
+rmenu "Save",save,"Load",load
+game
+
+*start
+bg "bg/night.jpg",1
+lsp 0,":s/20,20,0;#ffffff23:59   A signal from the last train.",62,336
+lsp 1,":s/18,18,0;#ffffffListen",100,406
+lsp 2,":s/18,18,0;#ffffffReply",435,406
+print 1
+saveon
+savegame 1
+click
+getmousepos %0,%1
+dwave 0,"se/contact.ogg"
+csp -1
+if %0>320 goto *reply
+bg "bg/dawn.jpg",1
+lsp 0,":s/20,20,0;#ffffff06:12   The first train answers.",47,380
+goto *again
+*reply
+bg black,1
+lsp 0,":s/20,20,0;#ffffff00:01   Only my echo comes back.",47,380
+*again
+lsp 1,":s/17,17,0;#ffffffTap to load the last signal",90,420
+print 1
+click
+loadgame 1
+end

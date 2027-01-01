@@ -164,6 +164,9 @@ targets:
         buildPhase: resources
       - path: build/test-games/KiriKiri.zip
         buildPhase: resources
+      - path: build/test-games/Narcissu.zip
+        optional: true
+        buildPhase: resources
       - path: build/test-games/ONS.zip
         buildPhase: resources
     dependencies:

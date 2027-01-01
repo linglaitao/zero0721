@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from zipfile import ZipFile
 
-def verify(path, build):
+def verify(path, build, engine_dir=None):
     prefix = "Payload/Zero0721.app/"
     with ZipFile(path) as package:
         assert package.testzip() is None
@@ -42,6 +42,13 @@ def verify(path, build):
             "config.cf", "messages.json", "SysInitScript.tjs",
         ]:
             assert package.getinfo(prefix + runtime).file_size > 0, runtime
+            if runtime.startswith("Frameworks/"):
+                binary = package.read(prefix + runtime)
+                digest = hashlib.sha256(binary).hexdigest()
+                if engine_dir is not None:
+                    source = Path(engine_dir, runtime)
+                    assert hashlib.sha256(source.read_bytes()).hexdigest() == digest, runtime
+                print("Embedded", runtime, len(binary), digest)
         assert not any(name.startswith(prefix + "PortSamples/") for name in names)
         # Ren'Py's own common modules under renpy-runtime/renpy ship precompiled .rpyc.
         assert not any(name.lower().endswith(".rpyc") and not name.startswith(prefix + "renpy-runtime/renpy/") for name in names)

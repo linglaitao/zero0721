@@ -94,6 +94,7 @@ final class RealGameTests: XCTestCase {
             throw NSError(domain: "RealGameTests", code: 1, userInfo: [NSLocalizedDescriptionKey: "Missing resource \(zipName).zip"])
         }
         let app = XCUIApplication()
+        app.launchEnvironment["ZERO_PORT_TRACE"] = "1"
         app.launchEnvironment["ZERO_TEST_STORE"] = UUID().uuidString
         app.launchEnvironment["ZERO_TEST_ARCHIVE_PATH"] = url.path
         app.launchArguments = ["-UITests", "-TestImport", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
@@ -206,6 +207,7 @@ final class RealGameTests: XCTestCase {
             tapVirtual(app, x: 640, y: 120, vw: 1280, vh: 720)
             Thread.sleep(forTimeInterval: 1.2)
         }
+        capture("renpy-02-choices")
         tapVirtual(app, x: 640, y: 240, vw: 1280, vh: 720)
         Thread.sleep(forTimeInterval: 2)
         for _ in 0..<4 {
@@ -262,7 +264,7 @@ final class RealGameTests: XCTestCase {
         let change = meanDiff(beforeSave, advanced)
         let backToSaved = meanDiff(beforeSave, restored)
         let stayAtAdvanced = meanDiff(advanced, restored)
-        print("RENDPY_DIFF branch=\(meanDiff(bootShot, branchShot)) change=\(change) backToSaved=\(backToSaved) stayAtAdvanced=\(stayAtAdvanced)")
+        print("RENPY_DIFF branch=\(meanDiff(bootShot, branchShot)) change=\(change) backToSaved=\(backToSaved) stayAtAdvanced=\(stayAtAdvanced)")
         XCTAssertGreaterThan(change, 0.3, "Advancing dialogue after saving did not change the screen")
         XCTAssertGreaterThan(meanDiff(restored, loadConfirm), 5.0, "Load confirmation modal did not dismiss back into story")
         XCTAssertLessThan(backToSaved, 8.0, "Loaded screen is not close to the saved dialogue frame")
@@ -391,8 +393,43 @@ final class RealGameTests: XCTestCase {
         return after
     }
 
-    func testOnsNarcissu() throws {
+    func testOnsStories() throws {
+        try afterMidnight()
+        if Bundle(for: RealGameTests.self).url(forResource: "Narcissu", withExtension: "zip") != nil {
+            try narcissu()
+        }
+    }
+
+    private func afterMidnight() throws {
         let app = try launchAndRun("ONS")
+        defer { app.terminate() }
+        for _ in 0..<20 {
+            Thread.sleep(forTimeInterval: 2)
+            assertNoNativeError(app, "title")
+            if brightness(capture("midnight-probe", attach: false)) > 6 { break }
+        }
+        Thread.sleep(forTimeInterval: 1)
+        let saved = capture("midnight-01-signal")
+        XCTAssertGreaterThan(brightness(saved), 6, "ONS opening failed to render")
+        tapVirtual(app, x: 135, y: 415, vw: 640, vh: 480)
+        Thread.sleep(forTimeInterval: 2)
+        let dawn = capture("midnight-02-listen")
+        tapVirtual(app, x: 320, y: 260, vw: 640, vh: 480)
+        Thread.sleep(forTimeInterval: 3)
+        let loaded = capture("midnight-03-load")
+        tapVirtual(app, x: 456, y: 415, vw: 640, vh: 480)
+        Thread.sleep(forTimeInterval: 2)
+        let echo = capture("midnight-04-reply")
+        assertNoNativeError(app, "ons-load")
+        print("ONS_DIFF change=\(meanDiff(saved, dawn)) backToSaved=\(meanDiff(saved, loaded)) branches=\(meanDiff(dawn, echo))")
+        XCTAssertGreaterThan(meanDiff(saved, dawn), 6)
+        XCTAssertLessThan(meanDiff(saved, loaded), 2)
+        XCTAssertGreaterThan(meanDiff(loaded, echo), 3)
+        XCTAssertGreaterThan(meanDiff(dawn, echo), 6, "Selecting the other ending had no effect")
+    }
+
+    private func narcissu() throws {
+        let app = try launchAndRun("Narcissu")
         defer { app.terminate() }
 
         var title = capture("ons-00-early")
@@ -454,6 +491,7 @@ final class RealGameTests: XCTestCase {
             menuShot = capture("kag-menu-probe", attach: false)
             if brightness(menuShot) > 16 { break }
         }
+        Thread.sleep(forTimeInterval: 2)
         let initial = capture("kag-01-menu")
         XCTAssertGreaterThan(brightness(initial), 16, "KAG3 menu did not render")
 
@@ -475,10 +513,9 @@ final class RealGameTests: XCTestCase {
         }
         XCTAssertTrue(entered, "No KAG3 menu link opened a scenario section")
 
-        for _ in 0..<4 {
-            tapVirtual(app, x: 320, y: 430, vw: 640, vh: 480)
-            Thread.sleep(forTimeInterval: 1.4)
-        }
+        // KAG bookmarks resume at the last named page label, not mid-line.
+        // Capture the first completed line on the page before advancing it.
+        Thread.sleep(forTimeInterval: 5)
         let beforeSave = capture("kag-02-before-save")
 
         let saveButton = app.buttons["krkr-save"]

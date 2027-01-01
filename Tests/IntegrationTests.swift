@@ -127,6 +127,24 @@ final class IntegrationTests: XCTestCase {
         }
     }
 
+    func testRuntimeEntryRoots() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        let entries: [(EngineRuntime, String, String)] = [
+            (.krkr, "title/data/startup.tjs", "title/data"),
+            (.krkr, "title/data.xp3", "title/data.xp3"),
+            (.renios, "title/Game/tl/japanese/options.rpyc", "title/Game"),
+            (.renios, "game/script.rpy", "game"),
+            (.yuri, "title/nscript.dat", "title")
+        ]
+        for (runtime, entry, wanted) in entries {
+            XCTAssertEqual(try runtime.root(for: entry, in: folder).path,
+                           try Paths.member(wanted, in: folder).path)
+            XCTAssertThrowsError(try runtime.root(for: "../" + entry, in: folder))
+        }
+        XCTAssertEqual(EngineRuntime(.ink), .ink)
+        XCTAssertEqual(EngineRuntime(.suika), .suika)
+    }
+
     func testDigestRejectsMismatch() throws {
         let url = try XCTUnwrap(Bundle(for: IntegrationTests.self).url(forResource: "probe", withExtension: "zip"))
         XCTAssertThrowsError(try Package.verify(url, expected: String(repeating: "a", count: 64)))

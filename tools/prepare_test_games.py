@@ -4,19 +4,23 @@ Games are placed only in ZeroPortTests resources (Debug simulator bundle). They 
 copied into the Release IPA by stage_ports.sh, and check_ipa.py rejects zip/game files.
 
 Sources and licenses:
-1. Narcissu Web Edition (Stage-nana Vol.24, English by insani and Haeleth).
+1. Zero After Midnight (original ONS adaptation of the project sample).
+   Optional, local only: Narcissu Web Edition (Stage-nana Vol.24, English by insani and Haeleth).
    readme.txt: "You are allowed to redistribute this work to your heart's content
    so long as you do not modify its contents." Localization under PFSL.
    Archive sha256 is pinned; files inside narcissu_web_edition/ are copied unmodified.
 2. The Question (Ren'Py official complete short visual novel, Ren'Py 8.5.3 tag).
    Ren'Py and demo artwork are MIT-licensed (see sphinx/source/license.rst, pinned).
-   Each file is verified against its Git blob SHA-1 and byte size.
+   Each downloaded file is verified against its Git blob SHA-1 and size.
+   Use the project contact sound instead of downloading the soundtrack.
 3. KAG3 official feature-tour demo scenario (AetherKiri KAG3 demo, 5 languages including
    Simplified Chinese; KAG3 license permits modification and redistribution; Noto Sans
    CJK under SIL OFL). Files verified by Git blob SHA-1 and byte size.
 """
 import hashlib
 import json
+import os
+import concurrent.futures
 from pathlib import Path, PurePosixPath
 import sys
 import tarfile
@@ -28,11 +32,10 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "build/test-games"
 CACHE = ROOT / "build/test-game-cache"
-STAMP_VERSION = "v1"
+STAMP_VERSION = "v3" + ("-local" if os.getenv("ZERO_NARCISSU") else "")
 
 KAG_REV = "44ebced651f8d83e7e6de7eae3041582b52bf80f"
 RP_REV = "8.5.3.26051504"
-NARCISSU_URL = "http://narcissu.gwathyr.net/NarcissuSetup%5Binsani%2BHaeleth%5D.tar.bz2"
 NARCISSU_SHA256 = "5a31facd97f62440e74e4d697aefb1e1f287e67498790b27c0a56ea6862bfd86"
 NARCISSU_SIZE = 100683990
 
@@ -600,11 +603,6 @@ RP_FILES = [
     "size": 24527
   },
   {
-    "path": "game/illurock.opus",
-    "sha": "576978d65fa620aa98d3f3d8a1df45506e30c69d",
-    "size": 234646
-  },
-  {
     "path": "game/images/bg club.jpg",
     "sha": "f20ba407066644e22a4b657a7d0cd6963aeb9aae",
     "size": 984435
@@ -738,8 +736,35 @@ def write_zip(dest, entries):
     print(f"Wrote {dest.name}: {len(entries)} files, {dest.stat().st_size} bytes", flush=True)
 
 
+def game_files(base, items):
+    # Two upstream names can share one object. Fetch each object only once.
+    unique = {item["sha"]: item for item in items}
+    def download(item):
+        return fetch_blob(base, item["path"], item["sha"], item["size"])
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        blobs = dict(zip(unique, pool.map(download, unique.values())))
+    return {item["path"]: blobs[item["sha"]] for item in items}
+
+
+def local_assets():
+    with zipfile.ZipFile(ROOT / "Catalog/midnight.zip") as z:
+        return {p: z.read(p) for p in ("bg/dawn.jpg", "bg/night.jpg", "se/contact.ogg", "font/OFL.txt")}
+
+
+def build_ons():
+    entries = local_assets()
+    entries["0.txt"] = (ROOT / "tools/test-games/after-midnight.txt").read_bytes()
+    entries["game.json"] = json.dumps({
+        "title": "Zero After Midnight",
+        "studio": "Zero0721",
+        "summary": "A two-ending observatory story for ONScripterYuri.",
+        "cover": "bg/night.jpg",
+    }).encode()
+    write_zip(OUT / "ONS.zip", entries)
+
+
 def build_narcissu():
-    archive = fetch(NARCISSU_URL, "narcissu-web.tar.bz2")
+    archive = Path(os.environ["ZERO_NARCISSU"])
     data = archive.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
     if len(data) != NARCISSU_SIZE or digest != NARCISSU_SHA256:
@@ -765,14 +790,19 @@ def build_narcissu():
         "summary": "Official free Web Edition, English localization (PFSL).",
         "version": "Web Edition",
     }, ensure_ascii=False).encode("utf-8")
-    write_zip(OUT / "ONS.zip", entries)
+    write_zip(OUT / "Narcissu.zip", entries)
 
 
 def build_renpy():
     base = f"https://raw.githubusercontent.com/renpy/renpy/{RP_REV}/"
-    entries = {}
-    for item in RP_FILES:
-        entries[item["path"]] = fetch_blob(base + "the_question/", item["path"], item["sha"], item["size"])
+    entries = game_files(base + "the_question/", RP_FILES)
+    entries["game/contact.ogg"] = local_assets()["se/contact.ogg"]
+    script = entries["game/script.rpy"]
+    assert script.count(b'play music "illurock.opus"') == 1 and b'label rightaway:' in script
+    entries["game/script.rpy"] = script.replace(
+        b'play music "illurock.opus"', b'play sound "contact.ogg" loop'
+    ).replace(b'label rightaway:', b'label rightaway:\n    $ zero_evidence("branch", "rightaway")')
+    entries["game/zero_test.rpy"] = (ROOT / "tools/test-games/trace.rpy").read_bytes()
     entries["RenPy-LICENSE.rst"] = fetch_blob(base, RP_LICENSE["repo_path"], RP_LICENSE["sha"], RP_LICENSE["size"])
     entries["game/game.json"] = json.dumps({
         "title": "The Question",
@@ -786,9 +816,12 @@ def build_renpy():
 
 def build_kiri():
     base = f"https://raw.githubusercontent.com/AetherKiri/Aether/{KAG_REV}/"
-    entries = {}
-    for item in KAG_FILES:
-        entries[item["path"]] = fetch_blob(base, "demos/aetherkiri-kag3/" + item["path"], item["sha"], item["size"])
+    entries = game_files(base + "demos/aetherkiri-kag3/", KAG_FILES)
+    entries["data/sound/contact.ogg"] = local_assets()["se/contact.ogg"]
+    first = entries["data/scenario/first.ks"]
+    assert b"@wait time=200" in first
+    entries["data/scenario/first.ks"] = first.replace(
+        b"@wait time=200", b'@wait time=200\n@playse storage="contact.ogg"', 1)
     entries["data/game.json"] = json.dumps({
         "title": "KAG3 Demo",
         "studio": "KAG3 official tour (KAG3 license, OFL font)",
@@ -802,12 +835,18 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     stamp = OUT / ".version"
     expected = {"KiriKiri.zip", "ONS.zip", "RenPy.zip"}
+    if os.getenv("ZERO_NARCISSU"):
+        expected.add("Narcissu.zip")
+    elif (OUT / "Narcissu.zip").exists():
+        (OUT / "Narcissu.zip").unlink()
     if stamp.exists() and stamp.read_text() == STAMP_VERSION and all((OUT / n).is_file() for n in expected):
         print("Test game archives already prepared", flush=True)
         return
     build_renpy()
     build_kiri()
-    build_narcissu()
+    build_ons()
+    if os.getenv("ZERO_NARCISSU"):
+        build_narcissu()
     manifest = {name: hashlib.sha256((OUT / name).read_bytes()).hexdigest() for name in sorted(expected)}
     (OUT / "MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     # Keep only the three archives and manifest in OUT so XcodeGen bundles nothing else.

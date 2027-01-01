@@ -3,7 +3,7 @@ set -euo pipefail
 mkdir -p build/shots build/evidence
 phase=${1:-all}
 if [[ "$phase" == all ]]; then
-  for step in prepare core light dark; do bash "$0" "$step"; done
+  for step in prepare core light dark ports; do bash "$0" "$step"; done
   exit 0
 fi
 if [[ "$phase" == prepare ]]; then
@@ -53,6 +53,7 @@ for attempt in 1 2 3; do
   if [[ "$phase" != core ]]; then
     container=$(xcrun simctl get_app_container "$device" app.linglaitao.zero0721 data || true)
     if [[ "$phase" == ports ]]; then
+      [[ -n "$container" && -d "$container" ]] || { echo "Missing app sandbox"; exit 1; }
       saves="build/evidence/port-saves-$tag"
       mkdir -p "$saves/save-dirs" "$saves/savedata-dirs" "$saves/kdt"
       zero="$container/Library/Application Support/Zero"
@@ -63,6 +64,13 @@ for attempt in 1 2 3; do
         done
       fi
       if [[ -n "$container" && -d "$container" ]]; then
+        for name in kiri.pcm-ok ons.pcm-ok renpy.sound-pos renpy.branch; do
+          marker=$(find "$container" -type f -name "$name" -size +0c -print -quit)
+          if [[ -n "$marker" ]]; then
+            cp "$marker" "$saves/$name"
+            echo "$name $(cat "$marker")" | tee -a "build/evidence/runtime-$tag.txt"
+          fi
+        done
         n=0
         while IFS= read -r -d '' sd; do
           n=$((n + 1))
@@ -108,7 +116,11 @@ for attempt in 1 2 3; do
       onssave=$(find "$saves/savedata-dirs" -type f -name 'save*.dat' -size +64c -print -quit)
       krkrsave=$(find "$saves/kdt" "$saves/save-dirs" -type f -name '*.kdt' -size +32c -print -quit)
       echo "Save evidence: ren='${rensave:-MISSING}' ons='${onssave:-MISSING}' krkr='${krkrsave:-MISSING}'"
-      test -n "$rensave" && test -n "$onssave" && test -n "$krkrsave"
+      [[ -n "$rensave" && -n "$onssave" && -n "$krkrsave" ]] || exit 1
+      for name in kiri.pcm-ok ons.pcm-ok renpy.sound-pos renpy.branch; do
+        test -s "$saves/$name" || { echo "Missing engine evidence: $name"; exit 1; }
+      done
+      grep -qx rightaway "$saves/renpy.branch"
     fi
     exit 0
   fi
