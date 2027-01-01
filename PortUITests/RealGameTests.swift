@@ -244,17 +244,12 @@ final class RealGameTests: XCTestCase {
         XCTAssertGreaterThan(meanDiff(menuBeforeLoad, loadMenu), 0.01, "Sidebar Load did not switch to Load screen")
 
         tapVirtual(app, x: 677, y: 275, vw: 1280, vh: 720)
-        Thread.sleep(forTimeInterval: 4)
-        let afterLoadTap = capture("renpy-06d-after-load-slot")
-        let restored: XCUIScreenshot
-        if meanDiff(afterLoadTap, beforeSave) < meanDiff(afterLoadTap, advanced) {
-            restored = afterLoadTap
-        } else {
-            // Load confirmation modal "Yes" measured at virtual (560, 395).
-            tapVirtual(app, x: 560, y: 395, vw: 1280, vh: 720)
-            Thread.sleep(forTimeInterval: 5)
-            restored = capture("renpy-07-after-load")
-        }
+        Thread.sleep(forTimeInterval: 2.5)
+        let loadConfirm = capture("renpy-06d-load-confirm-modal")
+        // Ren'Py Load always asks for confirmation; Yes is at virtual (560, 395).
+        tapVirtual(app, x: 560, y: 395, vw: 1280, vh: 720)
+        Thread.sleep(forTimeInterval: 6)
+        let restored = capture("renpy-07-after-load")
 
         assertNoNativeError(app, "save-load")
         let change = meanDiff(beforeSave, advanced)
@@ -262,6 +257,8 @@ final class RealGameTests: XCTestCase {
         let stayAtAdvanced = meanDiff(advanced, restored)
         print("RENDPY_DIFF branch=\(meanDiff(bootShot, branchShot)) change=\(change) backToSaved=\(backToSaved) stayAtAdvanced=\(stayAtAdvanced)")
         XCTAssertGreaterThan(change, 0.3, "Advancing dialogue after saving did not change the screen")
+        XCTAssertGreaterThan(meanDiff(restored, loadConfirm), 5.0, "Load confirmation modal did not dismiss back into story")
+        XCTAssertLessThan(backToSaved, 8.0, "Loaded screen is not close to the saved dialogue frame")
         XCTAssertLessThan(backToSaved, stayAtAdvanced, "Load did not return closer to saved state than leaving current state")
     }
 
