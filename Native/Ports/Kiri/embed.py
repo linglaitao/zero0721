@@ -72,7 +72,7 @@ static bool Zero0721GB18030ToWide(const tjs_nchar *s, std::vector<tjs_char> &out
 \tout.resize(inlen + 1);
 \tchar *outp = reinterpret_cast<char *>(out.data());
 \tsize_t outbytes = out.size() * sizeof(tjs_char);
-\tconst char *inp = reinterpret_cast<const char *>(s);
+\tchar *inp = const_cast<char *>(s);
 \tsize_t inleft = inlen;
 \tsize_t r = iconv(cd, &inp, &inleft, &outp, &outbytes);
 \ticonv_close(cd);
