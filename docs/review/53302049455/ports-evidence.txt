@@ -1,0 +1,349 @@
+53302049455
+bb3348e9aa2b91580fd8999472f2477a13483f40
+ports-evidence
+sha256:b9dfd01f07e6dd1be026e0b3f261989ffaad86d3cf1ff0f541662c49bde4648e
+ZIP evidence/app-syslog-ports-1.txt
+ZIP evidence/boot.txt
+ZIP evidence/port-saves-ports-1/kdt/D184EE55-F1C8-4EF8-A871-DF3FC63B9707.save-data0.kdt
+ZIP evidence/port-saves-ports-1/kiri.pcm-ok
+ZIP evidence/port-saves-ports-1/ons.pcm-ok
+ZIP evidence/port-saves-ports-1/renpy.branch
+ZIP evidence/port-saves-ports-1/renpy.sound-pos
+ZIP evidence/port-saves-ports-1/save-dirs/D184EE55-F1C8-4EF8-A871-DF3FC63B9707.save/data0.kdt
+ZIP evidence/port-saves-ports-1/save-dirs/D184EE55-F1C8-4EF8-A871-DF3FC63B9707.save/data999.ksd
+ZIP evidence/port-saves-ports-1/save-dirs/D184EE55-F1C8-4EF8-A871-DF3FC63B9707.save/datasc.ksd
+ZIP evidence/port-saves-ports-1/save-dirs/D184EE55-F1C8-4EF8-A871-DF3FC63B9707.save/datasu.ksd
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/1-1-LT1.save
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/1-3-LT1.save
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/_engine/compiled/gui.rpyc
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/_engine/compiled/options.rpyc
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/_engine/compiled/screens.rpyc
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/_engine/compiled/script.rpyc
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/_engine/compiled/testcases.rpyc
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/_engine/compiled/zero_test.rpyc
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/auto-1-LT1.save
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/auto-2-LT1.save
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/persistent
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/renpy.branch
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/renpy.sound-pos
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/security_keys.txt
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/sync/1-1-LT1.save
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/sync/1-3-LT1.save
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/sync/auto-1-LT1.save
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/sync/auto-2-LT1.save
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/upgraded.txt
+ZIP evidence/port-saves-ports-1/save-dirs/FCC5FF05-81C5-438D-8AAC-778B054A3C0A.save/sync/persistent
+ZIP evidence/port-saves-ports-1/savedata-dirs/savedata-1/envdata
+ZIP evidence/port-saves-ports-1.txt
+ZIP evidence/port-saves-ports-1/savedata-dirs/savedata-1/save1.dat
+ZIP evidence/ports-1.json
+ZIP evidence/ports-1.log
+ZIP evidence/runtime-ports-1.txt
+ZIP evidence/xcode-tail.log
+ZIP shots/ports-1/000E2AEE-D586-4276-87D2-D1D41D45E0EE
+ZIP shots/ports-1/02CCC97C-5FE8-4C7E-9F0C-A414D1D5AA58.png
+ZIP shots/ports-1/079AA47B-D3DB-40BA-A574-3025623340B4
+ZIP shots/ports-1/07A0B5D5-E5CC-4C2A-974E-DF9B52AB8073
+ZIP shots/ports-1/0B8BCB32-267C-482D-895E-566660702BCE
+ZIP shots/ports-1/0D778192-4708-4AEC-B3C0-AEA187167050.png
+ZIP shots/ports-1/0F6B5685-75F2-43D6-8E17-7C7F94F0BDB6.png
+ZIP shots/ports-1/12AF2FC3-CA7A-4511-BEFC-486879D7A4A9
+ZIP shots/ports-1/1A1B5A82-087B-4D82-AD81-F1FC70024209
+ZIP shots/ports-1/1DDDFD9B-B8FA-4DE3-8B97-757F5996F247
+ZIP shots/ports-1/1F442524-C4E5-4E4E-8FC8-314A19EAF3C0
+ZIP shots/ports-1/20B390F6-D9F0-4B13-8ED2-01C07C2C9696
+ZIP shots/ports-1/20B6EAB2-D4C7-40C0-9791-D020E27377DF
+ZIP shots/ports-1/22C34A1F-EACD-4B31-877B-66CF1C258577.png
+ZIP shots/ports-1/248BB8C5-4EA1-4E80-B6C1-F777F97A814E.png
+ZIP shots/ports-1/24AC9F1E-48B9-4755-80E2-94730B99E2A0
+ZIP shots/ports-1/257D49D1-46E6-4F9E-9C3A-4D3303CEA903.png
+ZIP shots/ports-1/27665ED0-9ADF-4D3C-BA19-685FF09A1419.png
+ZIP shots/ports-1/296B1F99-E72B-447E-A4F0-0315754715F7
+ZIP shots/ports-1/2B3DA966-6410-4A0E-9A18-817D38021713
+ZIP shots/ports-1/2E806E7B-B5FF-4F87-B430-04664F6754AE
+ZIP shots/ports-1/2EEB7D59-EC7B-4F7E-9806-89B98D7E5375.png
+ZIP shots/ports-1/309C61D9-1271-45FC-A936-922BD4C54586.png
+ZIP shots/ports-1/30DC6636-10FF-4C1A-A774-051EC04179BB.mp4
+ZIP shots/ports-1/330E9858-B6EF-44AC-A605-9FFECD030D05
+ZIP shots/ports-1/336647E8-11E0-4F77-8E1D-1E5ABF7D40AA
+ZIP shots/ports-1/36A480A9-5C37-4667-92E6-7D9979BAFDE2
+ZIP shots/ports-1/3C94693D-4086-48DB-AF88-86C8131C0014.png
+ZIP shots/ports-1/407058AB-E1BF-468B-BB77-ADF8B11199E4
+ZIP shots/ports-1/42767B51-468F-47AB-BC1E-2A8F2D4166E4
+ZIP shots/ports-1/42965C95-5DFA-4E2A-81B4-3D15CAF782B1
+ZIP shots/ports-1/4B24839E-6807-4C58-A174-A1EAB99D4541
+ZIP shots/ports-1/50D9469F-0899-4CB1-A0AE-2527E7CDC29F
+ZIP shots/ports-1/50E773EF-C02F-423C-9872-927B9748255D.png
+ZIP shots/ports-1/51E651A6-DF7D-4880-9ABE-466EF10705AA.png
+ZIP shots/ports-1/545F73B1-ED98-4C58-99BB-2AB1B1E096D7.png
+ZIP shots/ports-1/5E378FA5-FEAA-4EA5-9A75-38CDD37FBE76.png
+ZIP shots/ports-1/675E72DC-F24D-46DA-88B3-2BE4FB4DA76E
+ZIP shots/ports-1/615BDCE1-E196-4820-A161-FC4C6F364043.png
+ZIP shots/ports-1/68B6819B-B8EE-4F3D-98BE-0B663541831C
+ZIP shots/ports-1/6CFC1254-FC4A-422E-8647-A5C28C82848C
+ZIP shots/ports-1/6FDB8921-836D-42FF-8F1E-DF6D78FF8E38.png
+ZIP shots/ports-1/71A6FCB8-1D27-40AA-8FF4-741402DCCDD0
+ZIP shots/ports-1/730016D7-781D-4567-B048-E092B2A7844D
+ZIP shots/ports-1/73212BF4-BF4F-4ABD-9797-70591E199FB3
+ZIP shots/ports-1/77D891E3-12DE-466E-871A-622722F6FFBD
+ZIP shots/ports-1/7669D2C8-0762-4240-80BD-0966034D8F17
+ZIP shots/ports-1/79387AD6-0BE0-4D5A-9413-E11E59710B91
+ZIP shots/ports-1/7B40636C-9C5A-4626-95D6-B2ACF18B40E2
+ZIP shots/ports-1/7CA9DBBA-A58E-42B1-B2A7-44DD0FB07FF5
+ZIP shots/ports-1/7D5A517D-C729-40F7-86B3-AE4C8CFE2D2E
+ZIP shots/ports-1/7DF75C19-3AF4-4267-9080-28BF3F466F70
+ZIP shots/ports-1/7FAC5647-C7AC-42ED-9946-D2F3A02FE236.png
+ZIP shots/ports-1/81A30903-BB0A-4008-89FB-A1BFEE964DA7.png
+ZIP shots/ports-1/87AE9EE5-DDC2-4088-B065-1A15599FB151
+ZIP shots/ports-1/887581E7-B59B-4783-BC7C-BDD3836C9BEA
+ZIP shots/ports-1/8A36C41F-0DCB-48B8-87B8-D0B549D47AEA
+ZIP shots/ports-1/94B4EF61-B16D-40C7-95A2-8376987D0227.png
+ZIP shots/ports-1/96CB1930-3DF8-4B0C-97C4-A9DB2B713D4B.png
+ZIP shots/ports-1/9A09E59C-794C-4921-9ED3-68D4942E0820
+ZIP shots/ports-1/9A294291-0C9E-4E86-90DB-276523ACADD2.png
+ZIP shots/ports-1/9D26D170-F581-4272-B574-2AD4AB399BC0
+ZIP shots/ports-1/9E25A7E0-0E8F-41CA-836B-F40E68C13F33.png
+ZIP shots/ports-1/A06AF27E-EA5B-40C2-BF3A-532D15A88D2F
+ZIP shots/ports-1/A1FB159D-C77B-44A5-8CF8-C568ADF3A39E
+ZIP shots/ports-1/A36E03C7-497D-4570-84CF-9123F38AF289.png
+ZIP shots/ports-1/A4385B9F-C2E9-42C6-80C9-5B415400A1E5
+ZIP shots/ports-1/A4709F6D-9F8C-4296-9043-586A8558D60F
+ZIP shots/ports-1/A49BCD61-47A6-414F-891B-50734F5CECB4
+ZIP shots/ports-1/A542A1F2-3DA7-4ECC-910D-F62F777F318B
+ZIP shots/ports-1/AE144585-24B7-458C-8A6B-517C8DA72934
+ZIP shots/ports-1/AB95104F-1573-4AA3-A0A5-CC27A1135956
+ZIP shots/ports-1/AE2D0E83-459C-4868-8489-1427118C7E86
+ZIP shots/ports-1/B10C9821-AAB4-494C-8419-4F426ACE4042
+ZIP shots/ports-1/B864823E-91BA-4190-AEE0-2B1C374C27BA
+ZIP shots/ports-1/BE7AF495-F5B0-41C6-9EB2-EA21ED61576D
+ZIP shots/ports-1/C2C54029-821F-49C9-82CA-D11CD6F31E52
+ZIP shots/ports-1/C599F32E-781E-46DD-8BB7-6BA2A0E22196
+ZIP shots/ports-1/C8408524-4290-4C14-B0BD-74BB5D1B6ECC
+ZIP shots/ports-1/C8A9D66E-DED3-4959-9914-072104312158
+ZIP shots/ports-1/C9FDF708-989F-4A8E-A17A-61A4619E4137.png
+ZIP shots/ports-1/CB20D8FF-EB7E-401B-BB64-5901404468C6.png
+ZIP shots/ports-1/CC6C05BE-8D83-4326-83C8-6018A90FA6C9.png
+ZIP shots/ports-1/CE80FB5F-AD3B-4B66-8756-BEDB400F8B6B
+ZIP shots/ports-1/D15AB656-8681-4EDE-95D7-A143B33583E3
+ZIP shots/ports-1/D8CA4805-D1C1-43E2-9E50-DBA0A539C371
+ZIP shots/ports-1/E0808FCF-7DB3-4749-85E2-DAA94FB96F9C
+ZIP shots/ports-1/E330C080-E697-4A6C-A29C-8293A95C54DE
+ZIP shots/ports-1/E61643B6-7C63-4BBA-889F-F91A6D779332.png
+ZIP shots/ports-1/E640A381-8948-47DF-A826-F9FFC915C453
+ZIP shots/ports-1/E71433C6-6BA7-45E4-8460-B4ED053C3658.png
+ZIP shots/ports-1/EC6E570E-1ABF-447F-BBC2-9FC6AE15F858
+ZIP shots/ports-1/ECDBCB7D-95E3-4D03-8796-7BC91367E5C6.png
+ZIP shots/ports-1/F453582C-C7FD-4B78-B814-ADD970FFE3D4
+ZIP shots/ports-1/F14D4AA6-96FB-4D47-8D59-AEC48B2CBAE8
+ZIP shots/ports-1/F6A40335-4446-4B96-B584-FE00BCAD85FF
+ZIP shots/ports-1/FEFAA5BF-047F-49D0-A139-55D0C5B32A71.png
+ZIP shots/ports-1/FFEB876E-C957-43CE-941C-3D9F230FDAFB
+ZIP shots/ports-1/F9EE609A-CA10-4926-A5DC-371604C6EA48
+ZIP shots/ports-1/manifest.json
+evidence/app-syslog-ports-1.txt lines=2664
+SYSFIRST Timestamp               Ty Process[PID:TID]
+SYSLAST 2027-01-02 13:50:20.393 E  Zero0721[70722:2929e] [com.apple.coreaudio:AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cyc
+SYSCNT 10:18:0 10:19:0 10:20:0 10:21:0 10:22:0 10:23:0 10:24:0 10:25:0 10:26:0
+SYS 2027-01-02 13:42:51.549 Df Zero0721[62677:23851] (Foundation) SpeedDial installed window=874x402 insets=62,0 root=SDL_uikitviewcontroller user=on
+SYS 2027-01-02 13:43:04.766 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,42.0 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:04.767 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,42.0 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:12.118 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,55.3 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:12.118 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,55.3 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:17.359 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,68.7 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:17.359 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,68.7 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:22.377 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,82.0 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:22.377 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,82.0 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:27.525 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,95.3 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:27.526 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,95.3 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.167 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=537.8,199.1 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.168 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=537.8,199.1 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.168 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=537.8,199.1 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.169 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=537.8,199.1 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.169 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=537.8,199.1 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.173 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=515.7,190.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.173 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=515.7,190.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.174 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=515.7,190.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.174 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=515.7,190.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.175 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=515.7,190.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.180 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=515.7,207.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.181 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=515.7,207.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.181 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=515.7,207.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.181 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=515.7,207.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.182 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=515.7,207.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.189 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=559.9,190.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.189 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=559.9,190.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.190 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=559.9,190.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.197 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=559.9,190.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.198 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=559.9,190.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.203 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=510.0,207.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.204 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=510.0,207.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.204 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=510.0,207.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.205 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=510.0,207.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.205 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=510.0,207.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.224 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=511.1,189.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.224 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=511.1,189.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.247 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=511.1,189.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.247 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=511.1,189.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.247 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=511.1,189.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.251 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=511.1,208.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.251 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=511.1,208.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.251 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=511.1,208.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.252 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=511.1,208.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.252 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=511.1,208.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.255 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=564.5,189.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.259 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=564.5,189.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.259 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=564.5,189.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.259 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=564.5,189.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.260 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=564.5,189.9 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.263 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=564.5,208.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.264 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=564.5,208.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.264 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=564.5,208.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.265 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=564.5,208.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:41.265 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=564.5,208.2 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:43:43.887 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=775.0,214.0 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:43:43.889 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=775.0,214.0 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:43:44.220 Df Zero0721[62677:23851] (Foundation) SpeedDial drag began loc=712.7,209.3
+SYS 2027-01-02 13:43:45.666 Df Zero0721[62677:23851] (Foundation) SpeedDial drag ended t=-685.0,-53.3
+SYS 2027-01-02 13:43:50.225 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=99.0,160.7 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:43:50.226 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=99.0,160.7 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:43:50.643 Df Zero0721[62677:23851] (Foundation) SpeedDial tap
+SYS 2027-01-02 13:44:00.718 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,191.0 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:44:00.720 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,191.0 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:44:05.472 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=99.0,160.7 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:44:05.473 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=99.0,160.7 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:44:05.767 Df Zero0721[62677:23851] (Foundation) SpeedDial tap
+SYS 2027-01-02 13:44:11.482 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=253.3,105.3 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:44:11.483 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=253.3,105.3 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:44:18.633 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,360.0 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:44:18.634 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,360.0 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:44:22.781 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,360.0 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:44:22.782 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,360.0 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:44:26.712 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,360.0 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:44:26.712 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,360.0 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:44:30.420 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,360.0 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:44:30.440 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=437.0,360.0 origin=62.0,0.0 areas=1 match=0
+SYS 2027-01-02 13:44:37.921 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=99.0,160.7 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:44:37.922 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=99.0,160.7 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:44:38.214 Df Zero0721[62677:23851] (Foundation) SpeedDial tap
+SYS 2027-01-02 13:44:44.209 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=267.0,160.7 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:44:44.210 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=267.0,160.7 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:44:55.271 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=99.0,160.7 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:44:55.281 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=99.0,160.7 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:44:55.325 Df Zero0721[62677:23851] (Foundation) SpeedDial tap
+SYS 2027-01-02 13:45:01.253 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=215.0,258.3 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:45:01.253 Df Zero0721[62677:23851] (Foundation) SpeedDial hitTest p=215.0,258.3 origin=62.0,0.0 areas=1 match=1
+SYS 2027-01-02 13:48:39.119 Df Zero0721[70722:28437] (Foundation) SpeedDial tap
+SYS 2027-01-02 13:49:24.652 Df Zero0721[70722:28437] (Foundation) SpeedDial tap
+SYS 2027-01-02 13:49:40.494 Df Zero0721[70722:28437] (Foundation) SpeedDial tap
+52314 4eb3e2b1a3741fb2bc83bfa25acc93b822e17986d16fd635b7d8f610c538810f D184EE55-F1C8-4EF8-A871-DF3FC63B9707.save-data0.kdt
+97122 044485d6428b6f6539ca8f9645e0665a8a17ebc6984d89ce8aac790ab536933a 1-1-LT1.save
+5 71d37250457e1e712ef155194ece45341546d2cd359b2a1c060bf8b3b5a44b03 renpy.sound-pos
+95307 def296ad5c6f28f819f3877eed94fadafa29702ae819be9d1d2aa22de64bcac6 auto-2-LT1.save
+9 f8fb9e2272f4a05bdb9b18ae9bc9cb40419b337924aefaf22d1de67f4f192f1d renpy.branch
+95993 6e40c614fb39827b4f4d198fe4588c604b66202556802f8a29f4e5e237e82d70 1-3-LT1.save
+97122 044485d6428b6f6539ca8f9645e0665a8a17ebc6984d89ce8aac790ab536933a 1-1-LT1.save
+95307 def296ad5c6f28f819f3877eed94fadafa29702ae819be9d1d2aa22de64bcac6 auto-2-LT1.save
+95993 6e40c614fb39827b4f4d198fe4588c604b66202556802f8a29f4e5e237e82d70 1-3-LT1.save
+95996 66039ac2e44a441795e8d23193d243b0d1accb8c1491608be1195c4be75319c6 auto-1-LT1.save
+95996 66039ac2e44a441795e8d23193d243b0d1accb8c1491608be1195c4be75319c6 auto-1-LT1.save
+52314 4eb3e2b1a3741fb2bc83bfa25acc93b822e17986d16fd635b7d8f610c538810f data0.kdt
+5 71d37250457e1e712ef155194ece45341546d2cd359b2a1c060bf8b3b5a44b03 renpy.sound-pos
+36107 5d4808f6980e3beb2b9a0af27e46b1138af0c15e0d5f08c0e759f5212b604954 save1.dat
+24 7b294eb0e6ca4473de1889520de485444f275288718345173d60bf4f7ca48e86 kiri.pcm-ok
+31 c2a5bf09e163c545373f9caa046d5e9df6bca473e1f6338400bd0b9c2bc1ed66 ons.pcm-ok
+9 f8fb9e2272f4a05bdb9b18ae9bc9cb40419b337924aefaf22d1de67f4f192f1d renpy.branch
+evidence/ports-1.json [2, 1, 0]
+KAG_DIFF change=1.3013599537037037 backToSaved=0.5564236111111112 stayAtAdvanced=0.7547743055555556
+ONS_DIFF change=27.363425925925927 backToSaved=0.0 branches=80.56322337962963
+RENPY_DIFF branch=49.752604166666664 change=42.82523148148148 backToSaved=60.06553819444444 stayAtAdvanced=73.1144386574074
+LOG Test Case '-[ZeroPortTests.RealGameTests testKiriKiriKAG3]' started.
+LOG     t =   158.77s Added attachment named 'kag-dial-expanded-left'
+LOG Test Case '-[ZeroPortTests.RealGameTests testKiriKiriKAG3]' passed (246.988 seconds).
+LOG Test Case '-[ZeroPortTests.RealGameTests testOnsStories]' started.
+LOG Test Case '-[ZeroPortTests.RealGameTests testOnsStories]' passed (62.386 seconds).
+LOG Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' started.
+LOG /Users/runner/work/zero0721/zero0721/PortUITests/RealGameTests.swift:310: error: -[ZeroPortTests.RealGameTests testRenpyTheQuestion] : XCTAssertLessThan failed: ("60.06553819444444") is not less than ("8.0") - Loaded screen is not close to the saved dialogue f
+LOG Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' failed (224.173 seconds).
+LOG Test Suite 'RealGameTests' failed at 2027-01-02 13:50:13.006.
+LOG Test Suite 'ZeroPortTests.xctest' failed at 2027-01-02 13:50:13.008.
+LOG Test Suite 'All tests' failed at 2027-01-02 13:50:13.010.
+XCODE File: FFEB876E-C957-43CE-941C-3D9F230FDAFB, suggested name: "UI Snapshot 2027-01-02 at 01.49.40 PM"
+XCODE File: 079AA47B-D3DB-40BA-A574-3025623340B4, suggested name: "Synthesized Event 2027-01-02 at 01.49.41 PM"
+XCODE File: 96CB1930-3DF8-4B0C-97C4-A9DB2B713D4B.png, suggested name: "renpy-06b-menu-before-load_0_4B5DBAFF-CEA5-441A-85D4-18F6E3774C3A.png"
+XCODE File: BE7AF495-F5B0-41C6-9EB2-EA21ED61576D, suggested name: "UI Snapshot 2027-01-02 at 01.49.29 PM"
+XCODE File: A1FB159D-C77B-44A5-8CF8-C568ADF3A39E, suggested name: "Synthesized Event 2027-01-02 at 01.49.29 PM"
+XCODE File: B10C9821-AAB4-494C-8419-4F426ACE4042, suggested name: "UI Snapshot 2027-01-02 at 01.49.24 PM"
+XCODE File: 1DDDFD9B-B8FA-4DE3-8B97-757F5996F247, suggested name: "Synthesized Event 2027-01-02 at 01.49.25 PM"
+XCODE File: 615BDCE1-E196-4820-A161-FC4C6F364043.png, suggested name: "renpy-06-advanced_0_88515599-B13E-4D71-B85F-1D62030F9539.png"
+XCODE File: 1F442524-C4E5-4E4E-8FC8-314A19EAF3C0, suggested name: "UI Snapshot 2027-01-02 at 01.49.18 PM"
+XCODE File: 71A6FCB8-1D27-40AA-8FF4-741402DCCDD0, suggested name: "Synthesized Event 2027-01-02 at 01.49.19 PM"
+XCODE File: AE144585-24B7-458C-8A6B-517C8DA72934, suggested name: "UI Snapshot 2027-01-02 at 01.49.15 PM"
+XCODE File: A06AF27E-EA5B-40C2-BF3A-532D15A88D2F, suggested name: "Synthesized Event 2027-01-02 at 01.49.16 PM"
+XCODE File: EC6E570E-1ABF-447F-BBC2-9FC6AE15F858, suggested name: "UI Snapshot 2027-01-02 at 01.49.12 PM"
+XCODE File: E0808FCF-7DB3-4749-85E2-DAA94FB96F9C, suggested name: "Synthesized Event 2027-01-02 at 01.49.13 PM"
+XCODE File: 77D891E3-12DE-466E-871A-622722F6FFBD, suggested name: "UI Snapshot 2027-01-02 at 01.49.09 PM"
+XCODE File: 12AF2FC3-CA7A-4511-BEFC-486879D7A4A9, suggested name: "Synthesized Event 2027-01-02 at 01.49.10 PM"
+XCODE File: 79387AD6-0BE0-4D5A-9413-E11E59710B91, suggested name: "UI Snapshot 2027-01-02 at 01.49.04 PM"
+XCODE File: 7DF75C19-3AF4-4267-9080-28BF3F466F70, suggested name: "Synthesized Event 2027-01-02 at 01.49.05 PM"
+XCODE File: A36E03C7-497D-4570-84CF-9123F38AF289.png, suggested name: "renpy-05c-back-to-story_0_751C1A58-2B76-4458-82D2-1E129C192EB6.png"
+XCODE File: 336647E8-11E0-4F77-8E1D-1E5ABF7D40AA, suggested name: "UI Snapshot 2027-01-02 at 01.48.59 PM"
+XCODE File: 9D26D170-F581-4272-B574-2AD4AB399BC0, suggested name: "Synthesized Event 2027-01-02 at 01.48.59 PM"
+XCODE File: 257D49D1-46E6-4F9E-9C3A-4D3303CEA903.png, suggested name: "renpy-05-after-slot-save_0_64B9A86B-6374-47B1-9FEA-1DA191D98F57.png"
+XCODE File: 2E806E7B-B5FF-4F87-B430-04664F6754AE, suggested name: "UI Snapshot 2027-01-02 at 01.48.53 PM"
+XCODE File: E330C080-E697-4A6C-A29C-8293A95C54DE, suggested name: "Synthesized Event 2027-01-02 at 01.48.54 PM"
+XCODE File: 9A294291-0C9E-4E86-90DB-276523ACADD2.png, suggested name: "renpy-04b-save-menu_0_F7C7D5FD-AD09-4023-B9B7-14F2C0041FE7.png"
+XCODE File: 87AE9EE5-DDC2-4088-B065-1A15599FB151, suggested name: "UI Snapshot 2027-01-02 at 01.48.43 PM"
+XCODE File: AB95104F-1573-4AA3-A0A5-CC27A1135956, suggested name: "Synthesized Event 2027-01-02 at 01.48.44 PM"
+XCODE File: 42965C95-5DFA-4E2A-81B4-3D15CAF782B1, suggested name: "UI Snapshot 2027-01-02 at 01.48.39 PM"
+XCODE File: 36A480A9-5C37-4667-92E6-7D9979BAFDE2, suggested name: "Synthesized Event 2027-01-02 at 01.48.39 PM"
+XCODE File: FEFAA5BF-047F-49D0-A139-55D0C5B32A71.png, suggested name: "renpy-04-before-save_0_9A0192AD-B872-4EEE-B777-39ADDEAE8575.png"
+XCODE File: 0D778192-4708-4AEC-B3C0-AEA187167050.png, suggested name: "renpy-03-after-branch_0_5B4359FE-2E5D-43F3-970C-0835C89965BA.png"
+XCODE File: A4709F6D-9F8C-4296-9043-586A8558D60F, suggested name: "UI Snapshot 2027-01-02 at 01.48.33 PM"
+XCODE File: A542A1F2-3DA7-4ECC-910D-F62F777F318B, suggested name: "Synthesized Event 2027-01-02 at 01.48.33 PM"
+XCODE File: 000E2AEE-D586-4276-87D2-D1D41D45E0EE, suggested name: "UI Snapshot 2027-01-02 at 01.48.29 PM"
+XCODE File: 2B3DA966-6410-4A0E-9A18-817D38021713, suggested name: "Synthesized Event 2027-01-02 at 01.48.29 PM"
+XCODE File: A4385B9F-C2E9-42C6-80C9-5B415400A1E5, suggested name: "UI Snapshot 2027-01-02 at 01.48.26 PM"
+XCODE File: 7D5A517D-C729-40F7-86B3-AE4C8CFE2D2E, suggested name: "Synthesized Event 2027-01-02 at 01.48.27 PM"
+XCODE File: F453582C-C7FD-4B78-B814-ADD970FFE3D4, suggested name: "UI Snapshot 2027-01-02 at 01.48.24 PM"
+XCODE File: 8A36C41F-0DCB-48B8-87B8-D0B549D47AEA, suggested name: "Synthesized Event 2027-01-02 at 01.48.24 PM"
+XCODE File: 7B40636C-9C5A-4626-95D6-B2ACF18B40E2, suggested name: "UI Snapshot 2027-01-02 at 01.48.20 PM"
+XCODE File: D8CA4805-D1C1-43E2-9E50-DBA0A539C371, suggested name: "Synthesized Event 2027-01-02 at 01.48.21 PM"
+XCODE File: CB20D8FF-EB7E-401B-BB64-5901404468C6.png, suggested name: "renpy-02-choices_0_341FDBCF-9951-4A03-8BB2-FCACAFCFFA93.png"
+XCODE File: D15AB656-8681-4EDE-95D7-A143B33583E3, suggested name: "UI Snapshot 2027-01-02 at 01.48.17 PM"
+XCODE File: A49BCD61-47A6-414F-891B-50734F5CECB4, suggested name: "Synthesized Event 2027-01-02 at 01.48.17 PM"
+XCODE File: 4B24839E-6807-4C58-A174-A1EAB99D4541, suggested name: "UI Snapshot 2027-01-02 at 01.48.13 PM"
+XCODE File: 296B1F99-E72B-447E-A4F0-0315754715F7, suggested name: "Synthesized Event 2027-01-02 at 01.48.14 PM"
+XCODE File: 887581E7-B59B-4783-BC7C-BDD3836C9BEA, suggested name: "UI Snapshot 2027-01-02 at 01.48.10 PM"
+XCODE File: E640A381-8948-47DF-A826-F9FFC915C453, suggested name: "Synthesized Event 2027-01-02 at 01.48.11 PM"
+XCODE File: C599F32E-781E-46DD-8BB7-6BA2A0E22196, suggested name: "UI Snapshot 2027-01-02 at 01.48.07 PM"
+XCODE File: 24AC9F1E-48B9-4755-80E2-94730B99E2A0, suggested name: "Synthesized Event 2027-01-02 at 01.48.08 PM"
+XCODE File: 7669D2C8-0762-4240-80BD-0966034D8F17, suggested name: "UI Snapshot 2027-01-02 at 01.48.04 PM"
+XCODE File: 20B6EAB2-D4C7-40C0-9791-D020E27377DF, suggested name: "Synthesized Event 2027-01-02 at 01.48.05 PM"
+XCODE File: 20B390F6-D9F0-4B13-8ED2-01C07C2C9696, suggested name: "UI Snapshot 2027-01-02 at 01.48.01 PM"
+XCODE File: AE2D0E83-459C-4868-8489-1427118C7E86, suggested name: "Synthesized Event 2027-01-02 at 01.48.02 PM"
+XCODE File: 730016D7-781D-4567-B048-E092B2A7844D, suggested name: "UI Snapshot 2027-01-02 at 01.47.57 PM"
+XCODE File: 42767B51-468F-47AB-BC1E-2A8F2D4166E4, suggested name: "Synthesized Event 2027-01-02 at 01.47.58 PM"
+XCODE File: 675E72DC-F24D-46DA-88B3-2BE4FB4DA76E, suggested name: "UI Snapshot 2027-01-02 at 01.47.55 PM"
+XCODE File: B864823E-91BA-4190-AEE0-2B1C374C27BA, suggested name: "Synthesized Event 2027-01-02 at 01.47.55 PM"
+XCODE File: 50D9469F-0899-4CB1-A0AE-2527E7CDC29F, suggested name: "UI Snapshot 2027-01-02 at 01.47.52 PM"
+XCODE File: 9A09E59C-794C-4921-9ED3-68D4942E0820, suggested name: "Synthesized Event 2027-01-02 at 01.47.53 PM"
+XCODE File: C2C54029-821F-49C9-82CA-D11CD6F31E52, suggested name: "UI Snapshot 2027-01-02 at 01.47.49 PM"
+XCODE File: 07A0B5D5-E5CC-4C2A-974E-DF9B52AB8073, suggested name: "Synthesized Event 2027-01-02 at 01.47.50 PM"
+XCODE File: CE80FB5F-AD3B-4B66-8756-BEDB400F8B6B, suggested name: "UI Snapshot 2027-01-02 at 01.47.42 PM"
+XCODE File: 7CA9DBBA-A58E-42B1-B2A7-44DD0FB07FF5, suggested name: "Synthesized Event 2027-01-02 at 01.47.43 PM"
+XCODE File: 68B6819B-B8EE-4F3D-98BE-0B663541831C, suggested name: "UI Snapshot 2027-01-02 at 01.47.35 PM"
+XCODE File: C8A9D66E-DED3-4959-9914-072104312158, suggested name: "Synthesized Event 2027-01-02 at 01.47.36 PM"
+XCODE File: CC6C05BE-8D83-4326-83C8-6018A90FA6C9.png, suggested name: "renpy-01-main-menu_0_414EFFD3-087C-4739-A5FC-55B6D2F10AEC.png"
+XCODE File: 545F73B1-ED98-4C58-99BB-2AB1B1E096D7.png, suggested name: "renpy-00-early_0_83AC513B-446F-4295-99B9-87B3D028CFCB.png"
+XCODE File: 407058AB-E1BF-468B-BB77-ADF8B11199E4, suggested name: "Synthesized Event 2027-01-02 at 01.46.56 PM"
+XCODE File: C8408524-4290-4C14-B0BD-74BB5D1B6ECC, suggested name: "Synthesized Event 2027-01-02 at 01.46.50 PM"
+XCODE File: 330E9858-B6EF-44AC-A605-9FFECD030D05, suggested name: "Synthesized Event 2027-01-02 at 01.46.46 PM"
+XCODE File: 22C34A1F-EACD-4B31-877B-66CF1C258577.png, suggested name: "imported-RenPy_0_4BA20E91-1926-4894-97BA-C8F55A4A3328.png"
+XCODE File: 1A1B5A82-087B-4D82-AD81-F1FC70024209, suggested name: "Synthesized Event 2027-01-02 at 01.46.40 PM"
+XCODE File: 30DC6636-10FF-4C1A-A774-051EC04179BB.mp4, suggested name: "Screen Recording 2027-01-02 at 01.46.28 PM.mp4"
+XCODE 
+XCODE Generated manifest file with attachment details: /Users/runner/work/zero0721/zero0721/build/shots/ports-1/manifest.json
+XCODE kiri.pcm-ok KiriKiri Z SDL float PCM
+XCODE ons.pcm-ok OnscripterYuri SDL mixer output
+XCODE renpy.sound-pos 0.682
+XCODE renpy.branch rightaway
