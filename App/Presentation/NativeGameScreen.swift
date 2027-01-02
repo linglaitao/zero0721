@@ -47,6 +47,8 @@ struct NativeGameScreen: View {
                 SpeedDialItem(id: "space", title: "空格", symbol: "space", accessibilityID: "port-space"),
                 SpeedDialItem(id: "exit", title: "退出游戏", symbol: "power", accessibilityID: "port-exit")
             ]
+        default:
+            return [SpeedDialItem(id: "exit", title: "退出游戏", symbol: "power", accessibilityID: "port-exit")]
         }
     }
 

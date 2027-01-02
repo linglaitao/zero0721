@@ -28,8 +28,9 @@ final class CoverAndDialTests: XCTestCase {
                     XCTAssertLessThanOrEqual(point.x + SpeedDialGeometry.childDiameter / 2, landscapeSafe.maxX)
                     XCTAssertGreaterThanOrEqual(point.y - SpeedDialGeometry.childDiameter / 2, landscapeSafe.minY)
                     XCTAssertLessThanOrEqual(point.y + SpeedDialGeometry.childDiameter / 2, landscapeSafe.maxY)
-                    let distance = hypot(point.x - anchor.x, point.y - anchor.y)
-                    XCTAssertGreaterThan(distance, SpeedDialGeometry.mainDiameter / 2 + SpeedDialGeometry.childDiameter / 2, "child overlaps main button at index \(index)")
+                    let distance = hypot(Double(point.x - anchor.x), Double(point.y - anchor.y))
+                    let minDistance = Double(SpeedDialGeometry.mainDiameter / 2 + SpeedDialGeometry.childDiameter / 2)
+                    XCTAssertGreaterThan(distance, minDistance, "child overlaps main button at index \(index)")
                     if index > 0 { XCTAssertLessThanOrEqual(centers[index - 1].y, point.y) }
                 }
                 let meanOffsetX = centers.map { $0.x - anchor.x }.reduce(0, +) / CGFloat(centers.count)

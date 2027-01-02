@@ -144,9 +144,9 @@ struct EdgeSpeedDial: View {
         GeometryReader { geometry in
             let insets = geometry.safeAreaInsets
             let safe = CGRect(
-                x: insets.left,
+                x: insets.leading,
                 y: insets.top,
-                width: max(0, geometry.size.width - insets.left - insets.right),
+                width: max(0, geometry.size.width - insets.leading - insets.trailing),
                 height: max(0, geometry.size.height - insets.top - insets.bottom)
             )
             let docked = SpeedDialGeometry.anchor(side: side, yRatio: yRatio, in: safe)
@@ -336,7 +336,7 @@ private final class SpeedDialOverlayHost {
         let controller = SpeedDialHostController(rootView: view)
         controller.view.backgroundColor = .clear
         let window = SpeedDialWindow(windowScene: scene)
-        window.windowLevel = UIWindowLevelNormal + 60
+        window.windowLevel = UIWindow.Level(rawValue: UIWindow.Level.normal.rawValue + 60)
         window.backgroundColor = .clear
         window.rootViewController = controller
         window.isHidden = false
