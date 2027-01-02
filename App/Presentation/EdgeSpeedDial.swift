@@ -110,7 +110,8 @@ private struct SpeedDialHitAreasKey: PreferenceKey {
 struct EdgeSpeedDial: View {
     let items: [SpeedDialItem]
     let onCommand: (String) -> Void
-    /// Reports the interactive rectangles (window coordinates) for passthrough hosts.
+    /// Reports the interactive rectangles (local geometry coordinates of the safe area)
+    /// for hosts that need to pass touches through to an engine view underneath.
     var onHitAreas: (([CGRect]) -> Void)?
 
     @State private var side: SpeedDialSide
@@ -156,10 +157,9 @@ struct EdgeSpeedDial: View {
             let docked = SpeedDialGeometry.anchor(side: side, yRatio: yRatio, in: safe)
             let current = isDragging ? mainCenter(in: safe) : docked
             let centers = SpeedDialGeometry.childCenters(count: items.count, side: side, anchor: docked, in: safe)
-            let global = geometry.frame(in: .global)
             let hitAreas: [CGRect] = isExpanded
                 ? [CGRect(x: -10000, y: -10000, width: 20000, height: 20000)]
-                : [CGRect(x: global.minX + current.x - 40, y: global.minY + current.y - 40, width: 80, height: 80)]
+                : [CGRect(x: current.x - 44, y: current.y - 44, width: 88, height: 88)]
 
             ZStack(alignment: .topLeading) {
                 if isExpanded {
@@ -292,12 +292,24 @@ struct EdgeSpeedDial: View {
 /// A container that lets touches fall through to the engine view underneath
 /// everywhere except the rectangles the SwiftUI dial reports as interactive.
 final class SpeedDialPassthroughView: UIView {
-    var hitAreas: [CGRect] = []
+    /// Interactive rectangles reported by the SwiftUI dial in the safe-area coordinate
+    /// space of the hosted view.
+    var localAreas: [CGRect] = []
+    /// Offset of the SwiftUI safe-area origin inside this container (from layout).
+    var safeOrigin: CGPoint = .zero
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if let hosted = subviews.first {
+            let insets = hosted.safeAreaInsets
+            safeOrigin = CGPoint(x: insets.left, y: insets.top)
+        }
+    }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        if !hitAreas.isEmpty {
-            let windowPoint = convert(point, to: nil)
-            guard hitAreas.contains(where: { $0.contains(windowPoint) }) else { return nil }
+        if !localAreas.isEmpty {
+            let local = CGPoint(x: point.x - safeOrigin.x, y: point.y - safeOrigin.y)
+            guard localAreas.contains(where: { $0.contains(local) }) else { return nil }
         }
         return super.hitTest(point, with: event)
     }
@@ -317,7 +329,7 @@ final class EngineSpeedDialHost {
         container.backgroundColor = .clear
         container.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         let host = UIHostingController(rootView: EdgeSpeedDial(items: items, onCommand: onCommand, onHitAreas: { [weak container] rects in
-            container?.hitAreas = rects
+            container?.localAreas = rects
         }))
         host.view.backgroundColor = .clear
         host.view.frame = container.bounds
