@@ -24,6 +24,8 @@ for row in Path('review.txt').read_text().splitlines():
         assert data.startswith(b'\x89PNG\r\n\x1a\n') and len(data)<12*1024*1024
         (dest/(name+'.png')).write_bytes(data)
     for f in z.namelist():
+        if rid == '53272608352' and f.startswith('evidence/'):
+            digests.append('ENTRY ' + f)
         if f=='scene.png':image('standalone',f)
         if f=='kiri.pcm-ok':digests.append('Kiri PCM marker '+str(len(z.read(f))))
         if f=='files.txt':
