@@ -32,6 +32,10 @@ for row in Path('review.txt').read_text().splitlines():
                 name=Path(line.split()[-1]).name
                 if name.endswith(('.save','.dat','.kdt','sound-pos','pcm-ok','branch')):
                     digests.append(' '.join(line.split()[:2])+' '+name)
+        if re.fullmatch(r'evidence/light-\d.log',f):
+            lines=z.read(f).decode(errors='replace').splitlines()
+            hits=[l for l in lines if ('Speed dial' in l or 'XCTAssert' in l or 'speedDial' in l or 'Failed to' in l or 'error:' in l or 'native-night' in l)]
+            digests.extend('LOG '+h[:260] for h in hits[-60:])
         if re.fullmatch(r'evidence/(ports|light|dark|core)-\d.json',f):
             data=json.loads(z.read(f))
             digests.append(f+' '+str([data.get(k) for k in ('passedTests','failedTests','skippedTests')]))
@@ -43,7 +47,7 @@ for row in Path('review.txt').read_text().splitlines():
             d=json.loads(z.read(f).decode().split('\n',1)[1])
             frames=d['threads'][d['faultingThread']]['frames']
             digests.append('Stack: '+' / '.join(t.get('symbol','?')[:68] for t in frames[:22]))
-        if re.fullmatch(r'shots/ports-\d/manifest.json',f):
+        if re.fullmatch(r'shots/(?:ports|light|dark)-\d/manifest.json',f):
             for case in json.loads(z.read(f)):
                 for item in case['attachments']:
                     name=item['suggestedHumanReadableName'].split('_')[0]
