@@ -9,14 +9,20 @@ for row in Path('review.txt').read_text().splitlines():
     rid,kind=row.split()
     assert rid.isdecimal() and kind in ('ports-evidence','standalone-kiri','simulator-evidence','joblog')
     if kind=='joblog':
-        blob=gh('jobs/'+rid+'/logs')
-        z=zipfile.ZipFile(io.BytesIO(blob))
-        lines=[]
-        for f in z.namelist():
-            data=z.read(f).decode(errors='replace').splitlines()
-            lines.append('JOBFILE '+f[:80]+' lines='+str(len(data)))
-            lines.extend('JOBLOG '+l[:260] for l in data[-140:])
+        import os
+        raw=subprocess.check_output(['curl','-sSL','-H','Authorization: Bearer '+os.environ.get('GH_TOKEN',''),
+            '-H','Accept: application/vnd.github+json',
+            'https://api.github.com/repos/linglaitao/zero0721/actions/jobs/'+rid+'/logs'])
         dest=Path('docs/review')/('job'+rid); dest.mkdir(parents=True,exist_ok=True)
+        lines=[]
+        try:
+            z=zipfile.ZipFile(io.BytesIO(raw))
+            for f in z.namelist():
+                data=z.read(f).decode(errors='replace').splitlines()
+                lines.append('JOBFILE '+f[:80]+' lines='+str(len(data)))
+                lines.extend('JOBLOG '+l[:260] for l in data[-140:])
+        except Exception as e:
+            lines.append('RAWERR '+str(e)+' len='+str(len(raw))+' head='+raw[:300].decode(errors='replace'))
         (dest/'joblog.txt').write_text('\n'.join(lines)+'\n')
         continue
     meta=json.loads(gh('runs/'+rid))
