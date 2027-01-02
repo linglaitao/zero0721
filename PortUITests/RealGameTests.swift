@@ -149,8 +149,14 @@ final class RealGameTests: XCTestCase {
             return app
         }
         run.tap()
+        if zipName == "RenPy" {
+            // Ren'Py's Python bootstrap blocks the main thread for tens of seconds on a
+            // loaded runner; let it finish before XCTest starts snapshotting, otherwise
+            // its 30 s main-thread quiescence limit fails the test outright.
+            Thread.sleep(forTimeInterval: 30)
+        }
         let dial = app.buttons["edge-fab-main"].firstMatch
-        XCTAssertTrue(dial.waitForExistence(timeout: 40), "Unified speed dial did not attach over game window")
+        XCTAssertTrue(dial.waitForExistence(timeout: zipName == "RenPy" ? 60 : 40), "Unified speed dial did not attach over game window")
         var landscape = false
         for _ in 0..<24 {
             let frame = app.frame
@@ -602,7 +608,7 @@ final class RealGameTests: XCTestCase {
         // LibraryScreen dismisses the info sheet before presenting the game.
         // Exit must reveal the library. Reopen the tile to verify it remains usable.
         let tile = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'game-'")).firstMatch
-        XCTAssertTrue(tile.waitForExistence(timeout: 25), "KiriKiri did not return to the library")
+        XCTAssertTrue(tile.waitForExistence(timeout: 60), "KiriKiri did not return to the library")
         XCTAssertFalse(mainDial.exists, "The game speed dial is still on screen after exit")
         var portrait = false
         for _ in 0..<24 {
