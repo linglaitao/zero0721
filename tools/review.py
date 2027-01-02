@@ -37,6 +37,10 @@ for row in Path('review.txt').read_text().splitlines():
             lines=z.read(f).decode(errors='replace').splitlines()
             hits=[l for l in lines if ('Speed dial' in l or 'XCTAssert' in l or 'speedDial' in l or 'Failed to' in l or 'error:' in l or 'native-night' in l)]
             digests.extend('LOG '+h[:260] for h in hits[-60:])
+        if re.fullmatch(r'evidence/app-syslog-ports-\d\.txt',f):
+            lines=z.read(f).decode(errors='replace').splitlines()
+            hits=[l for l in lines if 'SpeedDial' in l]
+            digests.extend('SYS '+h[:260] for h in hits[-100:])
         if re.fullmatch(r'evidence/core-\d.log',f):
             lines=z.read(f).decode(errors='replace').splitlines()
             hits=[l for l in lines if ('error:' in l or 'XCTAssert' in l or 'failed' in l or 'Test Case' in l)]
