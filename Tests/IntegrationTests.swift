@@ -182,7 +182,7 @@ final class IntegrationTests: XCTestCase {
         let matches = Match.merge([b, a, a])
         XCTAssertEqual(matches.count, 1)
         XCTAssertEqual(matches.first?.availableSources.count, 2)
-        XCTAssertEqual(matches.first?.availableSources.first?.source.id, "ggbases")
+        XCTAssertEqual(matches.first?.availableSources.first?.source.id, "letmoe")
         XCTAssertThrowsError(try Catalog.parse(Data("{}".utf8)))
     }
 
