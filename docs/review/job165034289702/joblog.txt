@@ -94,6 +94,40 @@ JOBERR 2027-01-02T11:57:20.5770330Z ##[error]Test Case '-[ZeroPortTests.RealGame
 JOBERR 2027-01-02T11:57:20.6222880Z ##[error]Process completed with exit code 1.
 JOBERR 2027-01-02T11:57:20.6742670Z   if-no-files-found: error
 JOBERR 2027-01-02T11:57:23.7746790Z (node:69562) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+JOBCONTEXT 2027-01-02T11:27:17.7773370Z 1 warning generated.
+JOBCONTEXT 2027-01-02T11:27:18.0701840Z Undefined symbols for architecture x86_64:
+JOBCONTEXT 2027-01-02T11:27:18.0768090Z   "_CGRectGetHeight", referenced from:
+JOBCONTEXT 2027-01-02T11:27:18.0802580Z       +[ZRStage overlayWindowForController:] in Stage-803dff.o
+JOBCONTEXT 2027-01-02T11:27:18.0839070Z   "_CGRectGetWidth", referenced from:
+JOBCONTEXT 2027-01-02T11:27:18.0884540Z       +[ZRStage overlayWindowForController:] in Stage-803dff.o
+JOBCONTEXT 2027-01-02T11:27:18.0923170Z ld: symbol(s) not found for architecture x86_64
+JOBCONTEXT 2027-01-02T11:27:18.0964610Z clang: error: linker command failed with exit code 1 (use -v to see invocation)
+JOBCONTEXT 2027-01-02T11:27:18.1672290Z ##[error]Undefined symbols for architecture x86_64:
+JOBCONTEXT 2027-01-02T11:27:18.1704280Z ##[error]ld: symbol(s) not found for architecture x86_64
+JOBCONTEXT 2027-01-02T11:27:18.1741400Z ##[error]clang: error: linker command failed with exit code 1 (use -v to see invocation)
+JOBCONTEXT 2027-01-02T11:27:18.1786650Z ##[error]Process completed with exit code 1.
+JOBCONTEXT 2027-01-02T11:27:18.1992720Z ##[group]Run actions/upload-artifact@v4
+JOBCONTEXT 2027-01-02T11:27:18.1993460Z with:
+JOBCONTEXT 2027-01-02T11:27:18.1993910Z   name: standalone-kiri
+JOBCONTEXT 2027-01-02T11:27:18.1994480Z   path: build/kiri-evidence
+JOBCONTEXT 2027-01-02T11:27:18.1995050Z   if-no-files-found: warn
+JOBCONTEXT 2027-01-02T11:27:18.0964610Z clang: error: linker command failed with exit code 1 (use -v to see invocation)
+JOBCONTEXT 2027-01-02T11:27:18.1672290Z ##[error]Undefined symbols for architecture x86_64:
+JOBCONTEXT 2027-01-02T11:27:18.1704280Z ##[error]ld: symbol(s) not found for architecture x86_64
+JOBCONTEXT 2027-01-02T11:27:18.1741400Z ##[error]clang: error: linker command failed with exit code 1 (use -v to see invocation)
+JOBCONTEXT 2027-01-02T11:27:18.1786650Z ##[error]Process completed with exit code 1.
+JOBCONTEXT 2027-01-02T11:27:18.1992720Z ##[group]Run actions/upload-artifact@v4
+JOBCONTEXT 2027-01-02T11:27:18.1993460Z with:
+JOBCONTEXT 2027-01-02T11:27:18.1993910Z   name: standalone-kiri
+JOBCONTEXT 2027-01-02T11:27:18.1994480Z   path: build/kiri-evidence
+JOBCONTEXT 2027-01-02T11:27:18.1995050Z   if-no-files-found: warn
+JOBCONTEXT 2027-01-02T11:27:18.1995620Z   retention-days: 14
+JOBCONTEXT 2027-01-02T11:27:18.1996700Z   compression-level: 6
+JOBCONTEXT 2027-01-02T11:27:18.1997230Z   overwrite: false
+JOBCONTEXT 2027-01-02T11:27:18.1997740Z   include-hidden-files: false
+JOBCONTEXT 2027-01-02T11:27:18.1998350Z ##[endgroup]
+JOBCONTEXT 2027-01-02T11:27:18.5606100Z (node:1780) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+JOBCONTEXT 2027-01-02T11:27:18.6001230Z (Use `node --trace-deprecation ...` to show where the warning was created)
 JOBTAIL 2027-01-02T11:57:12.4566730Z renpy.branch rightaway
 JOBTAIL 2027-01-02T11:57:20.5605890Z ##[error]/Users/runner/work/zero0721/zero0721/PortUITests/RealGameTests.swift:297: error: -[ZeroPortTests.RealGameTests testRenpyTheQuestion] : XCTAssertGreaterThan failed: ("2.4458912037037037") is not greater than ("5.0") - Load 
 JOBTAIL 2027-01-02T11:57:20.5770330Z ##[error]Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' failed (203.041 seconds).
