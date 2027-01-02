@@ -1,0 +1,63 @@
+53285811022
+a3ade96ca66ab1fd5040a07802ca2f93e20e8f59
+standalone-kiri
+XCODE[ports-evidence] File: B2E1E018-4185-4412-86B6-288377AD5F04, suggested name: "UI Snapshot 2027-01-02 at 11.13.27 AM"
+XCODE[ports-evidence] File: 74D4333F-584A-41A3-933B-E4A52BEF66A3, suggested name: "Synthesized Event 2027-01-02 at 11.13.29 AM"
+XCODE[ports-evidence] File: 55D0E08F-B31F-4218-89B1-551AE5DE7974, suggested name: "UI Snapshot 2027-01-02 at 11.13.22 AM"
+XCODE[ports-evidence] File: 50657053-C4F2-4B5A-BA79-DD87556180BB, suggested name: "Synthesized Event 2027-01-02 at 11.13.24 AM"
+XCODE[ports-evidence] File: DEB20767-1DBC-4715-9E2F-B669C3E46B40, suggested name: "UI Snapshot 2027-01-02 at 11.13.17 AM"
+XCODE[ports-evidence] File: 50704DCB-7EC1-4C6B-BD18-3DE41D6F359C, suggested name: "Synthesized Event 2027-01-02 at 11.13.18 AM"
+XCODE[ports-evidence] File: 403C3A9B-C109-4B7A-B649-841EDFDC0BBB.png, suggested name: "kag-03-after-save_0_5D9E3E8C-6BEB-4A23-BD6A-44C97D724687.png"
+XCODE[ports-evidence] File: D212143C-49E2-4369-92D7-D46ADAC125C8, suggested name: "UI Snapshot 2027-01-02 at 11.13.06 AM"
+XCODE[ports-evidence] File: A13E5E3A-D2CC-45C8-A612-F77AFAB91953, suggested name: "Synthesized Event 2027-01-02 at 11.13.06 AM"
+XCODE[ports-evidence] File: 39F963FB-70E0-49BB-A2F8-3BF9F516E06B, suggested name: "UI Snapshot 2027-01-02 at 11.12.58 AM"
+XCODE[ports-evidence] File: 7604F3DB-DCB3-47DF-8FC9-B7AE28C46F4D, suggested name: "Synthesized Event 2027-01-02 at 11.12.59 AM"
+XCODE[ports-evidence] File: CB324C6C-4D79-4A7E-9CA9-72A368E4D4A1, suggested name: "UI Snapshot 2027-01-02 at 11.12.53 AM"
+XCODE[ports-evidence] File: AD344C31-4300-4314-B143-5D24CC280409, suggested name: "Synthesized Event 2027-01-02 at 11.12.53 AM"
+XCODE[ports-evidence] File: 6925D213-E4BA-4868-BB31-2F0E6E9B4870.png, suggested name: "kag-dial-expanded-left_0_A5487DBB-E932-4EA1-A028-DAA15289D5EB.png"
+XCODE[ports-evidence] File: 61B134F0-1FF7-4D8E-AD43-3B7588FDA657, suggested name: "UI Snapshot 2027-01-02 at 11.12.39 AM"
+XCODE[ports-evidence] File: B7BAB6F2-1870-42BE-B203-F51DD86606CD, suggested name: "Synthesized Event 2027-01-02 at 11.12.40 AM"
+XCODE[ports-evidence] File: 1A600120-C7EC-4596-97E5-F2D296DF8CB3, suggested name: "UI Snapshot 2027-01-02 at 11.12.29 AM"
+XCODE[ports-evidence] File: D42DEFD1-C5D1-468C-92A5-934B9FE945BF, suggested name: "Synthesized Event 2027-01-02 at 11.12.34 AM"
+XCODE[ports-evidence] File: E095415F-D99E-4975-BAC3-406BE54753AE.png, suggested name: "kag-02-before-save_0_41829F8C-49A3-4357-8DED-7FE6D2114C86.png"
+XCODE[ports-evidence] File: 8CDBCDB9-4F64-4B43-92E8-AD9496D9F924.png, suggested name: "kag-section-opened_0_A86EFBC9-43D2-4554-AB5F-8EAA669CD632.png"
+XCODE[ports-evidence] File: 7AC092B3-E4F0-418A-BE8D-27B92A50BA87, suggested name: "UI Snapshot 2027-01-02 at 11.12.12 AM"
+XCODE[ports-evidence] File: F5AC2524-702B-4491-BF32-95ED0D5F99AA, suggested name: "Synthesized Event 2027-01-02 at 11.12.13 AM"
+XCODE[ports-evidence] File: 3C7C7375-A576-445C-B6DC-7E0F2B59A48D, suggested name: "UI Snapshot 2027-01-02 at 11.12.05 AM"
+XCODE[ports-evidence] File: 7A6E5F16-6E80-45D4-B6B8-C5C609ABF09D, suggested name: "Synthesized Event 2027-01-02 at 11.12.06 AM"
+XCODE[ports-evidence] File: 786FDE80-496C-400B-8940-4C898664A9DC, suggested name: "UI Snapshot 2027-01-02 at 11.11.57 AM"
+XCODE[ports-evidence] File: DF4DD6D9-B009-42E8-A0D0-00E0DB609641, suggested name: "Synthesized Event 2027-01-02 at 11.11.58 AM"
+XCODE[ports-evidence] File: C86C93EF-6B93-4E17-AD01-D6F4820441F6, suggested name: "UI Snapshot 2027-01-02 at 11.11.50 AM"
+XCODE[ports-evidence] File: 9B39CF94-BAA1-499B-BC33-A7349C94DF6D, suggested name: "Synthesized Event 2027-01-02 at 11.11.52 AM"
+XCODE[ports-evidence] File: 466E11D0-7A09-4380-9747-F798ED4F0D1E, suggested name: "UI Snapshot 2027-01-02 at 11.11.43 AM"
+XCODE[ports-evidence] File: 89F0A507-A621-45D4-987D-397F4C032ED5, suggested name: "Synthesized Event 2027-01-02 at 11.11.44 AM"
+XCODE[ports-evidence] File: 1C4B86D1-C5F1-4D2B-A63A-63582588D582.png, suggested name: "kag-01-menu_0_9F052D4E-A475-4982-8F4F-50E1376BFC7F.png"
+XCODE[ports-evidence] File: FBA9DE0E-91F4-4BAB-8668-B8EAC02BF778.png, suggested name: "kag-00-early_0_70710A9D-3AFD-4C73-BB80-9763CD4F3E92.png"
+XCODE[ports-evidence] File: 890C8C09-6F49-4379-900A-C10CA65B8BFA, suggested name: "Synthesized Event 2027-01-02 at 11.11.23 AM"
+XCODE[ports-evidence] File: 117A6A5A-88FA-4696-8177-534850125045, suggested name: "Synthesized Event 2027-01-02 at 11.11.11 AM"
+XCODE[ports-evidence] File: 09BB5D2F-09EF-4B87-80CC-27885B7DA785, suggested name: "Synthesized Event 2027-01-02 at 11.11.05 AM"
+XCODE[ports-evidence] File: 215C1ACA-232E-4D81-A257-5EC4E1578CA1.png, suggested name: "imported-KiriKiri_0_31953084-0C4E-4CA4-A4C2-C0BBAAD5CD4A.png"
+XCODE[ports-evidence] File: 13C02B6E-28CB-46B4-8238-2366F8642534, suggested name: "Synthesized Event 2027-01-02 at 11.10.52 AM"
+XCODE[ports-evidence] File: 36C1AF26-040A-4B4C-A7E9-0FE76DB38E89.mp4, suggested name: "Screen Recording 2027-01-02 at 11.09.18 AM.mp4"
+XCODE[ports-evidence] File: F77A75E5-52D1-4FE7-B9A9-041E2A7AB869.txt, suggested name: "App UI hierarchy for app.linglaitao_0_C7179963-47FC-4E17-8F56-FC74728C4C69.zero0721"
+XCODE[ports-evidence] File: 51625758-4481-4398-9D38-62F426D2BD56, suggested name: "UI Snapshot 2027-01-02 at 11.14.33 AM"
+XCODE[ports-evidence] 
+XCODE[ports-evidence] Exported 5 attachments for: RealGameTests/testOnsStories():
+XCODE[ports-evidence] File: 8CE68C2B-2840-4CDF-B4DE-A8CB2F59A342.png, suggested name: "midnight-04-reply_0_AC65587F-1229-4F95-891A-A0034A6F218E.png"
+XCODE[ports-evidence] File: C6EDA47A-48C6-4B11-A45E-A991789008B6.png, suggested name: "midnight-03-load_0_089A3CD1-AA96-4940-9842-526D131A9964.png"
+XCODE[ports-evidence] File: A4C1A30A-98F6-41AF-909F-17A2B0DC3D85.png, suggested name: "midnight-02-listen_0_354CDAE1-CA36-4CAA-8CF4-05A7F30DDAB7.png"
+XCODE[ports-evidence] File: 7316B497-9DDE-490A-A211-E0FD50C73A38.png, suggested name: "midnight-01-signal_0_5CB8D3F9-8C96-4EE6-B007-01CB7885D821.png"
+XCODE[ports-evidence] File: 77C9582A-795B-491F-80E7-4880A8D32055.png, suggested name: "imported-ONS_0_CAC81BC8-04B9-4A66-A2EB-64CDB0922D4D.png"
+XCODE[ports-evidence] 
+XCODE[ports-evidence] Exported 7 attachments for: RealGameTests/testRenpyTheQuestion():
+XCODE[ports-evidence] File: 2766D0A4-B862-4F3C-A962-71102F3B9776.txt, suggested name: "Debug description for `"edge-fab-main" Button`_0_8F0E15B0-5851-4EB5-8182-3064F758C373.txt"
+XCODE[ports-evidence] File: 5EE3281B-082B-4F2C-848B-44216293D3CC, suggested name: "Synthesized Event 2027-01-02 at 11.16.50 AM"
+XCODE[ports-evidence] File: 83232956-E745-42CC-AC2B-A47D1E4759A5, suggested name: "Synthesized Event 2027-01-02 at 11.16.43 AM"
+XCODE[ports-evidence] File: 315F9E42-6838-4B0A-B023-00E192493E1F, suggested name: "Synthesized Event 2027-01-02 at 11.16.38 AM"
+XCODE[ports-evidence] File: 7C8CD42C-482A-4EE1-B289-C55D32024ED9.png, suggested name: "imported-RenPy_0_5E0C8A56-4B4D-460C-9170-50E2263158D1.png"
+XCODE[ports-evidence] File: 454C259C-78B6-44EA-AEEE-885E93C231E2, suggested name: "Synthesized Event 2027-01-02 at 11.16.34 AM"
+XCODE[ports-evidence] File: 85A9FD6D-C507-43F5-9448-A89D8697ACAF.mp4, suggested name: "Screen Recording 2027-01-02 at 11.16.15 AM.mp4"
+XCODE[ports-evidence] 
+XCODE[ports-evidence] Generated manifest file with attachment details: /Users/runner/work/zero0721/zero0721/build/shots/ports-1/manifest.json
+XCODE[ports-evidence] kiri.pcm-ok KiriKiri Z SDL float PCM
+XCODE[ports-evidence] ons.pcm-ok OnscripterYuri SDL mixer output
