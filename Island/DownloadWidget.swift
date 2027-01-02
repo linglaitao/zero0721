@@ -6,37 +6,60 @@ import WidgetKit
 struct DownloadWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: DownloadAttributes.self) { context in
+            // Lock screen / banner presentation.
             VStack(alignment: .leading, spacing: 8) {
-                HStack {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Image(systemName: "arrow.down.circle.fill").foregroundStyle(.pink)
-                    Text(context.attributes.title).font(.headline).lineLimit(1)
-                    Spacer()
-                    Text(context.state.label).monospacedDigit()
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(context.attributes.title).font(.headline).lineLimit(1).truncationMode(.middle)
+                        Text(context.state.stage).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 8)
+                    Text(context.state.label).font(.subheadline.weight(.semibold)).monospacedDigit()
                 }
                 DownloadBar(state: context.state)
-                Text(context.state.stage).font(.caption).foregroundStyle(.secondary)
+                Text(context.state.detail).font(.caption).foregroundStyle(.secondary)
             }.padding()
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Label(context.state.stage, systemImage: "arrow.down.circle.fill").font(.caption)
+                    HStack(spacing: 8) {
+                        Image(systemName: "arrow.down.circle.fill").foregroundStyle(.pink)
+                        Text(context.attributes.title)
+                            .font(.headline)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+                    .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text(context.state.label).monospacedDigit()
+                    Text(context.state.label)
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(.pink)
+                        .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(alignment: .leading) {
-                        Text(context.attributes.title).font(.headline).lineLimit(1)
+                    VStack(alignment: .leading, spacing: 6) {
                         DownloadBar(state: context.state)
-                    }.padding(.horizontal)
+                        HStack {
+                            Text(context.state.stage)
+                            Spacer()
+                            Text(context.state.detail)
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    }
+                    .padding(.horizontal, 4)
                 }
             } compactLeading: {
-                HStack(spacing: 3) {
-                    ProgressView(value: context.state.fraction).progressViewStyle(.circular).tint(.pink)
-                    Text(String(context.attributes.title.prefix(2))).font(.caption2)
-                }
+                Image(systemName: "arrow.down.circle.fill").foregroundStyle(.pink)
             } compactTrailing: {
-                Text(context.state.label).font(.caption.monospacedDigit())
+                Text(context.state.label)
+                    .font(.caption2.weight(.semibold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .frame(maxWidth: 56)
             } minimal: {
                 Image(systemName: "arrow.down.circle.fill").foregroundStyle(.pink)
             }
@@ -47,7 +70,14 @@ struct DownloadWidget: Widget {
 private struct DownloadBar: View {
     let state: DownloadAttributes.ContentState
     var body: some View {
-        ProgressView(value: state.percent == nil ? nil : state.fraction, total: 1)
-            .progressViewStyle(.linear).tint(.pink)
+        if let fraction = state.fraction {
+            ProgressView(value: fraction, total: 1)
+                .progressViewStyle(.linear)
+                .tint(.pink)
+        } else {
+            ProgressView()
+                .progressViewStyle(.linear)
+                .tint(.pink)
+        }
     }
 }

@@ -10,9 +10,13 @@ final class DownloadStatus {
     private var ending = Set<UUID>()
 
     static func state(_ job: Transfer) -> DownloadAttributes.ContentState {
-        let percent = job.total > 0 ? Int(min(100, max(0, Double(job.received) / Double(job.total) * 100))) : nil
-        return .init(percent: job.phase == .checking || job.phase == .done ? 100 : percent,
-                     stage: job.phase.rawValue)
+        let known = job.total > 0
+        let percent: Int? = known ? Int(min(100, max(0, Double(job.received) / Double(job.total) * 100))) : nil
+        let finished = job.phase == .checking || job.phase == .done
+        return .init(percent: finished ? 100 : percent,
+                     stage: job.phase.rawValue,
+                     received: finished ? max(job.received, job.total) : job.received,
+                     total: known ? job.total : 0)
     }
 
     func reconcile(_ jobs: [Transfer]) {

@@ -278,7 +278,9 @@ final class Downloads: NSObject, @preconcurrency URLSessionDownloadDelegate {
             return
         }
         jobs[i].received = totalBytesWritten
-        jobs[i].total = totalBytesExpectedToWrite
+        // Servers that omit Content-Length report -1; keep the last known total
+        // so the live activity does not fall back to an unknown-size display.
+        if totalBytesExpectedToWrite > 0 { jobs[i].total = totalBytesExpectedToWrite }
         status.sync(jobs[i])
     }
 
