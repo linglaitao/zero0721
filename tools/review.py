@@ -34,6 +34,7 @@ for row in Path('review.txt').read_text().splitlines():
     assert 'sha256:'+hashlib.sha256(blob).hexdigest()==artifact['digest']
     z=zipfile.ZipFile(io.BytesIO(blob))
     digests.append(artifact['digest'])
+    digests.extend('ZIP '+f for f in z.namelist() if f.startswith(('evidence/','shots/')) and not f.endswith('/'))
     def image(name,src):
         data=z.read(src)
         assert data.startswith(b'\x89PNG\r\n\x1a\n') and len(data)<12*1024*1024
@@ -58,8 +59,11 @@ for row in Path('review.txt').read_text().splitlines():
             digests.extend('LOG '+h[:260] for h in hits[-60:])
         if re.fullmatch(r'evidence/app-syslog-ports-\d\.txt',f):
             lines=z.read(f).decode(errors='replace').splitlines()
-            hits=[l for l in lines if 'SpeedDial' in l]
-            digests.extend('SYS '+h[:260] for h in hits[-100:])
+            digests.append(f+' lines='+str(len(lines)))
+            if lines:
+                digests.append('SYSFIRST '+lines[0][:160]); digests.append('SYSLAST '+lines[-1][:160])
+            hits=[l for l in lines if 'SpeedDial' in l or 'dialWindow' in l or 'overlayWindow' in l]
+            digests.extend('SYS '+h[:260] for h in hits[-150:])
         if re.fullmatch(r'evidence/core-\d.log',f):
             lines=z.read(f).decode(errors='replace').splitlines()
             hits=[l for l in lines if ('error:' in l or 'XCTAssert' in l or 'failed' in l or 'Test Case' in l)]
