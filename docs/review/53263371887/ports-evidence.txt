@@ -1,0 +1,32 @@
+53263371887
+20db51be5f31b0ef02b9e84dd99e757c39df9b16
+ports-evidence
+sha256:5ad4ad16d840f4f754d3ffc5d567e79383cd685a36510d654f4a14b2a22b4357
+97118 269477bcce2d2bf494900d09bf7eb63c53d06b7c6d55907117263e93af69ef57 1-1-LT1.save
+4 04bd088be6c6f4228903a04eab7817db13463da0b94cbbad21063f4216a49380 renpy.sound-pos
+68726 51a1d1a66be06430f159f680b29928270ef9ac690e2ca76475a757a4299bb1c5 auto-2-LT1.save
+95299 4e626b601528adc70560aa89d1f6f0a181c363f7247c3173df24de7d7587a9e4 auto-3-LT1.save
+9 f8fb9e2272f4a05bdb9b18ae9bc9cb40419b337924aefaf22d1de67f4f192f1d renpy.branch
+97118 269477bcce2d2bf494900d09bf7eb63c53d06b7c6d55907117263e93af69ef57 1-1-LT1.save
+68726 51a1d1a66be06430f159f680b29928270ef9ac690e2ca76475a757a4299bb1c5 auto-2-LT1.save
+95299 4e626b601528adc70560aa89d1f6f0a181c363f7247c3173df24de7d7587a9e4 auto-3-LT1.save
+68139 95817d822072ab0d9df5f01147fcdb1eeb8ec222e0bac897b2dc657500a03f0b auto-1-LT1.save
+68139 95817d822072ab0d9df5f01147fcdb1eeb8ec222e0bac897b2dc657500a03f0b auto-1-LT1.save
+4 04bd088be6c6f4228903a04eab7817db13463da0b94cbbad21063f4216a49380 renpy.sound-pos
+36107 5d4808f6980e3beb2b9a0af27e46b1138af0c15e0d5f08c0e759f5212b604954 save1.dat
+24 7b294eb0e6ca4473de1889520de485444f275288718345173d60bf4f7ca48e86 kiri.pcm-ok
+31 c2a5bf09e163c545373f9caa046d5e9df6bca473e1f6338400bd0b9c2bc1ed66 ons.pcm-ok
+9 f8fb9e2272f4a05bdb9b18ae9bc9cb40419b337924aefaf22d1de67f4f192f1d renpy.branch
+evidence/ports-1.json [2, 1, 0]
+ONS_DIFF change=27.363425925925927 backToSaved=0.0 branches=80.56322337962963
+RENPY_DIFF branch=49.70746527777778 change=36.03226273148148 backToSaved=0.017361111111111112 stayAtAdvanced=36.049623842592595
+LOG Test Case '-[ZeroPortTests.RealGameTests testKiriKiriKAG3]' started.
+LOG /Users/runner/work/zero0721/zero0721/PortUITests/RealGameTests.swift:557: error: -[ZeroPortTests.RealGameTests testKiriKiriKAG3] : XCTAssertLessThan failed: ("775.0") is not less than ("174.8") - Main dial did not snap to nearest (left) edge: (746.0, 185.0, 58
+LOG Test Case '-[ZeroPortTests.RealGameTests testKiriKiriKAG3]' failed (164.270 seconds).
+LOG Test Case '-[ZeroPortTests.RealGameTests testOnsStories]' started.
+LOG Test Case '-[ZeroPortTests.RealGameTests testOnsStories]' passed (65.676 seconds).
+LOG Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' started.
+LOG Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' passed (227.950 seconds).
+LOG Test Suite 'RealGameTests' failed at 2027-01-02 07:35:40.637.
+LOG Test Suite 'ZeroPortTests.xctest' failed at 2027-01-02 07:35:40.638.
+LOG Test Suite 'All tests' failed at 2027-01-02 07:35:40.640.
