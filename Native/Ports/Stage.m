@@ -36,11 +36,27 @@ static const void *ZRStageExitKey = &ZRStageExitKey;
     else [controller dismissViewControllerAnimated:YES completion:nil];
 }
 + (UIWindow *)overlayWindowForController:(UIViewController *)controller {
+    if (!controller) return nil;
     SEL selector = NSSelectorFromString(@"dialWindow");
-    if (controller && [controller respondsToSelector:selector]) {
-        return ((UIWindow *(*)(id, SEL))objc_msgSend)(controller, selector);
+    if ([controller respondsToSelector:selector]) {
+        UIWindow *window = ((UIWindow *(*)(id, SEL))objc_msgSend)(controller, selector);
+        if (window) return window;
     }
-    return nil;
+    // Prebuilt engine frameworks can predate -dialWindow. The engine attaches its
+    // SDL window to the host window scene, so fall back to the other visible window
+    // in that scene, preferring the key window the engine just raised.
+    UIWindow *host = controller.view.window;
+    UIWindowScene *scene = host.windowScene;
+    if (!scene) return nil;
+    UIWindow *found = nil;
+    for (UIWindow *window in scene.windows) {
+        if (window == host || window.hidden || window.alpha < 0.5) continue;
+        CGRect bounds = window.bounds;
+        if (CGRectGetWidth(bounds) < 200 || CGRectGetHeight(bounds) < 200) continue;
+        if (window.isKeyWindow) return window;
+        if (!found) found = window;
+    }
+    return found;
 }
 + (void)command:(NSString *)command controller:(UIViewController *)controller {
     id<ZRController> stage = (id<ZRController>)controller;
