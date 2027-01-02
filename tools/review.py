@@ -52,7 +52,7 @@ for row in Path('review.txt').read_text().splitlines():
             for case in json.loads(z.read(f)):
                 for item in case['attachments']:
                     name=item['suggestedHumanReadableName'].split('_')[0]
-                    if not re.fullmatch(r'(renpy|midnight|kag|native-error)-[a-zA-Z0-9-]+',name):continue
+                    if not re.fullmatch(r'(renpy|midnight|kag|native-[a-zA-Z0-9-]+|dial-[a-zA-Z0-9-]+)',name):continue
                     if rid=='53080711846' and name not in ('renpy-04-before-save','renpy-06d-load-confirm-modal','renpy-07-after-load','kag-01-menu'):continue
                     file=item['exportedFileName']
                     if file.endswith('.png'):image(name,str(Path(f).parent/file))
