@@ -1,0 +1,8 @@
+53233309325
+97f31e6d67e8cb2dfb2c7f203a9b02cb1e500345
+simulator-evidence
+sha256:8edf0ffdf790ebe557735f722effb32bee19ecf8de44535d147012ad662cc378
+evidence/core-1.json [21, 0, 0]
+evidence/light-1.json [4, 1, 0]
+LOG     t =    92.06s Added attachment named 'native-night'
+LOG /Users/runner/work/zero0721/zero0721/UITests/FlowTests.swift:29: error: -[ZeroUITests.FlowTests testDirectInstallAndDelete] : XCTAssertTrue failed - Speed dial main button missing
