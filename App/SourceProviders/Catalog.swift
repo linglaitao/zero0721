@@ -182,7 +182,7 @@ final class Discovery {
                 return $0.kind != "csze" || query.adult
             }
             let files = ($0.kind == "direct" && ["", "direct"].contains(query.tag)) ||
-                ($0.kind == "shinnku" && query.tag != "direct")
+                (($0.kind == "shinnku" || $0.kind == "letmoe") && query.tag != "direct")
             switch query.chart {
             case .magnet: return $0.magnetic && query.adult
             case .direct, .featured: return files

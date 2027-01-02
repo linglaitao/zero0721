@@ -217,7 +217,7 @@ private struct CatalogTile: View {
             RemoteImage(url: game.cover, title: game.title, lookup: source.kind == "shinnku", onReady: onReady)
                 .aspectRatio(0.71, contentMode: .fit)
                 .overlay(alignment: .bottomTrailing) {
-                    if source.kind == "shinnku" || (source.kind == "direct" && game.download != nil) {
+                    if source.kind == "shinnku" || source.kind == "letmoe" || (source.kind == "direct" && game.download != nil) {
                         Label("直链", systemImage: "arrow.down").font(.caption2.bold()).foregroundStyle(.white)
                             .padding(.horizontal, 7).padding(.vertical, 4)
                             .background(.black.opacity(0.68), in: .capsule).padding(6)

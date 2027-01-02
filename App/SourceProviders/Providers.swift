@@ -19,9 +19,9 @@ struct Source: Codable, Identifiable, Sendable {
     let options: Options
     var supported: Bool {
         if kind == "touchgal" { return auth == "browser" && hosts.first == "https://www.touchgal.pro" }
-        return ["magnet", "jsonfeed", "direct", "shinnku", "csze"].contains(kind) && auth == "none"
+        return ["magnet", "jsonfeed", "direct", "shinnku", "letmoe", "csze"].contains(kind) && auth == "none"
     }
-    var direct: Bool { ["direct", "shinnku", "touchgal"].contains(kind) }
+    var direct: Bool { ["direct", "shinnku", "letmoe", "touchgal"].contains(kind) }
     var magnetic: Bool { kind == "magnet" || kind == "csze" }
 }
 
@@ -59,6 +59,7 @@ struct Listing: Identifiable, Sendable {
     var siteURL: URL? {
         guard let host = source.hosts.first else { return nil }
         if source.kind == "direct" { return URL(string: host + (source.options.browsePath ?? "/")) }
+        if source.kind == "letmoe" { return URL(string: host + "/resource/" + game.id) }
         if source.kind == "magnet" {
             return URL(string: host + (source.options.viewPath ?? "/view.so") + "?id=" + game.id)
         }
@@ -386,6 +387,7 @@ extension Source {
         case "magnet": return MagnetProvider(source: self)
         case "jsonfeed": return FeedProvider(source: self)
         case "shinnku": return ShinnkuProvider(source: self)
+        case "letmoe": return LetmoeProvider(source: self)
         case "touchgal": return TouchGalProvider(source: self)
         case "direct": return DirectProvider(source: self)
         case "csze": return CszeProvider(source: self)

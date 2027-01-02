@@ -1,5 +1,5 @@
 {
-  "version": 12,
+  "version": 13,
   "updatedAt": "2027-01-02",
   "titleGroups": [
     { "title": "千恋＊万花", "ggQuery": "千恋", "safeCover": "https://t.vndb.org/cv/46/80746.jpg", "cover": "https://t.vndb.org/cv/46/80746.jpg",
@@ -8,6 +8,10 @@
       "aliases": ["魔女夜宴", "サノバウィッチ", "Sanoba Witch", "Sabbat of the Witch"] }
   ],
   "sources": [
+    { "id": "letmoe", "name": "一起萌 LetMoe", "kind": "letmoe", "priority": 3,
+      "hosts": ["https://www.letmoe.com"], "mirrors": [], "status": "alive", "auth": "none",
+      "options": { "timeout": 15 } },
+
     { "id": "ggbases", "name": "GGBases", "kind": "magnet", "priority": 20,
       "hosts": ["https://www.ggbases.com"], "mirrors": [], "status": "alive", "auth": "none",
       "options": { "searchPath": "/search.so", "viewPath": "/view.so", "magnetPath": "/magnet.so", "nsfw": true, "timeout": 15 } },
@@ -22,7 +26,7 @@
       "hosts": ["https://bt.orzx.im"], "mirrors": [], "status": "alive", "auth": "none",
       "options": { "browsePath": "/list.php", "viewPath": "/view.php", "nsfw": true } },
     { "id": "shinnku", "name": "真红小站", "kind": "shinnku", "priority": 4,
-      "hosts": ["https://www.shinnku.com"], "mirrors": [], "status": "alive", "auth": "none",
+      "hosts": ["https://www.shinnku.com", "https://shinnku.com"], "mirrors": [], "status": "alive", "auth": "none",
       "options": { "searchPath": "/search", "browsePath": "/files/shinnku/0", "timeout": 18, "nsfw": true } },
     { "id": "touchgal", "name": "TouchGal", "kind": "touchgal", "priority": 7,
       "hosts": ["https://www.touchgal.pro"], "mirrors": [], "status": "alive", "auth": "browser",

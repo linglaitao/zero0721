@@ -31,7 +31,7 @@ final class IntegrationTests: XCTestCase {
         let catalog = try Catalog.parse(Data(contentsOf: url))
         let enabled = catalog.sources.filter { $0.supported && $0.options.defaultOff != true }
         XCTAssertTrue(enabled.allSatisfy { $0.direct || $0.magnetic })
-        XCTAssertEqual(Set(enabled.map(\.id)), ["shinnku", "touchgal", "ggbases", "csze"])
+        XCTAssertEqual(Set(enabled.map(\.id)), ["shinnku", "letmoe", "touchgal", "ggbases", "csze"])
         XCTAssertTrue(TitleGroup.terms("千恋万花").contains("千恋"))
         XCTAssertEqual(catalog.group(for: "Ｓｅｎｒｅｎ　Ｂａｎｋａ")?.ggQuery, "千恋")
         XCTAssertEqual(catalog.group(for: "魔女 的 夜宴")?.title, "魔女的夜宴")
