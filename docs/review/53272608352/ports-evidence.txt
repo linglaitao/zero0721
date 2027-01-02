@@ -3,4 +3,84 @@
 ports-evidence
 sha256:39b1a03aa941b716cee55b9310a626245e3fe2de1df7abd9add648acc06b8707
 ENTRY evidence/boot.txt
+XCODE Copy /Users/runner/work/zero0721/zero0721/build/sim/Build/Products/Debug-iphonesimulator/Zero0721.swiftmodule/x86_64-apple-ios-simulator.swiftdoc /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Ze
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-norma
+XCODE 
+XCODE Copy /Users/runner/work/zero0721/zero0721/build/sim/Build/Products/Debug-iphonesimulator/Zero0721.swiftmodule/x86_64-apple-ios-simulator.abi.json /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Ze
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-norma
+XCODE 
+XCODE Copy /Users/runner/work/zero0721/zero0721/build/sim/Build/Products/Debug-iphonesimulator/Zero0721.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iph
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-norma
+XCODE 
+XCODE SwiftCompile normal x86_64 Compiling\ DiscoverScreen.swift,\ DownloadAttributes.swift,\ DownloadStatus.swift,\ Downloads.swift,\ EdgeSpeedDial.swift,\ Engine.swift,\ EngineRuntime.swift,\ FileProviders.swift /Users/runner/work/zero0721/zero0721/App/Presentatio
+XCODE Failed frontend command:
+XCODE /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /Users/runner/work/zero0721/zero0721/App/DownloadSystem/Archive.swift /Users/runner/work/zero0721/zero0721/App/Presentation/Art.swift /Users
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/Presentation/DiscoverScreen.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/Shared/DownloadAttributes.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/DownloadSystem/DownloadStatus.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/DownloadSystem/Downloads.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/Presentation/EdgeSpeedDial.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE /Users/runner/work/zero0721/zero0721/App/Presentation/EdgeSpeedDial.swift:371:90: error: cannot find 'root' in scope
+XCODE               window.bounds.height, insets.left, insets.top, String(describing: type(of: root)),
+XCODE                                                                                          ^~~~
+XCODE /Users/runner/work/zero0721/zero0721/App/Presentation/EdgeSpeedDial.swift:372:15: error: cannot find 'root' in scope
+XCODE               root.view.isUserInteractionEnabled ? "on" : "off")
+XCODE               ^~~~
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/EngineRuntime/Engine.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/EngineRuntime/EngineRuntime.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/SourceProviders/FileProviders.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftDriverJobDiscovery normal x86_64 Compiling Archive.swift, Art.swift, Catalog.swift, ContainerReader.swift, CoverFlow.swift, CoverStore.swift, CoverThumbnails.swift, DirectProviders.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE 
+XCODE CompileC /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/x86_64/RenpyStage.o /Users/runner/work/zero0721/zero0721/Native/Ports/RenpyStage.mm normal x86_64 objective-c
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE     Using response file: /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/x86_64/af3fcb34312c57c0f52879cdce924b91-common-args.resp
+XCODE     
+XCODE     /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c++ -ivfsstatcache /Users/runner/work/zero0721/zero0721/build/sim/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f22ec865fa860f139d7
+XCODE 
+XCODE ScanDependencies /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/x86_64/Stage.o /Users/runner/work/zero0721/zero0721/Native/Ports/Stage.m normal x86_64 objective-c co
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE     Using response file: /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/x86_64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+XCODE     
+XCODE     builtin-ScanDependencies -o /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/x86_64/Stage.o.scan -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/Xcod
+XCODE 
+XCODE note: Run script build phase 'Embed native runtimes and resources' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Zero0721' from project 'Zero0721')
+XCODE note: Run script build phase 'Compile Suika2 and codecs' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Zero0721' from project 'Zero0721')
+XCODE ** TEST BUILD FAILED **
+XCODE 
+XCODE 
+XCODE The following build commands failed:
+XCODE 	SwiftCompile normal x86_64 Compiling\ DiscoverScreen.swift,\ DownloadAttributes.swift,\ DownloadStatus.swift,\ Downloads.swift,\ EdgeSpeedDial.swift,\ Engine.swift,\ EngineRuntime.swift,\ FileProviders.swift /Users/runner/work/zero0721/zero0721/App/Presentati
+XCODE 	SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/Presentation/EdgeSpeedDial.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE 	Building project Zero0721 for testing with scheme Zero0721
+XCODE (3 failures)
 ENTRY evidence/xcode-tail.log

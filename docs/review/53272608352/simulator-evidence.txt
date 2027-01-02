@@ -3,4 +3,84 @@
 simulator-evidence
 sha256:92bb40da91e5c100c7bda75a8db3127825e756b0feab5b886f262bd1f44ffe91
 ENTRY evidence/boot.txt
+XCODE     
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/Presentation/CoverFlow.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/Core/CoverStore.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/Presentation/CoverThumbnails.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/SourceProviders/DirectProviders.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftDriverJobDiscovery normal x86_64 Emitting module for Zero0721 (in target 'Zero0721' from project 'Zero0721')
+XCODE 
+XCODE SwiftDriver\ Compilation\ Requirements Zero0721 normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Zero0721 -Onone -enforce-exclusivity\=checked @/Users/runner/work/zero0721/zero0721/build/sim/Build/In
+XCODE 
+XCODE SwiftCompile normal x86_64 Compiling\ DiscoverScreen.swift,\ DownloadAttributes.swift,\ DownloadStatus.swift,\ Downloads.swift,\ EdgeSpeedDial.swift,\ Engine.swift,\ EngineRuntime.swift,\ FileProviders.swift /Users/runner/work/zero0721/zero0721/App/Presentatio
+XCODE Failed frontend command:
+XCODE /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /Users/runner/work/zero0721/zero0721/App/DownloadSystem/Archive.swift /Users/runner/work/zero0721/zero0721/App/Presentation/Art.swift /Users
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/Presentation/DiscoverScreen.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/Shared/DownloadAttributes.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/DownloadSystem/DownloadStatus.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/DownloadSystem/Downloads.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/Presentation/EdgeSpeedDial.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE /Users/runner/work/zero0721/zero0721/App/Presentation/EdgeSpeedDial.swift:371:90: error: cannot find 'root' in scope
+XCODE               window.bounds.height, insets.left, insets.top, String(describing: type(of: root)),
+XCODE                                                                                          ^~~~
+XCODE /Users/runner/work/zero0721/zero0721/App/Presentation/EdgeSpeedDial.swift:372:15: error: cannot find 'root' in scope
+XCODE               root.view.isUserInteractionEnabled ? "on" : "off")
+XCODE               ^~~~
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/EngineRuntime/Engine.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/EngineRuntime/EngineRuntime.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/SourceProviders/FileProviders.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     
+XCODE 
+XCODE SwiftMergeGeneratedHeaders /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/DerivedSources/Zero0721-Swift.h /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex
+XCODE     cd /Users/runner/work/zero0721/zero0721
+XCODE     builtin-swiftHeaderTool -arch x86_64 /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/x86_64/Zero0721-Swift.h -o /Users/runner/work/zero0721/zero0721/build/sim/Bui
+XCODE 
+XCODE note: Run script build phase 'Compile Suika2 and codecs' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Zero0721' from project 'Zero0721')
+XCODE note: Run script build phase 'Embed native runtimes and resources' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Zero0721' from project 'Zero0721')
+XCODE ** TEST BUILD FAILED **
+XCODE 
+XCODE 
+XCODE The following build commands failed:
+XCODE 	SwiftCompile normal x86_64 Compiling\ DiscoverScreen.swift,\ DownloadAttributes.swift,\ DownloadStatus.swift,\ Downloads.swift,\ EdgeSpeedDial.swift,\ Engine.swift,\ EngineRuntime.swift,\ FileProviders.swift /Users/runner/work/zero0721/zero0721/App/Presentati
+XCODE 	SwiftCompile normal x86_64 /Users/runner/work/zero0721/zero0721/App/Presentation/EdgeSpeedDial.swift (in target 'Zero0721' from project 'Zero0721')
+XCODE 	Building project Zero0721 for testing with scheme Zero0721
+XCODE (3 failures)
 ENTRY evidence/xcode-tail.log
