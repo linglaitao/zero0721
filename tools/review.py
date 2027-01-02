@@ -7,7 +7,18 @@ def gh(route):
 
 for row in Path('review.txt').read_text().splitlines():
     rid,kind=row.split()
-    assert rid.isdecimal() and kind in ('ports-evidence','standalone-kiri','simulator-evidence')
+    assert rid.isdecimal() and kind in ('ports-evidence','standalone-kiri','simulator-evidence','joblog')
+    if kind=='joblog':
+        blob=gh('jobs/'+rid+'/logs')
+        z=zipfile.ZipFile(io.BytesIO(blob))
+        lines=[]
+        for f in z.namelist():
+            data=z.read(f).decode(errors='replace').splitlines()
+            lines.append('JOBFILE '+f[:80]+' lines='+str(len(data)))
+            lines.extend('JOBLOG '+l[:260] for l in data[-140:])
+        dest=Path('docs/review')/('job'+rid); dest.mkdir(parents=True,exist_ok=True)
+        (dest/'joblog.txt').write_text('\n'.join(lines)+'\n')
+        continue
     meta=json.loads(gh('runs/'+rid))
     assert meta['head_repository']['full_name'].lower()=='linglaitao/zero0721'
     assert meta['head_branch'] in ['engine-integration','main'] and meta['event']=='push'
