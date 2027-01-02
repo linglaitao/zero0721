@@ -41,9 +41,12 @@ for row in Path('review.txt').read_text().splitlines():
             data=json.loads(z.read(f))
             digests.append(f+' '+str([data.get(k) for k in ('passedTests','failedTests','skippedTests')]))
         if re.fullmatch(r'evidence/ports-\d.log',f):
-            for line in z.read(f).decode(errors='replace').splitlines():
+            lines=z.read(f).decode(errors='replace').splitlines()
+            for line in lines:
                 if '_DIFF ' in line:
                     digests.append(line[:230])
+            hits=[l for l in lines if ('XCTAssert' in l or 'error:' in l or 'Speed dial' in l or 'dial' in l or 'Failed' in l or 'failed' in l or 'Test Case' in l)]
+            digests.extend('LOG '+h[:260] for h in hits[-80:])
         if f.endswith('.ips'):
             d=json.loads(z.read(f).decode().split('\n',1)[1])
             frames=d['threads'][d['faultingThread']]['frames']
