@@ -12,13 +12,28 @@ for row in Path('review.txt').read_text().splitlines():
     assert meta['head_repository']['full_name'].lower()=='linglaitao/zero0721'
     assert meta['head_branch'] in ['engine-integration','main'] and meta['event']=='push'
     records=json.loads(gh('runs/'+rid+'/artifacts'))['artifacts']
-    artifact=next(x for x in records if x['name']==kind)
+    dest=Path('docs/review')/rid
+    dest.mkdir(parents=True,exist_ok=True)
+    (dest/'artifacts.txt').write_text('\n'.join(f"{x['name']} {x['size_in_bytes']} {x['expired']} {x['id']}" for x in records)+'\n')
+    digests=[rid,meta['head_sha'],kind]
+    for x in records:
+        if x['name']==kind: continue
+        try:
+            b=gh('artifacts/'+str(x['id'])+'/zip')
+        except Exception as e:
+            digests.append('ARTIFACT ERR '+x['name']+' '+str(e)[:120]); continue
+        zz=zipfile.ZipFile(io.BytesIO(b))
+        for f in zz.namelist():
+            if f.endswith('xcode-tail.log'):
+                digests.extend('XCODE['+x['name']+'] ' + l[:260] for l in zz.read(f).decode(errors='replace').splitlines()[-60:])
+    artifact=next((x for x in records if x['name']==kind), None)
+    if artifact is None:
+        (dest/(kind+'.txt')).write_text('\n'.join(digests)+'\n')
+        continue
     blob=gh('artifacts/'+str(artifact['id'])+'/zip')
     assert 'sha256:'+hashlib.sha256(blob).hexdigest()==artifact['digest']
     z=zipfile.ZipFile(io.BytesIO(blob))
-    dest=Path('docs/review')/rid
-    dest.mkdir(parents=True,exist_ok=True)
-    digests=[rid,meta['head_sha'],kind,artifact['digest']]
+    digests.append(artifact['digest'])
     def image(name,src):
         data=z.read(src)
         assert data.startswith(b'\x89PNG\r\n\x1a\n') and len(data)<12*1024*1024
