@@ -1,6 +1,6 @@
 {
-  "version": 11,
-  "updatedAt": "2026-12-31",
+  "version": 12,
+  "updatedAt": "2027-01-02",
   "titleGroups": [
     { "title": "千恋＊万花", "ggQuery": "千恋", "safeCover": "https://t.vndb.org/cv/46/80746.jpg", "cover": "https://t.vndb.org/cv/46/80746.jpg",
       "aliases": ["千恋万花", "千戀＊萬花", "Senren Banka", "せんれんばんか"] },
@@ -18,9 +18,6 @@
                    "searchPath": "/api/v1/search/works", "browsePath": "/api/v1/works",
                    "viewPath": "/api/v1/works/{id}", "resourcePath": "/api/v1/works/{id}/resources" } },
 
-    { "id": "direct", "name": "零七二一 · 直链", "kind": "direct", "priority": 1,
-      "hosts": ["https://raw.githubusercontent.com"], "mirrors": [], "status": "alive", "auth": "none",
-      "options": { "browsePath": "/linglaitao/zero0721/main/Catalog/index.json" } },
     { "id": "csze", "name": "Csze BT", "kind": "csze", "priority": 24,
       "hosts": ["https://bt.orzx.im"], "mirrors": [], "status": "alive", "auth": "none",
       "options": { "browsePath": "/list.php", "viewPath": "/view.php", "nsfw": true } },
