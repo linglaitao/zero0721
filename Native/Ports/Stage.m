@@ -1,5 +1,6 @@
 #import "Stage.h"
 #import <objc/runtime.h>
+#import <objc/message.h>
 
 static const void *ZRStageExitKey = &ZRStageExitKey;
 
@@ -33,6 +34,13 @@ static const void *ZRStageExitKey = &ZRStageExitKey;
     void (^handler)(void) = objc_getAssociatedObject(controller, ZRStageExitKey);
     if (handler) handler();
     else [controller dismissViewControllerAnimated:YES completion:nil];
+}
++ (UIWindow *)overlayWindowForController:(UIViewController *)controller {
+    SEL selector = NSSelectorFromString(@"dialWindow");
+    if (controller && [controller respondsToSelector:selector]) {
+        return ((UIWindow *(*)(id, SEL))objc_msgSend)(controller, selector);
+    }
+    return nil;
 }
 + (void)command:(NSString *)command controller:(UIViewController *)controller {
     id<ZRController> stage = (id<ZRController>)controller;

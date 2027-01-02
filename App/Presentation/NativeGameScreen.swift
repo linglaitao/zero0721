@@ -21,6 +21,8 @@ struct NativeGameScreen: View {
     @State private var message: String?
     @State private var clock = PlayClock()
     @State private var started = false
+    @State private var dialHost = EngineSpeedDialHost()
+    @State private var engineDialReady = false
 
     private var dialItems: [SpeedDialItem] {
         switch port {
@@ -73,11 +75,15 @@ struct NativeGameScreen: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .environment(\.colorScheme, .dark)
-        .edgeSpeedDial(items: dialItems) { command in
-            if command == "exit" {
-                dismiss()
-            } else if stage != nil {
-                self.command(command)
+        .overlay {
+            if port != .krkr || !engineDialReady {
+                EdgeSpeedDial(items: dialItems) { command in
+                    if command == "exit" {
+                        dismiss()
+                    } else if stage != nil {
+                        self.command(command)
+                    }
+                }
             }
         }
         #if DEBUG && targetEnvironment(simulator)
@@ -90,6 +96,8 @@ struct NativeGameScreen: View {
         .onChange(of: phase) { _, next in account(next == .active) }
         .onDisappear {
             account(false)
+            dialHost.uninstall()
+            engineDialReady = false
             command("stop")
             PlayOrientation.restorePortrait()
         }
@@ -115,7 +123,30 @@ struct NativeGameScreen: View {
             game.plays += 1
             account(phase == .active)
             library.persist()
+            if port == .krkr { attachEngineDial(controller) }
         } catch { message = error.localizedDescription }
+    }
+
+    /// KiriKiri Z renders into its own SDL UIWindow above the SwiftUI window, so the
+    /// speed dial is hosted inside that window once it exists; touches outside the dial
+    /// fall through to the engine view.
+    private func attachEngineDial(_ controller: UIViewController) {
+        Task { @MainActor in
+            for _ in 0..<80 {
+                if let window = ZRStage.overlayWindow(for: controller) {
+                    dialHost.install(in: window, items: dialItems) { command in
+                        if command == "exit" {
+                            dismiss()
+                        } else {
+                            ZRStage.send(command, to: controller)
+                        }
+                    }
+                    engineDialReady = dialHost.isInstalled
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+        }
     }
 
     private func account(_ active: Bool) {

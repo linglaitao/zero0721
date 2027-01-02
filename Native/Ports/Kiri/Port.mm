@@ -90,6 +90,7 @@ __attribute__((visibility("default")))
     }
     SDL_free(windows);
 }
+- (UIWindow *)dialWindow { return _engineWindow; }
 - (void)saveSlot1 { [self sendKey:@"save1"]; }
 - (void)loadSlot1 { [self sendKey:@"load1"]; }
 - (void)sendKey:(NSString *)key {

@@ -13,5 +13,6 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)command:(NSString *)command controller:(UIViewController *)controller NS_SWIFT_NAME(send(_:to:));
 + (void)setExitHandler:(void (^)(void))handler forController:(UIViewController *)controller NS_SWIFT_NAME(setExitHandler(_:for:));
 + (void)exitController:(UIViewController *)controller;
++ (nullable UIWindow *)overlayWindowForController:(UIViewController *)controller NS_SWIFT_NAME(overlayWindow(for:));
 @end
 NS_ASSUME_NONNULL_END

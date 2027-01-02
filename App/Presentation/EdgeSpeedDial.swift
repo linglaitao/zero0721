@@ -43,7 +43,7 @@ enum SpeedDialGeometry {
     /// Fan offsets relative to the main button center. On the left edge children fan
     /// to the right; on the right edge they fan to the left, top item first.
     static func childOffsets(count: Int) -> [CGSize] {
-        guard count > 1 else { return count == 1 ? [CGSize(width: SpeedDialGeometry.fanRadius, height: 0)] : [] }
+        guard count > 1 else { return count == 1 ? [CGSize(width: fanRadius, height: 0)] : [] }
         let spread = min(fanSpreadDegrees, CGFloat(count - 1) * 32)
         return (0..<count).map { index in
             let fraction = CGFloat(index) / CGFloat(count - 1)
@@ -102,9 +102,16 @@ private extension View {
 
 // MARK: - The Speed Dial view (expanded/drag/docked state kept separately)
 
+private struct SpeedDialHitAreasKey: PreferenceKey {
+    static let defaultValue: [CGRect] = []
+    static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) { value = nextValue() }
+}
+
 struct EdgeSpeedDial: View {
     let items: [SpeedDialItem]
     let onCommand: (String) -> Void
+    /// Reports the interactive rectangles (window coordinates) for passthrough hosts.
+    var onHitAreas: (([CGRect]) -> Void)?
 
     @State private var side: SpeedDialSide
     @State private var yRatio: CGFloat
@@ -113,9 +120,10 @@ struct EdgeSpeedDial: View {
     @State private var dragOffset: CGSize = .zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(items: [SpeedDialItem], onCommand: @escaping (String) -> Void) {
+    init(items: [SpeedDialItem], onCommand: @escaping (String) -> Void, onHitAreas: (([CGRect]) -> Void)? = nil) {
         self.items = items
         self.onCommand = onCommand
+        self.onHitAreas = onHitAreas
         let defaults = UserDefaults.standard
         let savedSide = defaults.string(forKey: "speedDial.side") ?? SpeedDialSide.right.rawValue
         _side = State(initialValue: SpeedDialSide(rawValue: savedSide) ?? .right)
@@ -141,17 +149,17 @@ struct EdgeSpeedDial: View {
     }
 
     var body: some View {
+        // The view itself already lives inside the safe area (SwiftUI lays overlays
+        // out inside it), so the geometry bounds are the safe rectangle.
         GeometryReader { geometry in
-            let insets = geometry.safeAreaInsets
-            let safe = CGRect(
-                x: insets.leading,
-                y: insets.top,
-                width: max(0, geometry.size.width - insets.leading - insets.trailing),
-                height: max(0, geometry.size.height - insets.top - insets.bottom)
-            )
+            let safe = CGRect(origin: .zero, size: geometry.size)
             let docked = SpeedDialGeometry.anchor(side: side, yRatio: yRatio, in: safe)
             let current = isDragging ? mainCenter(in: safe) : docked
             let centers = SpeedDialGeometry.childCenters(count: items.count, side: side, anchor: docked, in: safe)
+            let global = geometry.frame(in: .global)
+            let hitAreas: [CGRect] = isExpanded
+                ? [CGRect(x: -10000, y: -10000, width: 20000, height: 20000)]
+                : [CGRect(x: global.minX + current.x - 40, y: global.minY + current.y - 40, width: 80, height: 80)]
 
             ZStack(alignment: .topLeading) {
                 if isExpanded {
@@ -207,47 +215,50 @@ struct EdgeSpeedDial: View {
                 mainButton(current: current, safe: safe)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
-            .accessibilityIdentifier("edge-fab-touch")
+            .preference(key: SpeedDialHitAreasKey.self, value: hitAreas)
         }
-        .ignoresSafeArea()
+        .onPreferenceChange(SpeedDialHitAreasKey.self) { rects in
+            onHitAreas?(rects)
+        }
     }
 
     private func mainButton(current: CGPoint, safe: CGRect) -> some View {
-        Image(systemName: isExpanded ? "xmark" : "slider.horizontal.3")
-            .font(.system(size: 23, weight: .semibold))
-            .symbolRenderingMode(.hierarchical)
-            .foregroundStyle(.primary)
-            .frame(width: SpeedDialGeometry.mainDiameter, height: SpeedDialGeometry.mainDiameter)
-            .contentShape(.circle)
-            .speedDialCircleGlass(interactive: true)
-            .scaleEffect(isDragging ? 1.08 : 1)
-            .position(current)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("游戏悬浮菜单")
-            .accessibilityAddTraits(.isButton)
-            .accessibilityValue(isExpanded ? "已展开" : "已收起")
-            .accessibilityIdentifier("edge-fab-main")
-            .accessibilityAction(.default) { toggle() }
-            .gesture(
-                DragGesture(minimumDistance: 5, coordinateSpace: .global)
-                    .onChanged { value in
-                        if !isDragging {
-                            if isExpanded { withAnimation(animation) { isExpanded = false } }
-                            isDragging = true
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        }
-                        dragOffset = value.translation
-                    }
-                    .onEnded { _ in
-                        let released = mainCenter(in: safe)
-                        withAnimation(.spring(response: 0.34, dampingFraction: 0.74)) {
-                            release(point: released, in: safe)
-                        }
+        Button {
+            toggle()
+        } label: {
+            Image(systemName: isExpanded ? "xmark" : "slider.horizontal.3")
+                .font(.system(size: 23, weight: .semibold))
+                .symbolRenderingMode(.hierarchical)
+                .foregroundStyle(.primary)
+                .frame(width: SpeedDialGeometry.mainDiameter, height: SpeedDialGeometry.mainDiameter)
+                .contentShape(.circle)
+                .speedDialCircleGlass(interactive: true)
+        }
+        .buttonStyle(.plain)
+        .scaleEffect(isDragging ? 1.08 : 1)
+        .position(current)
+        .accessibilityLabel("游戏悬浮菜单")
+        .accessibilityValue(isExpanded ? "已展开" : "已收起")
+        .accessibilityIdentifier("edge-fab-main")
+        .highPriorityGesture(
+            DragGesture(minimumDistance: 5, coordinateSpace: .global)
+                .onChanged { value in
+                    if !isDragging {
+                        if isExpanded { withAnimation(animation) { isExpanded = false } }
+                        isDragging = true
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                     }
-            )
-            .onTapGesture { toggle() }
-            .zIndex(100)
+                    dragOffset = value.translation
+                }
+                .onEnded { _ in
+                    let released = mainCenter(in: safe)
+                    withAnimation(.spring(response: 0.34, dampingFraction: 0.74)) {
+                        release(point: released, in: safe)
+                    }
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                }
+        )
+        .zIndex(100)
     }
 
     private var animation: Animation {
@@ -276,120 +287,72 @@ struct EdgeSpeedDial: View {
     }
 }
 
-// MARK: - In-app pass-through overlay window (above SDL's own UIWindow)
+// MARK: - Hosting inside an engine-owned SDL window (KiriKiri Z)
 
-private final class SpeedDialWindow: UIWindow {
-    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
-        guard let root = rootViewController?.view else { return false }
-        let local = convert(point, to: root)
-        guard root.bounds.contains(local), let hit = root.hitTest(local, with: event) else { return false }
-        // Touches outside visible subviews (main circle, child pills, expanded
-        // scrim) pass straight through to the game window underneath.
-        return hit !== root
-    }
+/// A container that lets touches fall through to the engine view underneath
+/// everywhere except the rectangles the SwiftUI dial reports as interactive.
+final class SpeedDialPassthroughView: UIView {
+    var hitAreas: [CGRect] = []
 
-    override func makeKey() {
-        // Never steal keyboard focus from the game window.
-    }
-}
-
-@MainActor
-private final class SpeedDialHostController: UIHostingController<EdgeSpeedDial> {
-    override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .allButUpsideDown }
-    override var shouldAutorotate: Bool { true }
-}
-
-@MainActor
-private final class SpeedDialOverlayHost {
-    private var window: SpeedDialWindow?
-    private var pendingItems: [SpeedDialItem] = []
-    private var pendingCommand: ((String) -> Void)?
-    private var tornDown = false
-
-    func configure(items: [SpeedDialItem], onCommand: @escaping (String) -> Void) {
-        tornDown = false
-        pendingItems = items
-        pendingCommand = onCommand
-        applyIfNeeded()
-    }
-
-    func applyIfNeeded() {
-        guard !tornDown, let onCommand = pendingCommand else { return }
-        update(items: pendingItems, onCommand: onCommand)
-    }
-
-    private func update(items: [SpeedDialItem], onCommand: @escaping (String) -> Void) {
-        guard !items.isEmpty else {
-            teardown()
-            return
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        if !hitAreas.isEmpty {
+            let windowPoint = convert(point, to: nil)
+            guard hitAreas.contains(where: { $0.contains(windowPoint) }) else { return nil }
         }
-        let view = EdgeSpeedDial(items: items, onCommand: onCommand)
-        if let host = window?.rootViewController as? SpeedDialHostController {
-            host.rootView = view
-            return
-        }
-        guard let scene = UIApplication.shared.connectedScenes
-            .compactMap({ $0 as? UIWindowScene })
-            .first(where: { $0.activationState == .foregroundActive })
-            ?? UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
-
-        let controller = SpeedDialHostController(rootView: view)
-        controller.view.backgroundColor = .clear
-        let window = SpeedDialWindow(windowScene: scene)
-        window.windowLevel = UIWindow.Level(rawValue: UIWindow.Level.normal.rawValue + 60)
-        window.backgroundColor = .clear
-        window.rootViewController = controller
-        window.isHidden = false
-        window.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        self.window = window
-    }
-
-    func teardown() {
-        tornDown = true
-        window?.isHidden = true
-        window?.rootViewController = nil
-        window = nil
+        return super.hitTest(point, with: event)
     }
 }
 
-private final class SpeedDialAnchorView: UIView {
-    var onAttach: (() -> Void)?
-    override func didMoveToWindow() {
-        super.didMoveToWindow()
-        if window != nil { onAttach?() }
-    }
-}
+final class EngineSpeedDialHost {
+    private var child: UIHostingController<EdgeSpeedDial>?
+    private var container: SpeedDialPassthroughView?
+    private weak var parent: UIViewController?
+    private weak var parentWindow: UIWindow?
 
-private struct SpeedDialBridge: UIViewRepresentable {
-    let items: [SpeedDialItem]
-    let onCommand: (String) -> Void
+    var isInstalled: Bool { child != nil }
 
-    func makeUIView(context: Context) -> SpeedDialAnchorView {
-        let view = SpeedDialAnchorView(frame: .zero)
-        view.isUserInteractionEnabled = false
-        view.isHidden = true
-        let host = context.coordinator
-        view.onAttach = { [weak view, weak host] in
-            guard view?.window != nil else { return }
-            Task { @MainActor in host?.applyIfNeeded() }
+    func install(in window: UIWindow, items: [SpeedDialItem], onCommand: @escaping (String) -> Void) {
+        guard child == nil else { return }
+        let container = SpeedDialPassthroughView(frame: window.bounds)
+        container.backgroundColor = .clear
+        container.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        let host = UIHostingController(rootView: EdgeSpeedDial(items: items, onCommand: onCommand, onHitAreas: { [weak container] rects in
+            container?.hitAreas = rects
+        }))
+        host.view.backgroundColor = .clear
+        host.view.frame = container.bounds
+        host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        host.view.isUserInteractionEnabled = true
+        container.addSubview(host.view)
+        if let root = window.rootViewController {
+            root.addChild(host)
+            root.view.addSubview(container)
+            host.didMove(toParent: root)
+            container.frame = root.view.bounds
+            parent = root
+        } else {
+            window.addSubview(container)
         }
-        return view
+        self.container = container
+        self.child = host
+        self.parentWindow = window
     }
 
-    func updateUIView(_ uiView: SpeedDialAnchorView, context: Context) {
-        context.coordinator.configure(items: items, onCommand: onCommand)
+    func uninstall() {
+        child?.willMove(toParent: nil)
+        child?.view.removeFromSuperview()
+        child?.removeFromParent()
+        container?.removeFromSuperview()
+        child = nil
+        container = nil
+        parent = nil
+        parentWindow = nil
     }
-
-    static func dismantleUIView(_ uiView: SpeedDialAnchorView, coordinator: SpeedDialOverlayHost) {
-        coordinator.teardown()
-    }
-
-    func makeCoordinator() -> SpeedDialOverlayHost { SpeedDialOverlayHost() }
 }
 
 extension View {
-    /// Presents the unified liquid-glass speed dial above every game window.
+    /// Presents the unified liquid-glass speed dial over the screen content.
     func edgeSpeedDial(items: [SpeedDialItem], onCommand: @escaping (String) -> Void) -> some View {
-        background(SpeedDialBridge(items: items, onCommand: onCommand))
+        overlay { EdgeSpeedDial(items: items, onCommand: onCommand) }
     }
 }
