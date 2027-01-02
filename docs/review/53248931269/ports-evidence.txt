@@ -1,0 +1,22 @@
+53248931269
+579f07b9f76d80da1664a6e8cff191efd5627c70
+ports-evidence
+sha256:b20168ffb13d46a06127093fca97b04a76723d432c924b12a774836da9d35685
+36107 5d4808f6980e3beb2b9a0af27e46b1138af0c15e0d5f08c0e759f5212b604954 save1.dat
+24 7b294eb0e6ca4473de1889520de485444f275288718345173d60bf4f7ca48e86 kiri.pcm-ok
+31 c2a5bf09e163c545373f9caa046d5e9df6bca473e1f6338400bd0b9c2bc1ed66 ons.pcm-ok
+evidence/ports-1.json [1, 2, 0]
+ONS_DIFF change=27.363425925925927 backToSaved=0.0 branches=80.56322337962963
+LOG 2027-01-02 05:00:40.089475+0000 ZeroPortTests-Runner[54715:125269] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+LOG 2027-01-02 05:00:40.131746+0000 ZeroPortTests-Runner[54715:125269] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+LOG Test Case '-[ZeroPortTests.RealGameTests testKiriKiriKAG3]' started.
+LOG /Users/runner/work/zero0721/zero0721/PortUITests/RealGameTests.swift:557: error: -[ZeroPortTests.RealGameTests testKiriKiriKAG3] : XCTAssertLessThan failed: ("775.0") is not less than ("174.8") - Main dial did not snap to nearest (left) edge: (746.0, 185.0, 58
+LOG Test Case '-[ZeroPortTests.RealGameTests testKiriKiriKAG3]' failed (182.810 seconds).
+LOG Test Case '-[ZeroPortTests.RealGameTests testOnsStories]' started.
+LOG Test Case '-[ZeroPortTests.RealGameTests testOnsStories]' passed (103.892 seconds).
+LOG Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' started.
+LOG /Users/runner/work/zero0721/zero0721/PortUITests/RealGameTests.swift:153: error: -[ZeroPortTests.RealGameTests testRenpyTheQuestion] : Failed to get matching snapshots: Timed out while evaluating UI query.
+LOG Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' failed (84.910 seconds).
+LOG Test Suite 'RealGameTests' failed at 2027-01-02 05:07:16.652.
+LOG Test Suite 'ZeroPortTests.xctest' failed at 2027-01-02 05:07:16.655.
+LOG Test Suite 'All tests' failed at 2027-01-02 05:07:16.657.

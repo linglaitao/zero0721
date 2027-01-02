@@ -1,0 +1,7 @@
+53248931269
+579f07b9f76d80da1664a6e8cff191efd5627c70
+simulator-evidence
+sha256:87330d611e89695eaf6f1a9d3940f461116c907333936d028f8a9865bcdce1c5
+evidence/core-1.json [21, 0, 0]
+evidence/light-1.json [4, 1, 0]
+LOG /Users/runner/work/zero0721/zero0721/UITests/FlowTests.swift:129: error: -[ZeroUITests.FlowTests testDirectInstallAndDelete] : XCTAssertTrue failed
