@@ -159,7 +159,7 @@ struct EdgeSpeedDial: View {
             let centers = SpeedDialGeometry.childCenters(count: items.count, side: side, anchor: docked, in: safe)
             let hitAreas: [CGRect] = isExpanded
                 ? [CGRect(x: -10000, y: -10000, width: 20000, height: 20000)]
-                : [CGRect(x: current.x - 44, y: current.y - 44, width: 88, height: 88)]
+                : [CGRect(x: current.x - 120, y: current.y - 120, width: 240, height: 240)]
 
             ZStack(alignment: .topLeading) {
                 if isExpanded {
@@ -223,41 +223,51 @@ struct EdgeSpeedDial: View {
     }
 
     private func mainButton(current: CGPoint, safe: CGRect) -> some View {
-        Button {
-            toggle()
-        } label: {
-            Image(systemName: isExpanded ? "xmark" : "slider.horizontal.3")
-                .font(.system(size: 23, weight: .semibold))
-                .symbolRenderingMode(.hierarchical)
-                .foregroundStyle(.primary)
-                .frame(width: SpeedDialGeometry.mainDiameter, height: SpeedDialGeometry.mainDiameter)
+        ZStack {
+            Button {
+                toggle()
+            } label: {
+                Image(systemName: isExpanded ? "xmark" : "slider.horizontal.3")
+                    .font(.system(size: 23, weight: .semibold))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(.primary)
+                    .frame(width: SpeedDialGeometry.mainDiameter, height: SpeedDialGeometry.mainDiameter)
+                    .contentShape(.circle)
+                    .speedDialCircleGlass(interactive: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("游戏悬浮菜单")
+            .accessibilityValue(isExpanded ? "已展开" : "已收起")
+            .accessibilityIdentifier("edge-fab-main")
+
+            // Drag and tap live on their own layer above the Button so the Button's
+            // internal gesture never competes with a press-then-drag (XCUITest, touch drag).
+            Color.clear
+                .frame(width: SpeedDialGeometry.mainDiameter + 16, height: SpeedDialGeometry.mainDiameter + 16)
                 .contentShape(.circle)
-                .speedDialCircleGlass(interactive: true)
+                .gesture(
+                    DragGesture(minimumDistance: 5, coordinateSpace: .global)
+                        .onChanged { value in
+                            if !isDragging {
+                                if isExpanded { withAnimation(animation) { isExpanded = false } }
+                                isDragging = true
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            }
+                            dragOffset = value.translation
+                        }
+                        .onEnded { _ in
+                            let released = mainCenter(in: safe)
+                            withAnimation(.spring(response: 0.34, dampingFraction: 0.74)) {
+                                release(point: released, in: safe)
+                            }
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        }
+                )
+                .onTapGesture { toggle() }
+                .accessibilityHidden(true)
         }
-        .buttonStyle(.plain)
         .scaleEffect(isDragging ? 1.08 : 1)
         .position(current)
-        .accessibilityLabel("游戏悬浮菜单")
-        .accessibilityValue(isExpanded ? "已展开" : "已收起")
-        .accessibilityIdentifier("edge-fab-main")
-        .highPriorityGesture(
-            DragGesture(minimumDistance: 5, coordinateSpace: .global)
-                .onChanged { value in
-                    if !isDragging {
-                        if isExpanded { withAnimation(animation) { isExpanded = false } }
-                        isDragging = true
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    }
-                    dragOffset = value.translation
-                }
-                .onEnded { _ in
-                    let released = mainCenter(in: safe)
-                    withAnimation(.spring(response: 0.34, dampingFraction: 0.74)) {
-                        release(point: released, in: safe)
-                    }
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                }
-        )
         .zIndex(100)
     }
 
