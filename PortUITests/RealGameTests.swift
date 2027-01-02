@@ -188,8 +188,11 @@ final class RealGameTests: XCTestCase {
         XCTAssertLessThanOrEqual(childFrame.maxY, app.frame.height + 4, "Child button off-screen bottom")
         XCTAssertTrue(item.isHittable, "Speed dial child \(id) not hittable")
         item.tap()
-        // Choosing a child collapses the dial automatically.
-        for _ in 0..<10 where (main.value as? String) == "已展开" {
+        // Choosing a child collapses the dial automatically; an exit command
+        // dismisses the game screen and removes the dial entirely.
+        for _ in 0..<10 {
+            if !main.exists { break }
+            if (main.value as? String) != "已展开" { break }
             Thread.sleep(forTimeInterval: 0.2)
         }
     }
