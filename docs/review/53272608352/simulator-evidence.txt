@@ -2,3 +2,5 @@
 6fc3167d11a46b04441ef7a14a45329778ff2b0a
 simulator-evidence
 sha256:92bb40da91e5c100c7bda75a8db3127825e756b0feab5b886f262bd1f44ffe91
+ENTRY evidence/boot.txt
+ENTRY evidence/xcode-tail.log

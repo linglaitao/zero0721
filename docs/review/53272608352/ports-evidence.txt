@@ -2,3 +2,5 @@
 6fc3167d11a46b04441ef7a14a45329778ff2b0a
 ports-evidence
 sha256:39b1a03aa941b716cee55b9310a626245e3fe2de1df7abd9add648acc06b8707
+ENTRY evidence/boot.txt
+ENTRY evidence/xcode-tail.log
