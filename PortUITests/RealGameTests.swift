@@ -211,6 +211,17 @@ final class RealGameTests: XCTestCase {
     func testRenpyTheQuestion() throws {
         let app = try launchAndRun("RenPy")
         defer { app.terminate() }
+        // The KiriKiri case leaves the dial docked on the left edge (persisted in
+        // UserDefaults). Park it on the right before tapping the Ren'Py sidebar,
+        // whose Load item sits at virtual x=45 — right under a left-docked dial.
+        let parkedDial = app.buttons["edge-fab-main"].firstMatch
+        if parkedDial.exists {
+            let w = app.frame.width, h = app.frame.height
+            parkedDial.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .press(forDuration: 0.2, thenDragTo: app.coordinate(withNormalizedOffset: .zero)
+                    .withOffset(CGVector(dx: w - 30, dy: h * 0.3)))
+            Thread.sleep(forTimeInterval: 1.0)
+        }
 
         // Ren'Py 8.5 Python bootstrap on simulator can take tens of seconds.
         var bootShot = capture("renpy-00-early")
@@ -290,13 +301,7 @@ final class RealGameTests: XCTestCase {
         // Ren'Py Load always asks for confirmation; Yes is at virtual (559, 417).
         tapVirtual(app, x: 559, y: 417, vw: 1280, vh: 720)
         Thread.sleep(forTimeInterval: 6)
-        var restored = capture("renpy-07-after-load")
-        if meanDiff(restored, loadConfirm) <= 5.0 {
-            // The confirm tap can be lost while the modal is still fading in; retry once.
-            tapVirtual(app, x: 559, y: 417, vw: 1280, vh: 720)
-            Thread.sleep(forTimeInterval: 4)
-            restored = capture("renpy-07b-after-load-retry")
-        }
+        let restored = capture("renpy-07-after-load")
 
         assertNoNativeError(app, "save-load")
         // Compare two frames immediately after returning from a game menu.
