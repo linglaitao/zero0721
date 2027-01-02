@@ -1,0 +1,64 @@
+53256480232
+744d00124ce09fb0f05e4d51b011dcde62507375
+simulator-evidence
+sha256:21a2dffc49688e80cc56030bd92a2da19fb7d0ddc4e3f2f808fe6ba014122ea9
+evidence/core-1.json [21, 0, 0]
+LOG 2027-01-02 06:14:05.954351+0000 Zero0721[64489:144938] [connection] nw_socket_set_connection_idle [C1.1.1.1:3] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+LOG 2027-01-02 06:14:06.084349+0000 Zero0721[64489:144954] [connection] nw_socket_set_connection_idle [C1.1.1.1:3] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+LOG Test Case '-[ZeroTests.ArchiveTests testArtworkMatch]' started.
+LOG Test Case '-[ZeroTests.ArchiveTests testArtworkMatch]' passed (0.041 seconds).
+LOG Test Case '-[ZeroTests.ArchiveTests testChineseSevenZipKiriKiriImport]' started.
+LOG Test Case '-[ZeroTests.ArchiveTests testChineseSevenZipKiriKiriImport]' passed (0.150 seconds).
+LOG Test Case '-[ZeroTests.ArchiveTests testExistingSavedArchive]' started.
+LOG Test Case '-[ZeroTests.ArchiveTests testExistingSavedArchive]' passed (0.369 seconds).
+LOG Test Case '-[ZeroTests.ArchiveTests testRarAndArchiveDiagnostics]' started.
+LOG Test Case '-[ZeroTests.ArchiveTests testRarAndArchiveDiagnostics]' passed (0.023 seconds).
+LOG Test Case '-[ZeroTests.ArchiveTests testSevenZipFileImport]' started.
+LOG Test Case '-[ZeroTests.ArchiveTests testSevenZipFileImport]' passed (0.085 seconds).
+LOG Test Case '-[ZeroTests.ArchiveTests testShinnkuDirectSevenZip]' started.
+LOG 2027-01-02 06:14:13.973084+0000 Zero0721[64489:144949] [connection] nw_socket_set_connection_idle [C2.1.1.1:3] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+LOG 2027-01-02 06:14:14.586387+0000 Zero0721[64489:144949] [connection] nw_socket_set_connection_idle [C2.1.1.1:3] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+LOG Test Case '-[ZeroTests.ArchiveTests testShinnkuDirectSevenZip]' passed (2.737 seconds).
+LOG Test Case '-[ZeroTests.CoverAndDialTests testCoverPersistenceAndRoundTrip]' started.
+LOG Test Case '-[ZeroTests.CoverAndDialTests testCoverPersistenceAndRoundTrip]' passed (0.037 seconds).
+LOG Test Case '-[ZeroTests.CoverAndDialTests testSpeedDialRecomputesAcrossRotation]' started.
+LOG Test Case '-[ZeroTests.CoverAndDialTests testSpeedDialRecomputesAcrossRotation]' passed (0.005 seconds).
+LOG Test Case '-[ZeroTests.CoverAndDialTests testSpeedDialSnappingDirectionAndSafeArea]' started.
+LOG Test Case '-[ZeroTests.CoverAndDialTests testSpeedDialSnappingDirectionAndSafeArea]' passed (0.005 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testBilingualTitlesAndSafeMerge]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testBilingualTitlesAndSafeMerge]' passed (0.010 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testDetection]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testDetection]' passed (0.006 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testDigestRejectsMismatch]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testDigestRejectsMismatch]' passed (0.004 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testFileSourcesAndExport]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testFileSourcesAndExport]' passed (0.070 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testInstalledGameBootAndRoundTrip]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testInstalledGameBootAndRoundTrip]' passed (0.149 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testIslandLifecycle]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testIslandLifecycle]' passed (1.297 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testMergeAndCatalog]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testMergeAndCatalog]' passed (0.005 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testParserInJavaScriptCore]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testParserInJavaScriptCore]' passed (0.009 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testRuntimeEntryRoots]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testRuntimeEntryRoots]' passed (0.007 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testSearchTermsAndDefaults]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testSearchTermsAndDefaults]' passed (0.007 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testSuikaInstallSaveClockAndRemoval]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testSuikaInstallSaveClockAndRemoval]' passed (0.154 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testWorkAndEditionIdentifiers]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testWorkAndEditionIdentifiers]' passed (0.011 seconds).
+evidence/light-1.json [4, 1, 0]
+LOG /Users/runner/work/zero0721/zero0721/UITests/FlowTests.swift:240: error: -[ZeroUITests.FlowTests testRotationAndTabs] : XCTAssertTrue failed
+LOG     t =    42.97s Added attachment named 'native-night'
+evidence/light-2.json [4, 1, 0]
+LOG 2027-01-02 06:28:25.171392+0000 ZeroUITests-Runner[87234:203414] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+LOG 2027-01-02 06:28:25.284960+0000 ZeroUITests-Runner[87234:203410] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+LOG /Users/runner/work/zero0721/zero0721/UITests/FlowTests.swift:240: error: -[ZeroUITests.FlowTests testRotationAndTabs] : XCTAssertTrue failed
+LOG     t =    38.57s Added attachment named 'native-night'
+evidence/light-3.json [4, 1, 0]
+LOG 2027-01-02 06:41:26.188237+0000 ZeroUITests-Runner[7901:254984] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+LOG 2027-01-02 06:41:26.230477+0000 ZeroUITests-Runner[7901:254984] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+LOG /Users/runner/work/zero0721/zero0721/UITests/FlowTests.swift:240: error: -[ZeroUITests.FlowTests testRotationAndTabs] : XCTAssertTrue failed
+LOG     t =    35.83s Added attachment named 'native-night'
