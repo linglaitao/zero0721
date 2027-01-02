@@ -34,6 +34,11 @@ for row in Path('review.txt').read_text().splitlines():
     assert 'sha256:'+hashlib.sha256(blob).hexdigest()==artifact['digest']
     z=zipfile.ZipFile(io.BytesIO(blob))
     digests.append(artifact['digest'])
+    if kind=='standalone-kiri':
+        digests.extend('SKZIP '+(f[:120]) for f in z.namelist()[:60])
+        for f in z.namelist():
+            if f.endswith(('stdout.log','stderr.log')):
+                digests.extend('SKLOG '+f+' '+l[:220] for l in z.read(f).decode(errors='replace').splitlines()[-40:])
     digests.extend('ZIP '+f for f in z.namelist() if f.startswith(('evidence/','shots/')) and not f.endswith('/'))
     def image(name,src):
         data=z.read(src)
