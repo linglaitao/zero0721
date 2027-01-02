@@ -1,0 +1,55 @@
+53258394525
+d0d04073764bbc5373f88ab96fa11241420f8f66
+simulator-evidence
+sha256:e743388b6190fa055eee448adbd98781b11a8948428abe98b039d386af59c040
+evidence/core-1.json [20, 1, 0]
+LOG 2027-01-02 06:45:57.348346+0000 Zero0721[63477:143337] [connection] nw_socket_set_connection_idle [C1.1.1.1:3] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+LOG 2027-01-02 06:45:57.487217+0000 Zero0721[63477:143337] [connection] nw_socket_set_connection_idle [C1.1.1.1:3] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+LOG Test Case '-[ZeroTests.ArchiveTests testArtworkMatch]' started.
+LOG Test Case '-[ZeroTests.ArchiveTests testArtworkMatch]' passed (0.061 seconds).
+LOG Test Case '-[ZeroTests.ArchiveTests testChineseSevenZipKiriKiriImport]' started.
+LOG Test Case '-[ZeroTests.ArchiveTests testChineseSevenZipKiriKiriImport]' passed (0.116 seconds).
+LOG Test Case '-[ZeroTests.ArchiveTests testExistingSavedArchive]' started.
+LOG Test Case '-[ZeroTests.ArchiveTests testExistingSavedArchive]' passed (0.321 seconds).
+LOG Test Case '-[ZeroTests.ArchiveTests testRarAndArchiveDiagnostics]' started.
+LOG Test Case '-[ZeroTests.ArchiveTests testRarAndArchiveDiagnostics]' passed (0.019 seconds).
+LOG Test Case '-[ZeroTests.ArchiveTests testSevenZipFileImport]' started.
+LOG Test Case '-[ZeroTests.ArchiveTests testSevenZipFileImport]' passed (0.077 seconds).
+LOG Test Case '-[ZeroTests.ArchiveTests testShinnkuDirectSevenZip]' started.
+LOG 2027-01-02 06:46:05.348136+0000 Zero0721[63477:143337] [connection] nw_socket_set_connection_idle [C2.1.1.1:3] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+LOG 2027-01-02 06:46:05.938590+0000 Zero0721[63477:144134] [connection] nw_socket_set_connection_idle [C2.1.1.1:3] setsockopt SO_CONNECTION_IDLE failed [42: Protocol not available]
+LOG Test Case '-[ZeroTests.ArchiveTests testShinnkuDirectSevenZip]' passed (2.610 seconds).
+LOG Test Case '-[ZeroTests.CoverAndDialTests testCoverPersistenceAndRoundTrip]' started.
+LOG Test Case '-[ZeroTests.CoverAndDialTests testCoverPersistenceAndRoundTrip]' passed (0.034 seconds).
+LOG Test Case '-[ZeroTests.CoverAndDialTests testSpeedDialRecomputesAcrossRotation]' started.
+LOG Test Case '-[ZeroTests.CoverAndDialTests testSpeedDialRecomputesAcrossRotation]' passed (0.003 seconds).
+LOG Test Case '-[ZeroTests.CoverAndDialTests testSpeedDialSnappingDirectionAndSafeArea]' started.
+LOG Test Case '-[ZeroTests.CoverAndDialTests testSpeedDialSnappingDirectionAndSafeArea]' passed (0.004 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testBilingualTitlesAndSafeMerge]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testBilingualTitlesAndSafeMerge]' passed (0.008 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testDetection]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testDetection]' passed (0.005 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testDigestRejectsMismatch]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testDigestRejectsMismatch]' passed (0.004 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testFileSourcesAndExport]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testFileSourcesAndExport]' passed (0.077 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testInstalledGameBootAndRoundTrip]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testInstalledGameBootAndRoundTrip]' passed (0.148 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testIslandLifecycle]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testIslandLifecycle]' passed (1.329 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testMergeAndCatalog]' started.
+LOG /Users/runner/work/zero0721/zero0721/Tests/IntegrationTests.swift:185: error: -[ZeroTests.IntegrationTests testMergeAndCatalog] : XCTAssertEqual failed: ("Optional("letmoe")") is not equal to ("Optional("ggbases")")
+LOG Test Case '-[ZeroTests.IntegrationTests testMergeAndCatalog]' failed (1.288 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testParserInJavaScriptCore]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testParserInJavaScriptCore]' passed (0.012 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testRuntimeEntryRoots]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testRuntimeEntryRoots]' passed (0.007 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testSearchTermsAndDefaults]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testSearchTermsAndDefaults]' passed (0.015 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testSuikaInstallSaveClockAndRemoval]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testSuikaInstallSaveClockAndRemoval]' passed (0.191 seconds).
+LOG Test Case '-[ZeroTests.IntegrationTests testWorkAndEditionIdentifiers]' started.
+LOG Test Case '-[ZeroTests.IntegrationTests testWorkAndEditionIdentifiers]' passed (0.010 seconds).
+LOG Test Suite 'IntegrationTests' failed at 2027-01-02 06:46:10.298.
+LOG Test Suite 'ZeroTests.xctest' failed at 2027-01-02 06:46:10.299.
+LOG Test Suite 'All tests' failed at 2027-01-02 06:46:10.300.
