@@ -284,7 +284,13 @@ final class RealGameTests: XCTestCase {
         // Ren'Py Load always asks for confirmation; Yes is at virtual (559, 417).
         tapVirtual(app, x: 559, y: 417, vw: 1280, vh: 720)
         Thread.sleep(forTimeInterval: 6)
-        let restored = capture("renpy-07-after-load")
+        var restored = capture("renpy-07-after-load")
+        if meanDiff(restored, loadConfirm) <= 5.0 {
+            // The confirm tap can be lost while the modal is still fading in; retry once.
+            tapVirtual(app, x: 559, y: 417, vw: 1280, vh: 720)
+            Thread.sleep(forTimeInterval: 4)
+            restored = capture("renpy-07b-after-load-retry")
+        }
 
         assertNoNativeError(app, "save-load")
         // Compare two frames immediately after returning from a game menu.

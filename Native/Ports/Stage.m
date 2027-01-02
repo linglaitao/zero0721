@@ -52,7 +52,7 @@ static const void *ZRStageExitKey = &ZRStageExitKey;
     for (UIWindow *window in scene.windows) {
         if (window == host || window.hidden || window.alpha < 0.5) continue;
         CGRect bounds = window.bounds;
-        if (CGRectGetWidth(bounds) < 200 || CGRectGetHeight(bounds) < 200) continue;
+        if (bounds.size.width < 200 || bounds.size.height < 200) continue;
         if (window.isKeyWindow) return window;
         if (!found) found = window;
     }
