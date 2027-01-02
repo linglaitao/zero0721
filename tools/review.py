@@ -62,6 +62,8 @@ for row in Path('review.txt').read_text().splitlines():
             digests.append(f+' lines='+str(len(lines)))
             if lines:
                 digests.append('SYSFIRST '+lines[0][:160]); digests.append('SYSLAST '+lines[-1][:160])
+                digests.append('SYSCNT '+' '.join(m+':'+str(sum(1 for l in lines if '2027-01-02 '+m in l)) for m in ['10:18','10:19','10:20','10:21','10:22','10:23','10:24','10:25','10:26']))
+                digests.extend('SYSK '+h[:220] for h in lines if '2027-01-02 10:2' in h and ('install' in h or 'SpeedDial' in h or 'dial' in h or 'ZRKrkr' in h or 'Kiri' in h))
             hits=[l for l in lines if 'SpeedDial' in l or 'dialWindow' in l or 'overlayWindow' in l]
             digests.extend('SYS '+h[:260] for h in hits[-150:])
         if re.fullmatch(r'evidence/core-\d.log',f):
