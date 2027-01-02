@@ -25,6 +25,9 @@ for row in Path('review.txt').read_text().splitlines():
             lines.append('JOBFILE '+f[:80]+' lines='+str(len(data)))
             hits=[l for l in data if re.search(r'error|Error|ERROR|exit code|FAILED|Failed|failed|undefined|Undefined', l)]
             lines.extend('JOBERR '+l[:260] for l in hits[-120:])
+            for i,l in enumerate(data):
+                if 'Undefined symbols' in l:
+                    lines.extend('JOBCONTEXT '+x[:260] for x in data[max(0,i-1):i+16])
             lines.extend('JOBTAIL '+l[:260] for l in data[-60:])
         (dest/'joblog.txt').write_text('\n'.join(lines)+'\n')
         continue
