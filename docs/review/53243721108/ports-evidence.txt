@@ -1,0 +1,34 @@
+53243721108
+3f28d80858a9c346a5193922bf3ba4ee9285d1d6
+ports-evidence
+sha256:6ae4ebf8c2986a859e592f7f8187980cca72836ae262c7c47cd8251ab129a1b8
+97100 82514f102f13942e0201aa803be0018ea2a4122c50bf435d22c4f80c98b31e03 1-1-LT1.save
+5 cd60ff0cfcb2c0362003bf93463eaaf066f568c83d065ef240c851cac44902bc renpy.sound-pos
+95977 1af585a51578e2816e417db565bbcecb57ad0c1a8e52e0da2b93134a9c69797b auto-2-LT1.save
+95294 11cfe9992883e32f764772b9a02c0e1b243a528997a55f68a478013dcc43a783 auto-3-LT1.save
+9 f8fb9e2272f4a05bdb9b18ae9bc9cb40419b337924aefaf22d1de67f4f192f1d renpy.branch
+97100 82514f102f13942e0201aa803be0018ea2a4122c50bf435d22c4f80c98b31e03 1-1-LT1.save
+95977 1af585a51578e2816e417db565bbcecb57ad0c1a8e52e0da2b93134a9c69797b auto-2-LT1.save
+95294 11cfe9992883e32f764772b9a02c0e1b243a528997a55f68a478013dcc43a783 auto-3-LT1.save
+95383 fe9e445d824d0b25ef9ce72137b92cdeb3908c05d548e6a78ced3b74441fa4cf auto-1-LT1.save
+95383 fe9e445d824d0b25ef9ce72137b92cdeb3908c05d548e6a78ced3b74441fa4cf auto-1-LT1.save
+5 cd60ff0cfcb2c0362003bf93463eaaf066f568c83d065ef240c851cac44902bc renpy.sound-pos
+36107 5d4808f6980e3beb2b9a0af27e46b1138af0c15e0d5f08c0e759f5212b604954 save1.dat
+24 7b294eb0e6ca4473de1889520de485444f275288718345173d60bf4f7ca48e86 kiri.pcm-ok
+31 c2a5bf09e163c545373f9caa046d5e9df6bca473e1f6338400bd0b9c2bc1ed66 ons.pcm-ok
+9 f8fb9e2272f4a05bdb9b18ae9bc9cb40419b337924aefaf22d1de67f4f192f1d renpy.branch
+evidence/ports-1.json [2, 1, 0]
+ONS_DIFF change=27.363425925925927 backToSaved=0.0 branches=80.56322337962963
+RENPY_DIFF branch=49.70746527777778 change=42.92621527777778 backToSaved=0.017361111111111112 stayAtAdvanced=42.943576388888886
+LOG 2027-01-02 04:03:46.102452+0000 ZeroPortTests-Runner[51858:118765] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+LOG 2027-01-02 04:03:46.151410+0000 ZeroPortTests-Runner[51858:118768] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+LOG Test Case '-[ZeroPortTests.RealGameTests testKiriKiriKAG3]' started.
+LOG /Users/runner/work/zero0721/zero0721/PortUITests/RealGameTests.swift:557: error: -[ZeroPortTests.RealGameTests testKiriKiriKAG3] : XCTAssertLessThan failed: ("775.0") is not less than ("174.8") - Main dial did not snap to nearest (left) edge: (746.0, 185.0, 58
+LOG Test Case '-[ZeroPortTests.RealGameTests testKiriKiriKAG3]' failed (116.111 seconds).
+LOG Test Case '-[ZeroPortTests.RealGameTests testOnsStories]' started.
+LOG Test Case '-[ZeroPortTests.RealGameTests testOnsStories]' passed (64.606 seconds).
+LOG Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' started.
+LOG Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' passed (231.613 seconds).
+LOG Test Suite 'RealGameTests' failed at 2027-01-02 04:10:58.539.
+LOG Test Suite 'ZeroPortTests.xctest' failed at 2027-01-02 04:10:58.541.
+LOG Test Suite 'All tests' failed at 2027-01-02 04:10:58.542.
