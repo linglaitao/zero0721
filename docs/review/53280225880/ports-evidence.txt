@@ -85,6 +85,282 @@ ZIP shots/ports-1/manifest.json
 evidence/app-syslog-ports-1.txt lines=2386
 SYSFIRST Timestamp               Ty Process[PID:TID]
 SYSLAST 2027-01-02 10:26:25.477 E  Zero0721[71203:29207] [com.apple.coreaudio:AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cyc
+SYSCNT 10:18:0 10:19:181 10:20:495 10:21:172 10:22:379 10:23:381 10:24:224 10:25:299 10:26:58
+SYSK 2027-01-02 10:20:26.407 Df Zero0721[64310:24693] (ZeroKiri) KRKR start project=/Users/runner/Library/Developer/CoreSimulator/Devices/9B6F560B-8E6C-40E7-BE2F-A28DFCD9B041/data/Containers/Data/Application/249B19C2-3D8D-4B1
+SYSK 2027-01-02 10:20:26.415 Df Zero0721[64310:24693] (ZeroKiri) TVP Log system initialized with level: 2
+SYSK 2027-01-02 10:20:26.417 Df Zero0721[64310:24693] (ZeroKiri) App name: SDL Application
+SYSK 2027-01-02 10:20:26.417 Df Zero0721[64310:24693] (ZeroKiri) App version: <unspecified>
+SYSK 2027-01-02 10:20:26.417 Df Zero0721[64310:24693] (ZeroKiri) App ID: <unspecified>
+SYSK 2027-01-02 10:20:26.418 Df Zero0721[64310:24693] (ZeroKiri) SDL revision: SDL-3.4.4-release-3.4.4
+SYSK 2027-01-02 10:20:26.484 Df Zero0721[64310:24693] (ZeroKiri) You need UIApplicationSupportsIndirectInputEvents in your Info.plist for mouse support
+SYSK 2027-01-02 10:20:26.522 Df Zero0721[64310:24693] (ZeroKiri) Found resource: _CodeSignature
+SYSK 2027-01-02 10:20:26.523 Df Zero0721[64310:24693] (ZeroKiri) Found resource: Suika-LICENSE.md
+SYSK 2027-01-02 10:20:26.523 Df Zero0721[64310:24693] (ZeroKiri) Found resource: sources.json
+SYSK 2027-01-02 10:20:26.524 Df Zero0721[64310:24693] (ZeroKiri) Found resource: notosansjp-regular.otf
+SYSK 2027-01-02 10:20:26.524 Df Zero0721[64310:24693] (ZeroKiri) Found resource: messages-cht.json
+SYSK 2027-01-02 10:20:26.525 Df Zero0721[64310:24693] (ZeroKiri) Found resource: optiondesc.json
+SYSK 2027-01-02 10:20:26.526 Df Zero0721[64310:24693] (ZeroKiri) Found resource: Zero0721
+SYSK 2027-01-02 10:20:26.526 Df Zero0721[64310:24693] (ZeroKiri) Found resource: roboto-regular.ttf
+SYSK 2027-01-02 10:20:26.527 Df Zero0721[64310:24693] (ZeroKiri) Found resource: PlugIns
+SYSK 2027-01-02 10:20:26.545 Df Zero0721[64310:24693] (ZeroKiri) Found resource: AppIcon60x60@2x.png
+SYSK 2027-01-02 10:20:26.546 Df Zero0721[64310:24693] (ZeroKiri) Found resource: Zero0721.debug.dylib
+SYSK 2027-01-02 10:20:26.546 Df Zero0721[64310:24693] (ZeroKiri) Found resource: ink.js
+SYSK 2027-01-02 10:20:26.551 Df Zero0721[64310:24693] (ZeroKiri) Found resource: ZIPFoundation_ZIPFoundation.bundle
+SYSK 2027-01-02 10:20:26.552 Df Zero0721[64310:24693] (ZeroKiri) Found resource: messages.json
+SYSK 2027-01-02 10:20:26.552 Df Zero0721[64310:24693] (ZeroKiri) Found resource: config.cf
+SYSK 2027-01-02 10:20:26.553 Df Zero0721[64310:24693] (ZeroKiri) Found resource: renpy-runtime
+SYSK 2027-01-02 10:20:26.553 Df Zero0721[64310:24693] (ZeroKiri) Found resource: messages-en.json
+SYSK 2027-01-02 10:20:26.553 Df Zero0721[64310:24693] (ZeroKiri) Found resource: elements_basic.ttf
+SYSK 2027-01-02 10:20:26.554 Df Zero0721[64310:24693] (ZeroKiri) Found resource: messages-chs.json
+SYSK 2027-01-02 10:20:26.554 Df Zero0721[64310:24693] (ZeroKiri) Found resource: Ink-LICENSE.md
+SYSK 2027-01-02 10:20:26.554 Df Zero0721[64310:24693] (ZeroKiri) Found resource: __preview.dylib
+SYSK 2027-01-02 10:20:26.555 Df Zero0721[64310:24693] (ZeroKiri) Found resource: PortSamples
+SYSK 2027-01-02 10:20:26.555 Df Zero0721[64310:24693] (ZeroKiri) Found resource: optiondesc-cht.json
+SYSK 2027-01-02 10:20:26.555 Df Zero0721[64310:24693] (ZeroKiri) Found resource: Assets.car
+SYSK 2027-01-02 10:20:26.567 Df Zero0721[64310:24693] (ZeroKiri) Found resource: SysInitScript.tjs
+SYSK 2027-01-02 10:20:26.567 Df Zero0721[64310:24693] (ZeroKiri) Found resource: AppIcon76x76@2x~ipad.png
+SYSK 2027-01-02 10:20:26.568 Df Zero0721[64310:24693] (ZeroKiri) Found resource: CoverFlow-LICENSE.md
+SYSK 2027-01-02 10:20:26.568 Df Zero0721[64310:24693] (ZeroKiri) Found resource: PortAssets
+SYSK 2027-01-02 10:20:26.568 Df Zero0721[64310:24693] (ZeroKiri) Found resource: notoemoji-regular.ttf
+SYSK 2027-01-02 10:20:26.568 Df Zero0721[64310:24693] (ZeroKiri) Found resource: Archive-LICENSE.md
+SYSK 2027-01-02 10:20:26.568 Df Zero0721[64310:24693] (ZeroKiri) Found resource: player.js
+SYSK 2027-01-02 10:20:26.569 Df Zero0721[64310:24693] (ZeroKiri) Found resource: optiondesc-en.json
+SYSK 2027-01-02 10:20:26.569 Df Zero0721[64310:24693] (ZeroKiri) Found resource: Suika-Dependencies.txt
+SYSK 2027-01-02 10:20:26.569 Df Zero0721[64310:24693] (ZeroKiri) Found resource: Frameworks
+SYSK 2027-01-02 10:20:26.570 Df Zero0721[64310:24693] (ZeroKiri) Found resource: providers.js
+SYSK 2027-01-02 10:20:26.570 Df Zero0721[64310:24693] (ZeroKiri) Found resource: optiondesc-chs.json
+SYSK 2027-01-02 10:20:26.572 Df Zero0721[64310:24693] (ZeroKiri) Found resource: gamecontrollerdb.txt
+SYSK 2027-01-02 10:20:26.572 Df Zero0721[64310:24693] (ZeroKiri) Found resource: CoverIndex.json
+SYSK 2027-01-02 10:20:26.573 Df Zero0721[64310:24693] (ZeroKiri) Found resource: SuikaShaders.txt
+SYSK 2027-01-02 10:20:26.573 Df Zero0721[64310:24693] (ZeroKiri) Found resource: Info.plist
+SYSK 2027-01-02 10:20:26.573 Df Zero0721[64310:24693] (ZeroKiri) Found resource: PkgInfo
+SYSK 2027-01-02 10:20:26.573 Df Zero0721[64310:24693] (ZeroKiri) Found resource: ZIP-LICENSE.md
+SYSK 2027-01-02 10:20:26.574 Df Zero0721[64310:24693] (ZeroKiri) [stdapp.cpp:InitPath:268] appPath: /Users/runner/Library/Developer/CoreSimulator/Devices/9B6F560B-8E6C-40E7-BE2F-A28DFCD9B041/data/Containers/Bundle/Application
+SYSK 2027-01-02 10:20:26.574 Df Zero0721[64310:24693] (ZeroKiri) ERROR: [stdapp.cpp:InitPath:269] projectPath: /Users/runner/Library/Developer/CoreSimulator/Devices/9B6F560B-8E6C-40E7-BE2F-A28DFCD9B041/data/Containers/Data/Ap
+SYSK 2027-01-02 10:20:26.578 Df Zero0721[64310:24693] (ZeroKiri) Resource path: messages-chs.json
+SYSK 2027-01-02 10:20:26.580 Df Zero0721[64310:24693] (ZeroKiri) Resource path: messages-chs.json
+SYSK 2027-01-02 10:20:26.584 Df Zero0721[64310:24693] (ZeroKiri) [Application.cpp:LoadMessageResource:257] message file: resource://./messages-chs.json (language tag: zh-Hans)
+SYSK 2027-01-02 10:20:27.275 Df Zero0721[64310:246f0] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x60000263d0e0> installing watchers for continuous discovery
+SYSK 2027-01-02 10:20:27.275 Df Zero0721[64310:246f0] [com.apple.launchservices:appinstallation] registering for distributed notification com.apple.LaunchServices.pluginsregistered in this process
+SYSK 2027-01-02 10:20:27.275 Df Zero0721[64310:246f0] [com.apple.launchservices:appinstallation] registering for distributed notification com.apple.LaunchServices.pluginsunregistered in this process
+SYSK 2027-01-02 10:20:27.278 Df Zero0721[64310:25440] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x6000026280c0> installing watchers for continuous discovery
+SYSK 2027-01-02 10:20:27.287 Df Zero0721[64310:24f96] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x60000263a340> installing watchers for continuous discovery
+SYSK 2027-01-02 10:20:27.385 Df Zero0721[64310:24693] (ZeroKiri) Audio stream created with channels: 2, sample rate: 48000
+SYSK 2027-01-02 10:20:27.386 Df Zero0721[64310:24693] (ZeroKiri) Resource path: config_ios.cf
+SYSK 2027-01-02 10:20:27.387 Df Zero0721[64310:24693] (ZeroKiri) （info）自动路径再构建中...
+SYSK 2027-01-02 10:20:27.387 Df Zero0721[64310:24693] (ZeroKiri) (info) Total 0 file(s) found, 0 file(s) activated. (0ms)
+SYSK 2027-01-02 10:20:27.387 Df Zero0721[64310:24693] (ZeroKiri) Resource path: config.cf
+SYSK 2027-01-02 10:20:27.388 Df Zero0721[64310:24693] (ZeroKiri) Resource path: config.cf
+SYSK 2027-01-02 10:20:27.390 Df Zero0721[64310:24693] (ZeroKiri) WARNING: （info）成功载入配置文件 "/Users/runner/Library/Developer/CoreSimulator/Devices/9B6F560B-8E6C-40E7-BE2F-A28DFCD9B041/data/Containers/Bundle/Application/AACA39C4-
+SYSK 2027-01-02 10:20:27.391 Df Zero0721[64310:24693] (ZeroKiri) WARNING: （info）Data 路径：file://./Users/runner/Library/Developer/CoreSimulator/Devices/9B6F560B-8E6C-40E7-BE2F-A28DFCD9B041/data/Containers/Data/Application/249B1
+SYSK 2027-01-02 10:20:27.391 Df Zero0721[64310:24693] (ZeroKiri) [AudioStream.cpp:InitMiniAudio:117] Initializing miniaudio engine...
+SYSK 2027-01-02 10:20:27.392 Df Zero0721[64310:24693] (ZeroKiri) [PooledAllocator.cpp:TVPPooledAllocator:438] PooledAllocator [SoundPool]: pool 16777216 bytes (16 MB) initialized at 0x13178c000
+SYSK 2027-01-02 10:20:27.392 Df Zero0721[64310:24693] (ZeroKiri) [AudioStream.cpp:InitMiniAudio:139] miniaudio engine initialized: 2 channels, 48000 Hz
+SYSK 2027-01-02 10:20:27.392 Df Zero0721[64310:24693] (ZeroKiri) WARNING: 程序已在 iOS 15.8.3（iOS）上启动。
+SYSK 2027-01-02 10:20:27.392 Df Zero0721[64310:24693] (ZeroKiri) [PooledAllocator.cpp:TVPPooledAllocator:438] PooledAllocator [BitmapPool]: pool 536870912 bytes (512 MB) initialized at 0x13278d000
+SYSK 2027-01-02 10:20:27.393 Df Zero0721[64310:24693] (ZeroKiri) [PooledAllocator.cpp:TVPPooledAllocator:438] PooledAllocator [FilePool]: pool 268435456 bytes (256 MB) initialized at 0x15278e000
+SYSK 2027-01-02 10:20:27.393 Df Zero0721[64310:24693] (ZeroKiri) [StorageCache.cpp:TVPNegotiateStorageCacheBudget:585] StorageCache: budget set to FileAllocator capacity=256MB
+SYSK 2027-01-02 10:20:27.393 Df Zero0721[64310:24693] (ZeroKiri) WARNING: （info）总物理内存：15032385536
+SYSK 2027-01-02 10:20:27.394 Df Zero0721[64310:24693] (ZeroKiri) WARNING: （info）已选择项目的目录：file://./Users/runner/Library/Developer/CoreSimulator/Devices/9B6F560B-8E6C-40E7-BE2F-A28DFCD9B041/data/Containers/Data/Application/249B
+SYSK 2027-01-02 10:20:27.395 Df Zero0721[64310:24693] (ZeroKiri) Resource path: SysInitScript.tjs
+SYSK 2027-01-02 10:20:27.395 Df Zero0721[64310:24693] (ZeroKiri) Resource path: SysInitScript.tjs
+SYSK 2027-01-02 10:20:27.400 Df Zero0721[64310:24693] (ZeroKiri) WARNING: 吉里吉里Z 核心可执行文件 /2.7.0.0 （编译日期 Jan  1 2027 13:09:24）TJS2 2.4.28 Copyright (C) 1997-2013 W.Dee 及其贡献者 All rights reserved.
+SYSK 2027-01-02 10:20:27.400 Df Zero0721[64310:24693] (ZeroKiri) WARNING: 详细版本信息可以通过添加 -about 参数来启动查看。
+SYSK 2027-01-02 10:20:27.400 Df Zero0721[64310:24693] (ZeroKiri) （info）自动路径再构建中...
+SYSK 2027-01-02 10:20:27.401 Df Zero0721[64310:24693] (ZeroKiri) (info) Total 0 file(s) found, 0 file(s) activated. (0ms)
+SYSK 2027-01-02 10:20:27.403 Df Zero0721[64310:24693] (ZeroKiri) Resource path:
+SYSK 2027-01-02 10:20:27.404 Df Zero0721[64310:24693] (ZeroKiri) Resource path: notosansjp-regular.otf
+SYSK 2027-01-02 10:20:27.404 Df Zero0721[64310:24693] (ZeroKiri) Resource path: notosansjp-regular.otf
+SYSK 2027-01-02 10:20:27.418 Df Zero0721[64310:24693] (ZeroKiri) Resource path: roboto-regular.ttf
+SYSK 2027-01-02 10:20:27.418 Df Zero0721[64310:24693] (ZeroKiri) Resource path: roboto-regular.ttf
+SYSK 2027-01-02 10:20:27.421 Df Zero0721[64310:24693] (ZeroKiri) Resource path: elements_basic.ttf
+SYSK 2027-01-02 10:20:27.421 Df Zero0721[64310:24693] (ZeroKiri) Resource path: elements_basic.ttf
+SYSK 2027-01-02 10:20:27.423 Df Zero0721[64310:24693] (ZeroKiri) Resource path: notoemoji-regular.ttf
+SYSK 2027-01-02 10:20:27.423 Df Zero0721[64310:24693] (ZeroKiri) Resource path: notoemoji-regular.ttf
+SYSK 2027-01-02 10:20:27.435 Df Zero0721[64310:24693] (ZeroKiri) [app.cpp:GetDefaultDrawDevice:1275] GetDefaultDrawDevice: default -> SDLOGLDrawDevice
+SYSK 2027-01-02 10:20:27.446 Df Zero0721[64310:24693] (ZeroKiri) [SysInitImpl.cpp:TVPAfterSystemInit:341] ImageCache enabled: limit=512MB (physmem=14336MB, source=BitmapPool)
+SYSK 2027-01-02 10:20:27.446 Df Zero0721[64310:24693] (ZeroKiri) WARNING: （info）已声明设置（越早声明的优先级更高）： -datapath=/Users/runner/Library/Developer/CoreSimulator/Devices/9B6F560B-8E6C-40E7-BE2F-A28DFCD9B041/data/Containers/Data/Appl
+SYSK 2027-01-02 10:20:27.447 Df Zero0721[64310:24693] (ZeroKiri) [SysInitImpl.cpp:TVPAfterSystemInit:447] CPU SIMD: MMX SSE SSE2 SSE3 SSSE3 SSE4.1 SSE4.2 AVX AVX2 FMA3 (TVPCPUType=0xdfdbb110)
+SYSK 2027-01-02 10:20:27.447 Df Zero0721[64310:24693] (ZeroKiri) WARNING: (info) Auto Loading Static Plugin:menu
+SYSK 2027-01-02 10:20:27.450 Df Zero0721[64310:24693] (ZeroKiri) WARNING: (info) Auto Loading Static Plugin:win32dialog
+SYSK 2027-01-02 10:20:27.451 Df Zero0721[64310:24693] (ZeroKiri) WARNING: (info) Auto Loading Static Plugin:KAGParserEx
+SYSK 2027-01-02 10:20:27.451 Df Zero0721[64310:24693] (ZeroKiri) WARNING: (info) Auto Loading Static Plugin:json
+SYSK 2027-01-02 10:20:27.452 Df Zero0721[64310:24693] (ZeroKiri) WARNING: (info) Auto Loading Static Plugin:iosconfig
+SYSK 2027-01-02 10:20:27.452 Df Zero0721[64310:24693] (ZeroKiri) iosconfig
+SYSK 2027-01-02 10:20:27.452 Df Zero0721[64310:24693] (ZeroKiri) [GlobalAllocStats.cpp:Initialize:742] GlobalAllocStats: disabled at compile time (KRKRZ_ENABLE_ALLOC_STATS=OFF)
+SYSK 2027-01-02 10:20:27.617 Df Zero0721[64310:24693] (ZeroKiri) （info）读取启动脚本中：startup.tjs
+SYSK 2027-01-02 10:20:27.653 Df Zero0721[64310:24693] (ZeroKiri) （info）自动路径再构建中...
+SYSK 2027-01-02 10:20:27.663 Df Zero0721[64310:24693] (ZeroKiri) (info) Total 58 file(s) found, 51 file(s) activated. (10ms)
+SYSK 2027-01-02 10:20:27.665 Df Zero0721[64310:24693] (ZeroKiri) WARNING: OS : iOS 15.8.3 (iOS)
+SYSK 2027-01-02 10:20:27.683 Df Zero0721[64310:24693] (ZeroKiri) WARNING: KAG : 3.32 stable rev. 2
+SYSK 2027-01-02 10:20:27.683 Df Zero0721[64310:24693] (ZeroKiri) WARNING: Kirikiri : 2.7.0.0
+SYSK 2027-01-02 10:20:27.825 Df Zero0721[64310:24693] (ZeroKiri) Config.tjs を読み込みました(142ms)
+SYSK 2027-01-02 10:20:27.827 Df Zero0721[64310:24693] (ZeroKiri) UpdateConfig.tjs を読み込みました(1ms)
+SYSK 2027-01-02 10:20:27.829 Df Zero0721[64310:24693] (ZeroKiri) KAG System スクリプトを読み込んでいます...
+SYSK 2027-01-02 10:20:27.831 Df Zero0721[64310:24693] (ZeroKiri) Utils.tjs を読み込みました(2ms)
+SYSK 2027-01-02 10:20:27.834 Df Zero0721[64310:24693] (ZeroKiri) KAGLayer.tjs を読み込みました(3ms)
+SYSK 2027-01-02 10:20:27.842 Df Zero0721[64310:24693] (ZeroKiri) HistoryLayer.tjs を読み込みました(8ms)
+SYSK 2027-01-02 10:20:27.845 Df Zero0721[64310:24693] (ZeroKiri) BGM.tjs を読み込みました(3ms)
+SYSK 2027-01-02 10:20:27.847 Df Zero0721[64310:24693] (ZeroKiri) SE.tjs を読み込みました(2ms)
+SYSK 2027-01-02 10:20:27.849 Df Zero0721[64310:24693] (ZeroKiri) Movie.tjs を読み込みました(2ms)
+SYSK 2027-01-02 10:20:27.852 Df Zero0721[64310:24693] (ZeroKiri) Conductor.tjs を読み込みました(3ms)
+SYSK 2027-01-02 10:20:27.858 Df Zero0721[64310:24693] (ZeroKiri) AnimationLayer.tjs を読み込みました(5ms)
+SYSK 2027-01-02 10:20:27.861 Df Zero0721[64310:24693] (ZeroKiri) GraphicLayer.tjs を読み込みました(3ms)
+SYSK 2027-01-02 10:20:27.876 Df Zero0721[64310:24693] (ZeroKiri) MessageLayer.tjs を読み込みました(14ms)
+SYSK 2027-01-02 10:20:27.879 Df Zero0721[64310:24693] (ZeroKiri) Menus.tjs を読み込みました(2ms)
+SYSK 2027-01-02 10:20:27.883 Df Zero0721[64310:24693] (ZeroKiri) DefaultMover.tjs を読み込みました(4ms)
+SYSK 2027-01-02 10:20:27.911 Df Zero0721[64310:24693] (ZeroKiri) MainWindow.tjs を読み込みました(28ms)
+SYSK 2027-01-02 10:20:27.911 Df Zero0721[64310:24693] (ZeroKiri) スクリプトの読み込みに 228ms かかりました
+SYSK 2027-01-02 10:20:27.925 Df Zero0721[64310:24693] (ZeroKiri) [form.cpp:TVPUpdateBaselineTextInput:122] BaselineTextInput: driver=uikit screenKB=1 hasKB=1 steamdeck=0 imeMode=0 -> stop
+SYSK 2027-01-02 10:20:27.926 Df Zero0721[64310:24693] (ZeroKiri) WARNING: [form.cpp:TVPCreateGLContextWithFallback:381] SDL_GL_CreateContext failed (OpenGL ES 3.2 context could not be created); retrying with GLES 3.1
+SYSK 2027-01-02 10:20:27.926 Df Zero0721[64310:24693] (ZeroKiri) WARNING: [form.cpp:TVPCreateGLContextWithFallback:381] SDL_GL_CreateContext failed (OpenGL ES 3.1 context could not be created); retrying with GLES 3.0
+SYSK 2027-01-02 10:20:28.086 Df Zero0721[64310:24693] (ZeroKiri) [OpenGLError.cpp:InitGLES:55] Loaded GLES 3.0
+SYSK 2027-01-02 10:20:28.139 Df Zero0721[64310:24693] (ZeroKiri) KAGMainWindow のコンストラクタで 227ms かかりました
+SYSK 2027-01-02 10:20:28.141 Df Zero0721[64310:24693] (ZeroKiri) ================================================================================
+SYSK 2027-01-02 10:20:28.141 Df Zero0721[64310:24693] (ZeroKiri) Scenario loaded : first.ks
+SYSK 2027-01-02 10:20:28.142 Df Zero0721[64310:24693] (ZeroKiri) 処理を開始します
+SYSK 2027-01-02 10:20:28.142 Df Zero0721[64310:24693] (ZeroKiri) （info）启动脚本读取完毕！
+SYSK 2027-01-02 10:20:28.142 Df Zero0721[64310:24693] (ZeroKiri) [form.cpp:TVPUpdateBaselineTextInput:122] BaselineTextInput: driver=uikit screenKB=1 hasKB=1 steamdeck=0 imeMode=0 -> stop
+SYSK 2027-01-02 10:20:28.143 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @call storage="snow.ks"
+SYSK 2027-01-02 10:20:28.143 Df Zero0721[64310:24693] (ZeroKiri) first.ks : call stack depth before calling : 0
+SYSK 2027-01-02 10:20:28.144 Df Zero0721[64310:24693] (ZeroKiri) ================================================================================
+SYSK 2027-01-02 10:20:28.144 Df Zero0721[64310:24693] (ZeroKiri) Scenario loaded : snow.ks
+SYSK 2027-01-02 10:20:28.145 Df Zero0721[64310:24693] (ZeroKiri) snow.ks : @if exp="typeof(global.snow_object) == 'undefined'"
+SYSK 2027-01-02 10:20:28.147 Df Zero0721[64310:24693] (ZeroKiri) Plugin.tjs を読み込みました(1ms)
+SYSK 2027-01-02 10:20:28.147 Df Zero0721[64310:24693] (ZeroKiri) snow.ks : @endif
+SYSK 2027-01-02 10:20:28.147 Df Zero0721[64310:24693] (ZeroKiri) snow.ks : @macro name="snowinit"
+SYSK 2027-01-02 10:20:28.148 Df Zero0721[64310:24693] (ZeroKiri) snow.ks : @eval exp="snow_object.init(17, mp)"
+SYSK 2027-01-02 10:20:28.148 Df Zero0721[64310:24693] (ZeroKiri) snow.ks : @endmacro
+SYSK 2027-01-02 10:20:28.148 Df Zero0721[64310:24693] (ZeroKiri) macro : snowinit : [eval exp="snow_object.init(17, mp)"]
+SYSK 2027-01-02 10:20:28.148 Df Zero0721[64310:24693] (ZeroKiri) snow.ks : @macro name="snowuninit"
+SYSK 2027-01-02 10:20:28.148 Df Zero0721[64310:24693] (ZeroKiri) snow.ks : @eval exp="snow_object.uninit()"
+SYSK 2027-01-02 10:20:28.149 Df Zero0721[64310:24693] (ZeroKiri) snow.ks : @endmacro
+SYSK 2027-01-02 10:20:28.149 Df Zero0721[64310:24693] (ZeroKiri) macro : snowuninit : [eval exp="snow_object.uninit()"]
+SYSK 2027-01-02 10:20:28.149 Df Zero0721[64310:24693] (ZeroKiri) snow.ks : @macro name="snowopt"
+SYSK 2027-01-02 10:20:28.149 Df Zero0721[64310:24693] (ZeroKiri) snow.ks : @eval exp="snow_object.setOptions(mp)"
+SYSK 2027-01-02 10:20:28.149 Df Zero0721[64310:24693] (ZeroKiri) snow.ks : @endmacro
+SYSK 2027-01-02 10:20:28.149 Df Zero0721[64310:24693] (ZeroKiri) macro : snowopt : [eval exp="snow_object.setOptions(mp)"]
+SYSK 2027-01-02 10:20:28.150 Df Zero0721[64310:24693] (ZeroKiri) snow.ks : @return
+SYSK 2027-01-02 10:20:28.150 Df Zero0721[64310:24693] (ZeroKiri) ================================================================================
+SYSK 2027-01-02 10:20:28.150 Df Zero0721[64310:24693] (ZeroKiri) Scenario loaded : first.ks
+SYSK 2027-01-02 10:20:28.150 Df Zero0721[64310:24693] (ZeroKiri) first.ks : returned to : (start) line offset 1
+SYSK 2027-01-02 10:20:28.151 Df Zero0721[64310:24693] (ZeroKiri) first.ks : call stack depth after returning : 0
+SYSK 2027-01-02 10:20:28.151 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @wait time=200
+SYSK 2027-01-02 10:20:28.156 Df Zero0721[64310:24693] (ZeroKiri) [GLTexture.cpp:InitSupported:694] GLES: Texture Swizzle Supported
+SYSK 2027-01-02 10:20:33.783 Df Zero0721[64310:24693] (ZeroKiri) Window shown: 吉里吉里
+SYSK 2027-01-02 10:20:33.783 Df Zero0721[64310:24693] (ZeroKiri) window show:Connected gamepads:
+SYSK 2027-01-02 10:20:33.786 Df Zero0721[64310:24693] (ZeroKiri) Gamepad ID 2: Gamepad
+SYSK 2027-01-02 10:20:33.815 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @playse storage="contact.ogg"
+SYSK 2027-01-02 10:20:33.866 Df Zero0721[64310:24693] (ZeroKiri) first.ks :
+SYSK 2027-01-02 10:20:33.866 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @eval exp="f.bg=''"
+SYSK 2027-01-02 10:20:33.867 Df Zero0721[64310:24693] (ZeroKiri) first.ks :
+SYSK 2027-01-02 10:20:33.867 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @macro name="changebg_and_clear"
+SYSK 2027-01-02 10:20:33.867 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @if exp="mp.storage != f.bg"
+SYSK 2027-01-02 10:20:33.867 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @eval exp="f.bg = mp.storage"
+SYSK 2027-01-02 10:20:33.868 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @backlay
+SYSK 2027-01-02 10:20:33.868 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @layopt layer=message0 page=back visible=false
+SYSK 2027-01-02 10:20:33.868 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @trans method=crossfade time=300
+SYSK 2027-01-02 10:20:33.869 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @wt
+SYSK 2027-01-02 10:20:33.869 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @image * layer=base page=back
+SYSK 2027-01-02 10:20:33.870 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @trans method=crossfade time=300
+SYSK 2027-01-02 10:20:33.894 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @wt
+SYSK 2027-01-02 10:20:33.894 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @cm
+SYSK 2027-01-02 10:20:33.894 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @layopt layer=message0 page=back visible=true
+SYSK 2027-01-02 10:20:33.895 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @trans method=crossfade time=300
+SYSK 2027-01-02 10:20:33.895 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @wt
+SYSK 2027-01-02 10:20:33.895 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @endif
+SYSK 2027-01-02 10:20:33.896 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @endmacro
+SYSK 2027-01-02 10:20:33.896 Df Zero0721[64310:24693] (ZeroKiri) macro : changebg_and_clear : [if exp="mp.storage != f.bg"][eval exp="f.bg = mp.storage"][backlay][layopt layer=message0 page=back visible=false][trans method=cr
+SYSK 2027-01-02 10:20:34.017 Df Zero0721[64310:24693] (ZeroKiri) first.ks :
+SYSK 2027-01-02 10:20:34.017 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @macro name="loadbg"
+SYSK 2027-01-02 10:20:34.017 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @image * layer=base
+SYSK 2027-01-02 10:20:34.017 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @eval exp="f.bg = mp.storage"
+SYSK 2027-01-02 10:20:34.018 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @endmacro
+SYSK 2027-01-02 10:20:34.018 Df Zero0721[64310:24693] (ZeroKiri) macro : loadbg : [image * layer=base][eval exp="f.bg = mp.storage"]
+SYSK 2027-01-02 10:20:34.018 Df Zero0721[64310:24693] (ZeroKiri) first.ks :
+SYSK 2027-01-02 10:20:34.018 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @macro name="start_select"
+SYSK 2027-01-02 10:20:34.019 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @backlay
+SYSK 2027-01-02 10:20:34.019 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @nowait
+SYSK 2027-01-02 10:20:34.019 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @history output=false
+SYSK 2027-01-02 10:20:34.020 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @current page=back
+SYSK 2027-01-02 10:20:34.021 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @endmacro
+SYSK 2027-01-02 10:20:34.021 Df Zero0721[64310:24693] (ZeroKiri) macro : start_select : [backlay][nowait][history output=false][current page=back]
+SYSK 2027-01-02 10:20:34.021 Df Zero0721[64310:24693] (ZeroKiri) first.ks :
+SYSK 2027-01-02 10:20:34.022 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @macro name="end_select"
+SYSK 2027-01-02 10:20:34.022 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @trans method=crossfade time=400
+SYSK 2027-01-02 10:20:34.022 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @wt
+SYSK 2027-01-02 10:20:34.022 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @endnowait
+SYSK 2027-01-02 10:20:34.023 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @history output=true
+SYSK 2027-01-02 10:20:34.023 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @current page=fore
+SYSK 2027-01-02 10:20:34.024 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @endmacro
+SYSK 2027-01-02 10:20:34.024 Df Zero0721[64310:24693] (ZeroKiri) macro : end_select : [trans method=crossfade time=400][wt][endnowait][history output=true][current page=fore]
+SYSK 2027-01-02 10:20:34.025 Df Zero0721[64310:24693] (ZeroKiri) first.ks :
+SYSK 2027-01-02 10:20:34.025 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @macro name="i"
+SYSK 2027-01-02 10:20:34.025 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @font italic=true
+SYSK 2027-01-02 10:20:34.026 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @endmacro
+SYSK 2027-01-02 10:20:34.026 Df Zero0721[64310:24693] (ZeroKiri) macro : i : [font italic=true]
+SYSK 2027-01-02 10:20:34.026 Df Zero0721[64310:24693] (ZeroKiri) first.ks :
+SYSK 2027-01-02 10:20:34.026 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @macro name="/i"
+SYSK 2027-01-02 10:20:34.027 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @font italic=false
+SYSK 2027-01-02 10:20:34.027 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @endmacro
+SYSK 2027-01-02 10:20:34.027 Df Zero0721[64310:24693] (ZeroKiri) macro : /i : [font italic=false]
+SYSK 2027-01-02 10:20:34.027 Df Zero0721[64310:24693] (ZeroKiri) first.ks :
+SYSK 2027-01-02 10:20:34.028 Df Zero0721[64310:24693] (ZeroKiri) first.ks :
+SYSK 2027-01-02 10:20:34.028 Df Zero0721[64310:24693] (ZeroKiri) first.ks :
+SYSK 2027-01-02 10:20:34.033 Df Zero0721[64310:24693] (ZeroKiri) first.ks : ラベル/ページ : *syokai_start/AetherKiri と KAG の紹介 - メニュー
+SYSK 2027-01-02 10:20:34.034 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @startanchor
+SYSK 2027-01-02 10:20:34.038 Df Zero0721[64310:24693] (ZeroKiri) first.ks :
+SYSK 2027-01-02 10:20:34.038 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @backlay
+SYSK 2027-01-02 10:20:34.040 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @loadbg storage="_24_5" page=back
+SYSK 2027-01-02 10:20:34.104 Df Zero0721[64310:24693] (ZeroKiri) _24_5 の読み込みに 64ms かかりました
+SYSK 2027-01-02 10:20:34.104 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @current page=back
+SYSK 2027-01-02 10:20:34.105 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @cm
+SYSK 2027-01-02 10:20:34.122 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @layopt layer=message0 page=back visible=true
+SYSK 2027-01-02 10:20:34.122 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @nowait
+SYSK 2027-01-02 10:20:34.122 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @history output=false
+SYSK 2027-01-02 10:20:34.122 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @style align=center
+SYSK 2027-01-02 10:20:34.123 Df Zero0721[64310:24693] (ZeroKiri) first.ks : [font size=40 color=0x00ffff]吉里吉里とKAGの紹介[resetfont][r]
+SYSK 2027-01-02 10:20:34.127 Df Zero0721[64310:24693] (ZeroKiri) Resource path: notosansjp-regular.otf
+SYSK 2027-01-02 10:20:34.133 Df Zero0721[64310:24693] (ZeroKiri) first.ks : [r]
+SYSK 2027-01-02 10:20:34.133 Df Zero0721[64310:24693] (ZeroKiri) first.ks : [link target="*about_kirikiri"]吉里吉里とは[endlink][r]
+SYSK 2027-01-02 10:20:34.135 Df Zero0721[64310:24693] (ZeroKiri) first.ks : [r]
+SYSK 2027-01-02 10:20:34.136 Df Zero0721[64310:24693] (ZeroKiri) first.ks : [link target="*about_kag"]KAGとは[endlink][r]
+SYSK 2027-01-02 10:20:34.137 Df Zero0721[64310:24693] (ZeroKiri) first.ks : [r]
+SYSK 2027-01-02 10:20:34.138 Df Zero0721[64310:24693] (ZeroKiri) first.ks : [link target="*about_kirikirisdl2"]AetherKiriとは？[endlink][r]
+SYSK 2027-01-02 10:20:34.139 Df Zero0721[64310:24693] (ZeroKiri) first.ks : [r]
+SYSK 2027-01-02 10:20:34.139 Df Zero0721[64310:24693] (ZeroKiri) first.ks : [font size=18][link target="*syokai_start_en"]English[endlink] / [link storage="first_zh_cn.ks" target="*syokai_start_zh_cn"]简体中文[endlink] / [link st
+SYSK 2027-01-02 10:20:34.150 Df Zero0721[64310:24693] (ZeroKiri) first.ks : [r]
+SYSK 2027-01-02 10:20:34.150 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @endnowait
+SYSK 2027-01-02 10:20:34.151 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @history output=true
+SYSK 2027-01-02 10:20:34.151 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @current page=fore
+SYSK 2027-01-02 10:20:34.151 Df Zero0721[64310:24693] (ZeroKiri) first.ks :
+SYSK 2027-01-02 10:20:34.151 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @trans method=crossfade time=800
+SYSK 2027-01-02 10:20:34.163 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @wt
+SYSK 2027-01-02 10:20:37.299 Df Zero0721[64310:24693] (ZeroKiri) first.ks :
+SYSK 2027-01-02 10:20:37.299 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @record
+SYSK 2027-01-02 10:20:37.300 Df Zero0721[64310:24693] (ZeroKiri) first.ks :
+SYSK 2027-01-02 10:20:37.300 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @s
+SYSK 2027-01-02 10:21:13.657 Df Zero0721[64310:24693] (ZeroKiri) - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+SYSK 2027-01-02 10:21:13.657 Df Zero0721[64310:24693] (ZeroKiri) first.ks : jumped to : *about_kirikiri
+SYSK 2027-01-02 10:21:13.657 Df Zero0721[64310:24693] (ZeroKiri) 処理を開始します
+SYSK 2027-01-02 10:21:13.683 Df Zero0721[64310:24693] (ZeroKiri) first.ks : ラベル/ページ : *about_kirikiri/吉里吉里とは
+SYSK 2027-01-02 10:21:13.684 Df Zero0721[64310:24693] (ZeroKiri) first.ks : @changebg_and_clear storage="_24_4"
+SYSK 2027-01-02 10:21:14.254 Df Zero0721[64310:24693] (ZeroKiri) _24_4 の読み込みに 8ms かかりました
+SYSK 2027-01-02 10:21:15.418 Df Zero0721[64310:24693] (ZeroKiri) first.ks : 　吉里吉里は、TJSというスクリプト言語を使っていろいろな事をするためのソフトウェアです。[l][r]
+SYSK 2027-01-02 10:22:12.452 Df Zero0721[67790:26822] [PrototypeTools:domain] Not observing PTDefaults on customer install.
+SYSK 2027-01-02 10:22:47.070 Df Zero0721[67790:27570] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x60000263d1a0> installing watchers for continuous discovery
+SYSK 2027-01-02 10:22:47.071 Df Zero0721[67790:27570] [com.apple.launchservices:appinstallation] registering for distributed notification com.apple.LaunchServices.pluginsregistered in this process
+SYSK 2027-01-02 10:22:47.086 Df Zero0721[67790:27570] [com.apple.launchservices:appinstallation] registering for distributed notification com.apple.LaunchServices.pluginsunregistered in this process
+SYSK 2027-01-02 10:22:47.171 Df Zero0721[67790:27570] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x600002621f20> installing watchers for continuous discovery
+SYSK 2027-01-02 10:22:47.227 Df Zero0721[67790:27570] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x600002640e40> installing watchers for continuous discovery
+SYSK 2027-01-02 10:23:26.326 Df Zero0721[71203:28792] [PrototypeTools:domain] Not observing PTDefaults on customer install.
+SYSK 2027-01-02 10:23:53.844 Df Zero0721[71203:287be] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x600002621aa0> installing watchers for continuous discovery
+SYSK 2027-01-02 10:23:53.844 Df Zero0721[71203:287be] [com.apple.launchservices:appinstallation] registering for distributed notification com.apple.LaunchServices.pluginsregistered in this process
+SYSK 2027-01-02 10:23:53.845 Df Zero0721[71203:287be] [com.apple.launchservices:appinstallation] registering for distributed notification com.apple.LaunchServices.pluginsunregistered in this process
+SYSK 2027-01-02 10:23:53.848 Df Zero0721[71203:287b4] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x60000262dce0> installing watchers for continuous discovery
+SYSK 2027-01-02 10:23:53.856 Df Zero0721[71203:287be] [com.apple.PlugInKit:discovery] <PKDiscoveryDriver:0x60000262ca20> installing watchers for continuous discovery
+SYSK 2027-01-02 10:25:15.885 Df Zero0721[71203:28792] (Foundation) SpeedDial tap
+SYSK 2027-01-02 10:25:54.545 Df Zero0721[71203:28792] (Foundation) SpeedDial tap
 SYS 2027-01-02 10:25:15.885 Df Zero0721[71203:28792] (Foundation) SpeedDial tap
 SYS 2027-01-02 10:25:54.545 Df Zero0721[71203:28792] (Foundation) SpeedDial tap
 97116 7fc4b0ee3ec0c4a0b264cbc00e73125f792a712a2294cf3d4f011f5726121c56 1-1-LT1.save
