@@ -300,16 +300,20 @@ final class SpeedDialPassthroughView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        if let hosted = subviews.first {
-            let insets = hosted.safeAreaInsets
-            safeOrigin = CGPoint(x: insets.left, y: insets.top)
-        }
+        // SwiftUI lays its root out inside the window's safe area, so the geometry
+        // this view reports starts after the window insets. The window itself is
+        // the reliable source for them; a child hosting view often reports zero.
+        let insets = window?.safeAreaInsets ?? .zero
+        safeOrigin = CGPoint(x: insets.left, y: insets.top)
     }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         if !localAreas.isEmpty {
-            let local = CGPoint(x: point.x - safeOrigin.x, y: point.y - safeOrigin.y)
-            guard localAreas.contains(where: { $0.contains(local) }) else { return nil }
+            let insetLocal = CGPoint(x: point.x - safeOrigin.x, y: point.y - safeOrigin.y)
+            // Accept the raw point too in case the hosted view reported coordinates
+            // that already include the safe-area origin.
+            let matches = localAreas.contains { $0.contains(insetLocal) || $0.contains(point) }
+            guard matches else { return nil }
         }
         return super.hitTest(point, with: event)
     }
