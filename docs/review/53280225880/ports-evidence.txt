@@ -2,6 +2,89 @@
 3bc7bf5487584241b95e6439d477ecc0df5802d4
 ports-evidence
 sha256:ee3fcf075cad0dd6456208fc52c0df9a95bd76078666f7712b595ee8275919d4
+ZIP evidence/app-syslog-ports-1.txt
+ZIP evidence/boot.txt
+ZIP evidence/port-saves-ports-1/kiri.pcm-ok
+ZIP evidence/port-saves-ports-1/ons.pcm-ok
+ZIP evidence/port-saves-ports-1/renpy.loaded
+ZIP evidence/port-saves-ports-1/renpy.branch
+ZIP evidence/port-saves-ports-1/renpy.sound-pos
+ZIP evidence/port-saves-ports-1/save-dirs/18986D70-6607-45FB-A4AC-F66C06FC0E09.save/data999.ksd
+ZIP evidence/port-saves-ports-1/save-dirs/18986D70-6607-45FB-A4AC-F66C06FC0E09.save/datasc.ksd
+ZIP evidence/port-saves-ports-1/save-dirs/18986D70-6607-45FB-A4AC-F66C06FC0E09.save/datasu.ksd
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/1-1-LT1.save
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/_engine/compiled/gui.rpyc
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/_engine/compiled/options.rpyc
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/_engine/compiled/screens.rpyc
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/_engine/compiled/script.rpyc
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/_engine/compiled/testcases.rpyc
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/_engine/compiled/zero_test.rpyc
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/auto-1-LT1.save
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/auto-2-LT1.save
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/auto-3-LT1.save
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/persistent
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/renpy.branch
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/renpy.loaded
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/renpy.sound-pos
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/security_keys.txt
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/sync/1-1-LT1.save
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/sync/auto-1-LT1.save
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/sync/auto-2-LT1.save
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/sync/auto-3-LT1.save
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/sync/persistent
+ZIP evidence/port-saves-ports-1/savedata-dirs/savedata-1/envdata
+ZIP evidence/port-saves-ports-1/save-dirs/3124C3AA-D355-4C69-94AF-F038D443E5F2.save/upgraded.txt
+ZIP evidence/port-saves-ports-1/savedata-dirs/savedata-1/save1.dat
+ZIP evidence/port-saves-ports-1.txt
+ZIP evidence/ports-1.json
+ZIP evidence/ports-1.log
+ZIP evidence/runtime-ports-1.txt
+ZIP evidence/xcode-tail.log
+ZIP shots/ports-1/05CB2411-FE52-4B81-A559-17A2689118DA.png
+ZIP shots/ports-1/0D38ED5C-07A8-4207-9701-40F15478CCD5.png
+ZIP shots/ports-1/23CF3229-3A24-4390-B14D-2B3C0257D6ED.png
+ZIP shots/ports-1/2B877887-3B05-4E37-9D2A-AEAA6AC7CF3F
+ZIP shots/ports-1/2CA05953-EDE6-47CE-850D-19EEDC3DC348.png
+ZIP shots/ports-1/2E07F2E3-09ED-4D74-A352-BD6D3369B74F.png
+ZIP shots/ports-1/3DA06B88-B29F-484A-B35E-BA44D19BAE70.png
+ZIP shots/ports-1/3F821717-F739-43D7-AF26-5181A33D9732
+ZIP shots/ports-1/3FAA4555-B055-44C4-A031-2A8EBD392868
+ZIP shots/ports-1/4141BA8B-D548-40B6-8378-BA95541CA91A.mp4
+ZIP shots/ports-1/41D6648A-EEA6-4343-AE86-9171D0009C6E.png
+ZIP shots/ports-1/53622002-5A21-4211-94C3-08AD66440082.png
+ZIP shots/ports-1/6BBD626F-84C0-41D2-BB67-2C7A8B4D35E6.png
+ZIP shots/ports-1/57AD8048-EDA5-4CF2-BA8B-881218A9411E.png
+ZIP shots/ports-1/7279EDFE-66E4-4A4A-B3AD-4D378237EB2F
+ZIP shots/ports-1/7EF07633-B4B3-4B58-A937-7BD5B34C70AE.png
+ZIP shots/ports-1/8CB34A82-C256-43FE-B398-B41AA237376A.png
+ZIP shots/ports-1/8F48C760-581A-44AB-972C-98F7E1CD6AA9.png
+ZIP shots/ports-1/93C71F97-3697-4194-8FA1-4F357A247EB1.png
+ZIP shots/ports-1/94CDEE7A-EB73-4826-B52A-683145E1D538.png
+ZIP shots/ports-1/9A119AE1-F1A1-4AA1-92E9-BFC22F5EDF45.png
+ZIP shots/ports-1/A2FB94B6-1D6E-455A-92BD-FFE2B73FD08A
+ZIP shots/ports-1/A5DE2D1A-BFF7-4EF0-9715-DF897897CA43.png
+ZIP shots/ports-1/A5EB5552-2299-416A-B0E5-11BF2512E98E
+ZIP shots/ports-1/A624770A-EBD1-4F55-9AD8-614C637C90A4
+ZIP shots/ports-1/A677AE2D-9590-429D-B486-783E009FEE29.png
+ZIP shots/ports-1/A8763EC4-C2EE-4C93-BDB9-BC26931762AD
+ZIP shots/ports-1/B6E83AFE-3DA1-4365-8DDC-86BE88B831BD.png
+ZIP shots/ports-1/BCC748F9-26D7-4FA0-9220-880600309766
+ZIP shots/ports-1/BF3CA737-679F-4BE1-8B38-97EB2406DBF4.png
+ZIP shots/ports-1/D0504F50-DBCA-42A4-B463-F91D28DD7476.png
+ZIP shots/ports-1/D19228AF-05C5-4F38-A415-80FC5DECA634
+ZIP shots/ports-1/D45BF0EA-890E-4684-8DF4-9A76C1449439
+ZIP shots/ports-1/DA9D665F-AAFC-430F-B358-E4CED67DA405
+ZIP shots/ports-1/DD266435-02CA-4D86-B370-BCF645E88B63.png
+ZIP shots/ports-1/E0D68CCE-4D56-408F-926A-C9D7E1850A56.png
+ZIP shots/ports-1/EEE3FD12-B5C5-45DA-9A3B-7EAEE6663B87.png
+ZIP shots/ports-1/F19CC187-E163-4A9E-A4CF-CAFC68F2F034
+ZIP shots/ports-1/F2374423-98A5-4928-B92D-0ABE30415F56
+ZIP shots/ports-1/F385A5D9-7AF4-44BE-ACC6-EC7BC0AB35D5
+ZIP shots/ports-1/F4FB0D06-3342-4D90-991B-2891F3188CC8
+ZIP shots/ports-1/manifest.json
+evidence/app-syslog-ports-1.txt lines=2386
+SYSFIRST Timestamp               Ty Process[PID:TID]
+SYSLAST 2027-01-02 10:26:25.477 E  Zero0721[71203:29207] [com.apple.coreaudio:AMCP]          HALC_ProxyIOContext.cpp:1623  HALC_ProxyIOContext::IOWorkLoop: skipping cyc
 SYS 2027-01-02 10:25:15.885 Df Zero0721[71203:28792] (Foundation) SpeedDial tap
 SYS 2027-01-02 10:25:54.545 Df Zero0721[71203:28792] (Foundation) SpeedDial tap
 97116 7fc4b0ee3ec0c4a0b264cbc00e73125f792a712a2294cf3d4f011f5726121c56 1-1-LT1.save
