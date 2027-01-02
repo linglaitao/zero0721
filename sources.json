@@ -8,7 +8,7 @@
       "aliases": ["魔女夜宴", "サノバウィッチ", "Sanoba Witch", "Sabbat of the Witch"] }
   ],
   "sources": [
-    { "id": "letmoe", "name": "一起萌 LetMoe", "kind": "letmoe", "priority": 3,
+    { "id": "letmoe", "name": "一起萌 LetMoe", "kind": "letmoe", "priority": 5,
       "hosts": ["https://www.letmoe.com"], "mirrors": [], "status": "alive", "auth": "none",
       "options": { "timeout": 15 } },
 
