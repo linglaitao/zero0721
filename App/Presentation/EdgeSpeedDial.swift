@@ -249,7 +249,7 @@ struct EdgeSpeedDial: View {
                     DragGesture(minimumDistance: 5, coordinateSpace: .global)
                         .onChanged { value in
                             if !isDragging {
-                                NSLog("SpeedDial drag began loc=%.1f,%.1f", value.location.x, value.location.y)
+                                NSLog("SpeedDial drag began loc=%.1f,%.1f", Double(value.location.x), Double(value.location.y))
                                 if isExpanded { withAnimation(animation) { isExpanded = false } }
                                 isDragging = true
                                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -257,7 +257,7 @@ struct EdgeSpeedDial: View {
                             dragOffset = value.translation
                         }
                         .onEnded { value in
-                            NSLog("SpeedDial drag ended t=%.1f,%.1f", value.translation.width, value.translation.height)
+                            NSLog("SpeedDial drag ended t=%.1f,%.1f", Double(value.translation.width), Double(value.translation.height))
                             let released = mainCenter(in: safe)
                             withAnimation(.spring(response: 0.34, dampingFraction: 0.74)) {
                                 release(point: released, in: safe)
@@ -325,8 +325,8 @@ final class SpeedDialPassthroughView: UIView {
             // Accept the raw point too in case the hosted view reported coordinates
             // that already include the safe-area origin.
             let matches = localAreas.contains { $0.contains(insetLocal) || $0.contains(point) }
-            NSLog("SpeedDial hitTest p=%.1f,%.1f origin=%.1f,%.1f areas=%d match=%d", point.x, point.y,
-                  safeOrigin.x, safeOrigin.y, localAreas.count, matches ? 1 : 0)
+            NSLog("SpeedDial hitTest p=%.1f,%.1f origin=%.1f,%.1f areas=%d match=%d", Double(point.x), Double(point.y),
+                  Double(safeOrigin.x), Double(safeOrigin.y), localAreas.count, matches ? 1 : 0)
             guard matches else { return nil }
         }
         return super.hitTest(point, with: event)
@@ -367,8 +367,8 @@ final class EngineSpeedDialHost {
         self.child = host
         self.parentWindow = window
         let insets = window.safeAreaInsets
-        NSLog("SpeedDial installed window=%.0fx%.0f insets=%.0f,%.0f root=%@ user=%@", window.bounds.width,
-              window.bounds.height, insets.left, insets.top, String(describing: type(of: root)),
+        NSLog("SpeedDial installed window=%.0fx%.0f insets=%.0f,%.0f root=%@ user=%@", Double(window.bounds.width),
+              Double(window.bounds.height), Double(insets.left), Double(insets.top), String(describing: type(of: root)),
               root.view.isUserInteractionEnabled ? "on" : "off")
     }
 
