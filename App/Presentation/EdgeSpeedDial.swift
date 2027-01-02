@@ -354,7 +354,8 @@ final class EngineSpeedDialHost {
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         host.view.isUserInteractionEnabled = true
         container.addSubview(host.view)
-        if let root = window.rootViewController {
+        let root = window.rootViewController
+        if let root {
             root.addChild(host)
             root.view.addSubview(container)
             host.didMove(toParent: root)
@@ -368,8 +369,9 @@ final class EngineSpeedDialHost {
         self.parentWindow = window
         let insets = window.safeAreaInsets
         NSLog("SpeedDial installed window=%.0fx%.0f insets=%.0f,%.0f root=%@ user=%@", Double(window.bounds.width),
-              Double(window.bounds.height), Double(insets.left), Double(insets.top), String(describing: type(of: root)),
-              root.view.isUserInteractionEnabled ? "on" : "off")
+              Double(window.bounds.height), Double(insets.left), Double(insets.top),
+              root.map { String(describing: type(of: $0)) } ?? "nil",
+              root?.view.isUserInteractionEnabled == true ? "on" : "off")
     }
 
     func uninstall() {
