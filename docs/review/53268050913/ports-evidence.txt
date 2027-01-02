@@ -1,0 +1,32 @@
+53268050913
+d3a91f56871b9b90dd20eb9dc2f14a48e34c1f76
+ports-evidence
+sha256:170382b59c448588f2892a0e65760162495440f73eae1be93807164e5e76ce6e
+97105 f65743f613cae4608c8765f0c8b6dd4a74781bdb1fae840c345cd6d520253996 1-1-LT1.save
+5 229e7a79c5570c6a67dc31a187cd07a31191d9308c62353ce2eb0b8cda30d447 renpy.sound-pos
+95970 52ac9a24cc74eaacd4e93d8130548722f798eed7375cba03d273ece8b8e085af auto-2-LT1.save
+9 f8fb9e2272f4a05bdb9b18ae9bc9cb40419b337924aefaf22d1de67f4f192f1d renpy.branch
+97105 f65743f613cae4608c8765f0c8b6dd4a74781bdb1fae840c345cd6d520253996 1-1-LT1.save
+95970 52ac9a24cc74eaacd4e93d8130548722f798eed7375cba03d273ece8b8e085af auto-2-LT1.save
+95388 44625cd88d1290672a0f408e339a5360880709f6f0911e004e4b655e2f9bb8f5 auto-1-LT1.save
+95388 44625cd88d1290672a0f408e339a5360880709f6f0911e004e4b655e2f9bb8f5 auto-1-LT1.save
+5 229e7a79c5570c6a67dc31a187cd07a31191d9308c62353ce2eb0b8cda30d447 renpy.sound-pos
+36107 5d4808f6980e3beb2b9a0af27e46b1138af0c15e0d5f08c0e759f5212b604954 save1.dat
+24 7b294eb0e6ca4473de1889520de485444f275288718345173d60bf4f7ca48e86 kiri.pcm-ok
+31 c2a5bf09e163c545373f9caa046d5e9df6bca473e1f6338400bd0b9c2bc1ed66 ons.pcm-ok
+9 f8fb9e2272f4a05bdb9b18ae9bc9cb40419b337924aefaf22d1de67f4f192f1d renpy.branch
+evidence/ports-1.json [2, 1, 0]
+ONS_DIFF change=27.363425925925927 backToSaved=0.0 branches=80.56322337962963
+RENPY_DIFF branch=49.70746527777778 change=42.92621527777778 backToSaved=0.017361111111111112 stayAtAdvanced=42.943576388888886
+LOG 2027-01-02 08:13:12.439946+0000 ZeroPortTests-Runner[59457:137692] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+LOG 2027-01-02 08:13:12.492640+0000 ZeroPortTests-Runner[59457:137692] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+LOG Test Case '-[ZeroPortTests.RealGameTests testKiriKiriKAG3]' started.
+LOG /Users/runner/work/zero0721/zero0721/PortUITests/RealGameTests.swift:557: error: -[ZeroPortTests.RealGameTests testKiriKiriKAG3] : XCTAssertLessThan failed: ("775.0") is not less than ("174.8") - Main dial did not snap to nearest (left) edge: (746.0, 185.0, 58
+LOG Test Case '-[ZeroPortTests.RealGameTests testKiriKiriKAG3]' failed (112.738 seconds).
+LOG Test Case '-[ZeroPortTests.RealGameTests testOnsStories]' started.
+LOG Test Case '-[ZeroPortTests.RealGameTests testOnsStories]' passed (77.664 seconds).
+LOG Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' started.
+LOG Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' passed (222.671 seconds).
+LOG Test Suite 'RealGameTests' failed at 2027-01-02 08:20:28.560.
+LOG Test Suite 'ZeroPortTests.xctest' failed at 2027-01-02 08:20:28.561.
+LOG Test Suite 'All tests' failed at 2027-01-02 08:20:28.562.
