@@ -229,15 +229,12 @@ final class Discovery {
                             return (source, items, nil)
                         }
                         if source.kind == "shinnku", !query.adult {
-                            // Text-only mode lists curated titles straight from the public
-                            // folders; the provider keeps only entries with a curated cover.
-                            var rows = try await source.provider.browse(query.chart, tag: query.tag,
-                                                                        page: requested, adult: false)
-                            if rows.isEmpty, requested == 1 {
-                                for known in groups.prefix(4) {
-                                    let results = try await source.provider.search(keyword: known.title, adult: false)
-                                    rows += results.filter { known.keys.contains(TitleGroup.key($0.title)) }
-                                }
+                            guard requested == 1 else { return (source, [], nil) }
+                            // Only show curated titles in text-only mode. Check availability on the site.
+                            var rows: [RemoteGame] = []
+                            for known in groups.prefix(4) {
+                                let results = try await source.provider.search(keyword: known.title, adult: false)
+                                rows += results.filter { known.keys.contains(TitleGroup.key($0.title)) }
                             }
                             return (source, rows, nil)
                         }
