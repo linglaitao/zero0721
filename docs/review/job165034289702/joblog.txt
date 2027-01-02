@@ -1,5 +1,156 @@
-RAWERR File is not a zip file len=813373 head=﻿2027-01-02T11:25:59.1769060Z Current runner version: '2.338.2'
-2027-01-02T11:25:59.1817190Z ##[group]Runner Image Provisioner
-2027-01-02T11:25:59.1818550Z Hosted Compute Agent
-2027-01-02T11:25:59.1819760Z Version: 20261207.648
-2027-01-02T11:25:59.1820850Z Commit: 28fb6ac5947595b6550f32bd231881ac1
+JOBFILE raw lines=5743
+JOBERR 2027-01-02T11:27:18.0701840Z Undefined symbols for architecture x86_64:
+JOBERR 2027-01-02T11:27:18.0964610Z clang: error: linker command failed with exit code 1 (use -v to see invocation)
+JOBERR 2027-01-02T11:27:18.1672290Z ##[error]Undefined symbols for architecture x86_64:
+JOBERR 2027-01-02T11:27:18.1704280Z ##[error]ld: symbol(s) not found for architecture x86_64
+JOBERR 2027-01-02T11:27:18.1741400Z ##[error]clang: error: linker command failed with exit code 1 (use -v to see invocation)
+JOBERR 2027-01-02T11:27:18.1786650Z ##[error]Process completed with exit code 1.
+JOBERR 2027-01-02T11:35:14.2174810Z     export CLANG_WARN_DIRECT_OBJC_ISA_USAGE\=YES_ERROR
+JOBERR 2027-01-02T11:35:22.2428090Z     export CLANG_WARN_OBJC_ROOT_CLASS\=YES_ERROR
+JOBERR 2027-01-02T11:36:02.7316440Z     export CURRENT_ARCH\=undefined_arch
+JOBERR 2027-01-02T11:36:12.2394010Z     export GCC_TREAT_WARNINGS_AS_ERRORS\=NO
+JOBERR 2027-01-02T11:36:12.2397580Z     export GCC_WARN_ABOUT_RETURN_TYPE\=YES_ERROR
+JOBERR 2027-01-02T11:36:12.2461230Z     export LD_DEPENDENCY_INFO_FILE\=/Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/undefined_arch/Zero0721_dependency_info.dat
+JOBERR 2027-01-02T11:36:13.9141100Z     export LD_MAP_FILE_PATH\=/Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Zero0721-LinkMap-normal-undefined_arch.txt
+JOBERR 2027-01-02T11:36:13.9300330Z     export PER_ARCH_MODULE_FILE_DIR\=/Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/undefined_arch
+JOBERR 2027-01-02T11:36:13.9304220Z     export PER_ARCH_OBJECT_FILE_DIR\=/Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/undefined_arch
+JOBERR 2027-01-02T11:36:13.9377870Z     export PROCESSED_INFOPLIST_PATH\=/Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/undefined_arch/Processed-Info.plist
+JOBERR 2027-01-02T11:36:13.9499010Z     export STRINGSDATA_DIR\=/Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/undefined_arch
+JOBERR 2027-01-02T11:36:13.9682040Z     export TREAT_MISSING_SCRIPT_PHASE_OUTPUTS_AS_ERRORS\=NO
+JOBERR 2027-01-02T11:36:13.9707450Z     export VALIDATE_DEVELOPMENT_ASSET_PATHS\=YES_ERROR
+JOBERR 2027-01-02T11:36:13.9771080Z     export arch\=undefined_arch
+JOBERR 2027-01-02T11:39:19.2793570Z -- Failed to find Gettext libintl (missing: Intl_LIBRARY Intl_INCLUDE_DIR) 
+JOBERR 2027-01-02T11:39:19.7228800Z -- Performing Test HAVE_COMPILER_OPTION_-Wshift-overflow_2 - Failed
+JOBERR 2027-01-02T11:39:19.7233190Z -- Performing Test HAVE_COMPILER_OPTION_-Walloc-zero - Failed
+JOBERR 2027-01-02T11:39:19.7235300Z -- Performing Test HAVE_COMPILER_OPTION_-Wduplicated-cond - Failed
+JOBERR 2027-01-02T11:39:19.7266830Z -- Performing Test HAVE_COMPILER_OPTION_-Wlogical-op - Failed
+JOBERR 2027-01-02T11:39:19.7289850Z -- Performing Test HAVE_COMPILER_OPTION_-Wimplicit-fallthrough_5 - Failed
+JOBERR 2027-01-02T11:39:19.7333900Z -- Performing Test TUKLIB_CPUCORES_SCHED_GETAFFINITY - Failed
+JOBERR 2027-01-02T11:39:19.7335700Z -- Performing Test TUKLIB_CPUCORES_CPUSET - Failed
+JOBERR 2027-01-02T11:39:19.7342280Z -- Performing Test TUKLIB_PHYSMEM_SPECIAL - Failed
+JOBERR 2027-01-02T11:39:19.7344000Z -- Performing Test TUKLIB_PHYSMEM_AIX - Failed
+JOBERR 2027-01-02T11:39:19.7354990Z -- Performing Test HAVE_ARM64_CRC32 - Failed
+JOBERR 2027-01-02T11:39:19.7356850Z -- Performing Test HAVE_LOONGARCH_CRC32 - Failed
+JOBERR 2027-01-02T11:39:19.7379850Z -- Performing Test HAVE_LINUX_LANDLOCK - Failed
+JOBERR 2027-01-02T11:39:51.0817380Z -- Performing Test HAVE_LZMA_STREAM_ENCODER_MT - Failed
+JOBERR 2027-01-02T11:39:51.1109870Z -- Performing Test HAVE_WORKING_EXT2_IOC_GETFLAGS - Failed
+JOBERR 2027-01-02T11:41:11.6994750Z -- Performing Test HAVE_WORKING_FS_IOC_GETFLAGS - Failed
+JOBERR 2027-01-02T11:41:16.7392130Z -- Performing Test HAVE_ICONV_libc_const - Failed
+JOBERR 2027-01-02T11:41:16.8854280Z -- Performing Test HAVE_ICONV_libc_ - Failed
+JOBERR 2027-01-02T11:42:36.6989410Z -- Looking for strerror
+JOBERR 2027-01-02T11:42:36.8004900Z -- Looking for strerror - found
+JOBERR 2027-01-02T11:42:43.1977310Z -- Looking for strerror_r
+JOBERR 2027-01-02T11:42:43.2980060Z -- Looking for strerror_r - found
+JOBERR 2027-01-02T11:42:45.1647700Z -- Performing Test HAVE_STRUCT_XVFSCONF - Failed
+JOBERR 2027-01-02T11:42:46.0067610Z -- Performing Test MAJOR_IN_MKDEV - Failed
+JOBERR 2027-01-02T11:42:46.2144390Z -- Performing Test MAJOR_IN_SYSMACROS - Failed
+JOBERR 2027-01-02T11:42:49.4315620Z -- Performing Test HAVE_STRUCT_TM___TM_GMTOFF - Failed
+JOBERR 2027-01-02T11:42:49.6318290Z -- Performing Test HAVE_STRUCT_STATFS_F_NAMEMAX - Failed
+JOBERR 2027-01-02T11:42:50.7420240Z -- Performing Test HAVE_STRUCT_STAT_ST_MTIM_TV_NSEC - Failed
+JOBERR 2027-01-02T11:42:50.8425500Z -- Performing Test HAVE_STRUCT_STAT_ST_MTIME_N - Failed
+JOBERR 2027-01-02T11:42:51.0425430Z -- Performing Test HAVE_STRUCT_STAT_ST_UMTIME - Failed
+JOBERR 2027-01-02T11:42:51.3434030Z -- Performing Test HAVE_STRUCT_STAT_ST_MTIME_USEC - Failed
+JOBERR 2027-01-02T11:42:51.9440720Z -- Performing Test HAVE_STRUCT_STATVFS_F_IOSIZE - Failed
+JOBERR 2027-01-02T11:42:53.9517560Z -- Check size of __int64 - failed
+JOBERR 2027-01-02T11:42:54.1527150Z -- Check size of unsigned __int64 - failed
+JOBERR 2027-01-02T11:45:27.6701440Z     /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c++ -ivfsstatcache /Users/runner/work/zero0721/zero0721/build/sim/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc
+JOBERR 2027-01-02T11:45:28.3752060Z     builtin-ScanDependencies -o /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/x86_64/Stage.o.scan -- /Applications/Xcode_26.3.app/Conte
+JOBERR 2027-01-02T11:45:28.9458410Z     builtin-ScanDependencies -o /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/x86_64/Software.o.scan -- /Applications/Xcode_26.3.app/Co
+JOBERR 2027-01-02T11:45:35.2030480Z     builtin-ScanDependencies -o /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/x86_64/S2Bridge.o.scan -- /Applications/Xcode_26.3.app/Co
+JOBERR 2027-01-02T11:45:37.1110290Z     builtin-ScanDependencies -o /Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/x86_64/GameRenderer.o.scan -- /Applications/Xcode_26.3.ap
+JOBERR 2027-01-02T11:45:38.6160340Z     /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x c -ivfsstatcache /Users/runner/work/zero0721/zero0721/build/sim/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75598d0054f2
+JOBERR 2027-01-02T11:45:50.2207210Z     /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/zero0721/zero0721/build/sim/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75
+JOBERR 2027-01-02T11:45:51.7275140Z     /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/zero0721/zero0721/build/sim/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75
+JOBERR 2027-01-02T11:45:52.4291970Z     /Applications/Xcode_26.3.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/zero0721/zero0721/build/sim/SDKStatCaches.noindex/iphonesimulator26.2-23C57-dc75
+JOBERR 2027-01-02T11:46:00.7968530Z     export CLANG_WARN_DIRECT_OBJC_ISA_USAGE\=YES_ERROR
+JOBERR 2027-01-02T11:46:01.7067630Z     export CLANG_WARN_OBJC_ROOT_CLASS\=YES_ERROR
+JOBERR 2027-01-02T11:46:05.6391700Z     export CURRENT_ARCH\=undefined_arch
+JOBERR 2027-01-02T11:46:13.3365450Z     export GCC_TREAT_WARNINGS_AS_ERRORS\=NO
+JOBERR 2027-01-02T11:46:13.4890510Z     export GCC_WARN_ABOUT_RETURN_TYPE\=YES_ERROR
+JOBERR 2027-01-02T11:46:14.6803880Z     export LD_DEPENDENCY_INFO_FILE\=/Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/undefined_arch/Zero0721_dependency_info.dat
+JOBERR 2027-01-02T11:46:14.9630670Z     export LD_MAP_FILE_PATH\=/Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Zero0721-LinkMap-normal-undefined_arch.txt
+JOBERR 2027-01-02T11:46:16.8805350Z     export PER_ARCH_MODULE_FILE_DIR\=/Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/undefined_arch
+JOBERR 2027-01-02T11:46:16.8870360Z     export PER_ARCH_OBJECT_FILE_DIR\=/Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/undefined_arch
+JOBERR 2027-01-02T11:46:17.2259440Z     export PROCESSED_INFOPLIST_PATH\=/Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/undefined_arch/Processed-Info.plist
+JOBERR 2027-01-02T11:46:19.9273220Z     export STRINGSDATA_DIR\=/Users/runner/work/zero0721/zero0721/build/sim/Build/Intermediates.noindex/Zero0721.build/Debug-iphonesimulator/Zero0721.build/Objects-normal/undefined_arch
+JOBERR 2027-01-02T11:46:20.6407570Z     export TREAT_MISSING_SCRIPT_PHASE_OUTPUTS_AS_ERRORS\=NO
+JOBERR 2027-01-02T11:46:20.6420480Z     export VALIDATE_DEVELOPMENT_ASSET_PATHS\=YES_ERROR
+JOBERR 2027-01-02T11:46:20.6451300Z     export arch\=undefined_arch
+JOBERR 2027-01-02T11:49:05.6691650Z     t =    89.48s Checking existence of `"native-error" Any`
+JOBERR 2027-01-02T11:50:48.4668320Z     t =   192.34s Checking existence of `"native-error" Any`
+JOBERR 2027-01-02T11:51:33.9462300Z     t =    22.83s Checking existence of `"native-error" Any`
+JOBERR 2027-01-02T11:51:49.6412200Z     t =    38.56s Checking existence of `"native-error" Any`
+JOBERR 2027-01-02T11:53:05.6744430Z     t =    61.13s Checking existence of `"native-error" Any`
+JOBERR 2027-01-02T11:54:05.1616590Z     t =   120.52s Checking existence of `"native-error" Any`
+JOBERR 2027-01-02T11:55:22.1489520Z     t =   197.51s Checking existence of `"native-error" Any`
+JOBERR 2027-01-02T11:55:26.5123160Z /Users/runner/work/zero0721/zero0721/PortUITests/RealGameTests.swift:297: error: -[ZeroPortTests.RealGameTests testRenpyTheQuestion] : XCTAssertGreaterThan failed: ("2.4458912037037037") is not greater than ("5.0") - Load confirmat
+JOBERR 2027-01-02T11:55:27.5264000Z Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' failed (203.041 seconds).
+JOBERR 2027-01-02T11:55:27.6268000Z Test Suite 'RealGameTests' failed at 2027-01-02 11:55:27.499.
+JOBERR 2027-01-02T11:55:27.8329610Z Test Suite 'ZeroPortTests.xctest' failed at 2027-01-02 11:55:27.501.
+JOBERR 2027-01-02T11:55:28.0348220Z Test Suite 'All tests' failed at 2027-01-02 11:55:27.502.
+JOBERR 2027-01-02T11:56:57.7995140Z ** TEST EXECUTE FAILED **
+JOBERR 2027-01-02T11:57:20.5605890Z ##[error]/Users/runner/work/zero0721/zero0721/PortUITests/RealGameTests.swift:297: error: -[ZeroPortTests.RealGameTests testRenpyTheQuestion] : XCTAssertGreaterThan failed: ("2.4458912037037037") is not greater than ("5.0") - Load 
+JOBERR 2027-01-02T11:57:20.5770330Z ##[error]Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' failed (203.041 seconds).
+JOBERR 2027-01-02T11:57:20.6222880Z ##[error]Process completed with exit code 1.
+JOBERR 2027-01-02T11:57:20.6742670Z   if-no-files-found: error
+JOBERR 2027-01-02T11:57:23.7746790Z (node:69562) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+JOBTAIL 2027-01-02T11:57:12.4566730Z renpy.branch rightaway
+JOBTAIL 2027-01-02T11:57:20.5605890Z ##[error]/Users/runner/work/zero0721/zero0721/PortUITests/RealGameTests.swift:297: error: -[ZeroPortTests.RealGameTests testRenpyTheQuestion] : XCTAssertGreaterThan failed: ("2.4458912037037037") is not greater than ("5.0") - Load 
+JOBTAIL 2027-01-02T11:57:20.5770330Z ##[error]Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' failed (203.041 seconds).
+JOBTAIL 2027-01-02T11:57:20.6222880Z ##[error]Process completed with exit code 1.
+JOBTAIL 2027-01-02T11:57:20.6740520Z ##[group]Run actions/upload-artifact@v4
+JOBTAIL 2027-01-02T11:57:20.6741210Z with:
+JOBTAIL 2027-01-02T11:57:20.6741610Z   name: ports-evidence
+JOBTAIL 2027-01-02T11:57:20.6742100Z   path: build/evidence
+JOBTAIL build/shots
+JOBTAIL 
+JOBTAIL 2027-01-02T11:57:20.6742670Z   if-no-files-found: error
+JOBTAIL 2027-01-02T11:57:20.6743150Z   retention-days: 14
+JOBTAIL 2027-01-02T11:57:20.6743600Z   compression-level: 6
+JOBTAIL 2027-01-02T11:57:20.6744060Z   overwrite: false
+JOBTAIL 2027-01-02T11:57:20.6744500Z   include-hidden-files: false
+JOBTAIL 2027-01-02T11:57:20.6745150Z ##[endgroup]
+JOBTAIL 2027-01-02T11:57:21.9906530Z (node:69562) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+JOBTAIL 2027-01-02T11:57:21.9963910Z (Use `node --trace-deprecation ...` to show where the warning was created)
+JOBTAIL 2027-01-02T11:57:22.3160240Z Multiple search paths detected. Calculating the least common ancestor of all paths
+JOBTAIL 2027-01-02T11:57:22.3180570Z The least common ancestor is /Users/runner/work/zero0721/zero0721/build. This will be the root directory of the artifact
+JOBTAIL 2027-01-02T11:57:22.3182730Z With the provided path, there will be 133 files uploaded
+JOBTAIL 2027-01-02T11:57:22.3185630Z Artifact name is valid!
+JOBTAIL 2027-01-02T11:57:22.3198340Z Root directory input is valid!
+JOBTAIL 2027-01-02T11:57:23.3968510Z Beginning upload of artifact content to blob storage
+JOBTAIL 2027-01-02T11:57:23.7746790Z (node:69562) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+JOBTAIL 2027-01-02T11:57:26.1366690Z Uploaded bytes 8388608
+JOBTAIL 2027-01-02T11:57:26.7540200Z Uploaded bytes 16777216
+JOBTAIL 2027-01-02T11:57:27.4740930Z Uploaded bytes 25165824
+JOBTAIL 2027-01-02T11:57:28.1889520Z Uploaded bytes 33554432
+JOBTAIL 2027-01-02T11:57:28.7476110Z Uploaded bytes 41943040
+JOBTAIL 2027-01-02T11:57:29.5539930Z Uploaded bytes 50331648
+JOBTAIL 2027-01-02T11:57:30.3932790Z Uploaded bytes 58720256
+JOBTAIL 2027-01-02T11:57:31.1037270Z Uploaded bytes 67108864
+JOBTAIL 2027-01-02T11:57:32.2023200Z Uploaded bytes 75497472
+JOBTAIL 2027-01-02T11:57:33.2559800Z Uploaded bytes 83886080
+JOBTAIL 2027-01-02T11:57:33.4873530Z Uploaded bytes 86277086
+JOBTAIL 2027-01-02T11:57:33.6276160Z Finished uploading artifact content to blob storage!
+JOBTAIL 2027-01-02T11:57:33.6593430Z SHA256 digest of uploaded artifact zip is 62d269e79ecbc4ed32f7f24b2a83d463e629ee88b472e4bd73ce2ac090fde63b
+JOBTAIL 2027-01-02T11:57:33.7602080Z Finalizing artifact upload
+JOBTAIL 2027-01-02T11:57:34.2670280Z Artifact ports-evidence.zip successfully finalized. Artifact ID 18464262534
+JOBTAIL 2027-01-02T11:57:34.2963430Z Artifact ports-evidence has been successfully uploaded! Final size is 86277086 bytes. Artifact ID is 18464262534
+JOBTAIL 2027-01-02T11:57:34.2979670Z Artifact download URL: https://github.com/linglaitao/zero0721/actions/runs/53290596002/artifacts/18464262534
+JOBTAIL 2027-01-02T11:57:34.3399780Z Post job cleanup.
+JOBTAIL 2027-01-02T11:57:34.6509450Z [command]/usr/local/bin/git version
+JOBTAIL 2027-01-02T11:57:34.6909360Z git version 2.55.0
+JOBTAIL 2027-01-02T11:57:34.7312410Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/5fd74f02-25c5-4f97-9bae-97ca22a117d6/.gitconfig'
+JOBTAIL 2027-01-02T11:57:34.7358810Z Temporarily overriding HOME='/Users/runner/work/_temp/5fd74f02-25c5-4f97-9bae-97ca22a117d6' before making global git config changes
+JOBTAIL 2027-01-02T11:57:34.7376150Z Adding repository directory to the temporary git global config as a safe directory
+JOBTAIL 2027-01-02T11:57:34.7424390Z [command]/usr/local/bin/git config --global --add safe.directory /Users/runner/work/zero0721/zero0721
+JOBTAIL 2027-01-02T11:57:34.8716390Z [command]/usr/local/bin/git config --local --name-only --get-regexp core\.sshCommand
+JOBTAIL 2027-01-02T11:57:35.0328870Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+JOBTAIL 2027-01-02T11:57:35.0744080Z [command]/usr/local/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+JOBTAIL 2027-01-02T11:57:35.0850380Z http.https://github.com/.extraheader
+JOBTAIL 2027-01-02T11:57:35.0928910Z [command]/usr/local/bin/git config --local --unset-all http.https://github.com/.extraheader
+JOBTAIL 2027-01-02T11:57:35.1123350Z [command]/usr/local/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || 
+JOBTAIL 2027-01-02T11:57:35.5276020Z [command]/usr/local/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+JOBTAIL 2027-01-02T11:57:35.5377140Z [command]/usr/local/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+JOBTAIL 2027-01-02T11:57:36.3172900Z Cleaning up orphan processes
+JOBTAIL 2027-01-02T11:57:37.8327700Z Terminate orphan process: pid (48123) (DTServiceHub)
+JOBTAIL 2027-01-02T11:58:02.7386750Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-0
