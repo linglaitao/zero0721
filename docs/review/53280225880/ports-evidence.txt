@@ -1,3 +1,114 @@
 53280225880
 3bc7bf5487584241b95e6439d477ecc0df5802d4
 ports-evidence
+sha256:ee3fcf075cad0dd6456208fc52c0df9a95bd76078666f7712b595ee8275919d4
+SYS 2027-01-02 10:25:15.885 Df Zero0721[71203:28792] (Foundation) SpeedDial tap
+SYS 2027-01-02 10:25:54.545 Df Zero0721[71203:28792] (Foundation) SpeedDial tap
+97116 7fc4b0ee3ec0c4a0b264cbc00e73125f792a712a2294cf3d4f011f5726121c56 1-1-LT1.save
+5 70a47fadae9fed82f294777ca26d270e646679d5ee8456d683ce5fa81bfe5d6e renpy.sound-pos
+95999 7f380da81ef3984e6ad0cbe3301b6ba70c1e2ed899acf3c48b371a06da335f2f auto-2-LT1.save
+95299 754bf2dd6a1929cfe3cc440e5e1403167744d2277004c504845e2ef353a181f2 auto-3-LT1.save
+9 f8fb9e2272f4a05bdb9b18ae9bc9cb40419b337924aefaf22d1de67f4f192f1d renpy.branch
+97116 7fc4b0ee3ec0c4a0b264cbc00e73125f792a712a2294cf3d4f011f5726121c56 1-1-LT1.save
+95999 7f380da81ef3984e6ad0cbe3301b6ba70c1e2ed899acf3c48b371a06da335f2f auto-2-LT1.save
+95299 754bf2dd6a1929cfe3cc440e5e1403167744d2277004c504845e2ef353a181f2 auto-3-LT1.save
+95408 6fa82a98ea59754b9c1d07a990bc9032ef135c7009680f680546d89294629eb0 auto-1-LT1.save
+95408 6fa82a98ea59754b9c1d07a990bc9032ef135c7009680f680546d89294629eb0 auto-1-LT1.save
+5 70a47fadae9fed82f294777ca26d270e646679d5ee8456d683ce5fa81bfe5d6e renpy.sound-pos
+36107 5d4808f6980e3beb2b9a0af27e46b1138af0c15e0d5f08c0e759f5212b604954 save1.dat
+24 7b294eb0e6ca4473de1889520de485444f275288718345173d60bf4f7ca48e86 kiri.pcm-ok
+31 c2a5bf09e163c545373f9caa046d5e9df6bca473e1f6338400bd0b9c2bc1ed66 ons.pcm-ok
+9 f8fb9e2272f4a05bdb9b18ae9bc9cb40419b337924aefaf22d1de67f4f192f1d renpy.branch
+evidence/ports-1.json [2, 1, 0]
+ONS_DIFF change=27.363425925925927 backToSaved=0.0 branches=80.56322337962963
+RENPY_DIFF branch=49.70746527777778 change=42.92621527777778 backToSaved=0.017361111111111112 stayAtAdvanced=42.943576388888886
+LOG Test Case '-[ZeroPortTests.RealGameTests testKiriKiriKAG3]' started.
+LOG /Users/runner/work/zero0721/zero0721/PortUITests/RealGameTests.swift:557: error: -[ZeroPortTests.RealGameTests testKiriKiriKAG3] : XCTAssertLessThan failed: ("775.0") is not less than ("174.8") - Main dial did not snap to nearest (left) edge: (746.0, 185.0, 58
+LOG Test Case '-[ZeroPortTests.RealGameTests testKiriKiriKAG3]' failed (173.421 seconds).
+LOG Test Case '-[ZeroPortTests.RealGameTests testOnsStories]' started.
+LOG Test Case '-[ZeroPortTests.RealGameTests testOnsStories]' passed (96.972 seconds).
+LOG Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' started.
+LOG Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' passed (198.080 seconds).
+LOG Test Suite 'RealGameTests' failed at 2027-01-02 10:26:38.067.
+LOG Test Suite 'ZeroPortTests.xctest' failed at 2027-01-02 10:26:38.070.
+LOG Test Suite 'All tests' failed at 2027-01-02 10:26:38.071.
+XCODE     t =   176.09s         Find the Target Application 'app.linglaitao.zero0721'
+XCODE     t =   176.15s         Find the Target Application 'app.linglaitao.zero0721'
+XCODE     t =   176.22s         Find the Target Application 'app.linglaitao.zero0721'
+XCODE     t =   176.64s     Wait for app.linglaitao.zero0721 to idle
+XCODE     t =   183.28s Added attachment named 'renpy-07-after-load'
+XCODE     t =   183.29s Checking existence of `"native-error" Any`
+XCODE RENPY_DIFF branch=49.70746527777778 change=42.92621527777778 backToSaved=0.017361111111111112 stayAtAdvanced=42.943576388888886
+XCODE     t =   184.99s Terminate app.linglaitao.zero0721:71203
+XCODE     t =   195.85s     Interface orientation changed to Portrait
+XCODE     t =   197.09s Tear Down
+XCODE Test Case '-[ZeroPortTests.RealGameTests testRenpyTheQuestion]' passed (198.080 seconds).
+XCODE Test Suite 'RealGameTests' failed at 2027-01-02 10:26:38.067.
+XCODE 	 Executed 3 tests, with 1 failure (0 unexpected) in 468.473 (468.479) seconds
+XCODE Test Suite 'ZeroPortTests.xctest' failed at 2027-01-02 10:26:38.070.
+XCODE 	 Executed 3 tests, with 1 failure (0 unexpected) in 468.473 (468.482) seconds
+XCODE Test Suite 'All tests' failed at 2027-01-02 10:26:38.071.
+XCODE 	 Executed 3 tests, with 1 failure (0 unexpected) in 468.473 (468.485) seconds
+XCODE 2027-01-02 10:27:52.314 xcodebuild[59974:137775] [MT] IDETestOperationsObserverDebug: 616.118 elapsed -- Testing started completed.
+XCODE 2027-01-02 10:27:52.314 xcodebuild[59974:137775] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+XCODE 2027-01-02 10:27:52.315 xcodebuild[59974:137775] [MT] IDETestOperationsObserverDebug: 616.118 sec, +616.118 sec -- end
+XCODE 
+XCODE Test session results, code coverage, and logs:
+XCODE 	/Users/runner/work/zero0721/zero0721/build/ports-1.xcresult
+XCODE 
+XCODE ** TEST EXECUTE FAILED **
+XCODE 
+XCODE Testing started
+XCODE Exported 22 attachments for: RealGameTests/testKiriKiriKAG3():
+XCODE File: F4FB0D06-3342-4D90-991B-2891F3188CC8, suggested name: "UI Snapshot 2027-01-02 at 10.21.30 AM"
+XCODE File: D19228AF-05C5-4F38-A415-80FC5DECA634, suggested name: "Synthesized Event 2027-01-02 at 10.21.34 AM"
+XCODE File: 57AD8048-EDA5-4CF2-BA8B-881218A9411E.png, suggested name: "kag-02-before-save_0_0F99613F-6B17-4357-B2E9-909883AFFB22.png"
+XCODE File: 8F48C760-581A-44AB-972C-98F7E1CD6AA9.png, suggested name: "kag-section-opened_0_762A8B20-2325-40DC-BFEB-BEEE14563A70.png"
+XCODE File: 2B877887-3B05-4E37-9D2A-AEAA6AC7CF3F, suggested name: "UI Snapshot 2027-01-02 at 10.21.12 AM"
+XCODE File: F19CC187-E163-4A9E-A4CF-CAFC68F2F034, suggested name: "Synthesized Event 2027-01-02 at 10.21.13 AM"
+XCODE File: A8763EC4-C2EE-4C93-BDB9-BC26931762AD, suggested name: "UI Snapshot 2027-01-02 at 10.21.07 AM"
+XCODE File: F385A5D9-7AF4-44BE-ACC6-EC7BC0AB35D5, suggested name: "Synthesized Event 2027-01-02 at 10.21.08 AM"
+XCODE File: D45BF0EA-890E-4684-8DF4-9A76C1449439, suggested name: "UI Snapshot 2027-01-02 at 10.21.00 AM"
+XCODE File: DA9D665F-AAFC-430F-B358-E4CED67DA405, suggested name: "Synthesized Event 2027-01-02 at 10.21.01 AM"
+XCODE File: A5EB5552-2299-416A-B0E5-11BF2512E98E, suggested name: "UI Snapshot 2027-01-02 at 10.20.54 AM"
+XCODE File: A624770A-EBD1-4F55-9AD8-614C637C90A4, suggested name: "Synthesized Event 2027-01-02 at 10.20.55 AM"
+XCODE File: A2FB94B6-1D6E-455A-92BD-FFE2B73FD08A, suggested name: "UI Snapshot 2027-01-02 at 10.20.48 AM"
+XCODE File: F2374423-98A5-4928-B92D-0ABE30415F56, suggested name: "Synthesized Event 2027-01-02 at 10.20.49 AM"
+XCODE File: 23CF3229-3A24-4390-B14D-2B3C0257D6ED.png, suggested name: "kag-01-menu_0_B0A6E4F8-46E1-4248-8D4F-92D3C4CB5396.png"
+XCODE File: EEE3FD12-B5C5-45DA-9A3B-7EAEE6663B87.png, suggested name: "kag-00-early_0_2596877F-9573-4252-9708-505411B1150B.png"
+XCODE File: 3F821717-F739-43D7-AF26-5181A33D9732, suggested name: "Synthesized Event 2027-01-02 at 10.20.26 AM"
+XCODE File: 3FAA4555-B055-44C4-A031-2A8EBD392868, suggested name: "Synthesized Event 2027-01-02 at 10.20.17 AM"
+XCODE File: 7279EDFE-66E4-4A4A-B3AD-4D378237EB2F, suggested name: "Synthesized Event 2027-01-02 at 10.20.12 AM"
+XCODE File: DD266435-02CA-4D86-B370-BCF645E88B63.png, suggested name: "imported-KiriKiri_0_93246B61-6B64-49EB-8F20-3CC2A93F9D23.png"
+XCODE File: BCC748F9-26D7-4FA0-9220-880600309766, suggested name: "Synthesized Event 2027-01-02 at 10.20.05 AM"
+XCODE File: 4141BA8B-D548-40B6-8378-BA95541CA91A.mp4, suggested name: "Screen Recording 2027-01-02 at 10.18.58 AM.mp4"
+XCODE 
+XCODE Exported 5 attachments for: RealGameTests/testOnsStories():
+XCODE File: 8CB34A82-C256-43FE-B398-B41AA237376A.png, suggested name: "midnight-04-reply_0_BAA405B8-BDF4-40DC-9E20-0D1391F3AE82.png"
+XCODE File: BF3CA737-679F-4BE1-8B38-97EB2406DBF4.png, suggested name: "midnight-03-load_0_214E96AE-89EB-4574-9391-313A55D0B40A.png"
+XCODE File: 6BBD626F-84C0-41D2-BB67-2C7A8B4D35E6.png, suggested name: "midnight-02-listen_0_89233D0F-8B99-47DF-A17D-499ED6CE48C7.png"
+XCODE File: 93C71F97-3697-4194-8FA1-4F357A247EB1.png, suggested name: "midnight-01-signal_0_69329D57-481F-44FC-A202-E759E38ED2FD.png"
+XCODE File: 05CB2411-FE52-4B81-A559-17A2689118DA.png, suggested name: "imported-ONS_0_942D55BE-9566-458E-B4BA-B783B19ABB1E.png"
+XCODE 
+XCODE Exported 14 attachments for: RealGameTests/testRenpyTheQuestion():
+XCODE File: 3DA06B88-B29F-484A-B35E-BA44D19BAE70.png, suggested name: "renpy-07-after-load_0_5BED0060-9627-4892-B0C2-BAC54C92A4C3.png"
+XCODE File: A677AE2D-9590-429D-B486-783E009FEE29.png, suggested name: "renpy-06d-load-confirm-modal_0_A7BF6D46-DCE9-4EA5-B5C3-5874C7C77FCB.png"
+XCODE File: A5DE2D1A-BFF7-4EF0-9715-DF897897CA43.png, suggested name: "renpy-06c-load-menu_0_537E399A-56CE-48A8-821B-E225C0247150.png"
+XCODE File: 0D38ED5C-07A8-4207-9701-40F15478CCD5.png, suggested name: "renpy-06b-menu-before-load_0_9690294A-2068-483F-8D1B-E23F0AB87124.png"
+XCODE File: B6E83AFE-3DA1-4365-8DDC-86BE88B831BD.png, suggested name: "renpy-06-advanced_0_555F5B30-0F50-4B1C-AF32-10F01BDD048D.png"
+XCODE File: 41D6648A-EEA6-4343-AE86-9171D0009C6E.png, suggested name: "renpy-05c-back-to-story_0_AC8B3717-E183-4C67-86D7-91AEC444D6BC.png"
+XCODE File: D0504F50-DBCA-42A4-B463-F91D28DD7476.png, suggested name: "renpy-05-after-slot-save_0_93B5F4A3-820E-4AC2-9912-C7084213D8EF.png"
+XCODE File: 2E07F2E3-09ED-4D74-A352-BD6D3369B74F.png, suggested name: "renpy-04b-save-menu_0_D2A4DF13-944F-42B0-99FD-63818D642B63.png"
+XCODE File: 2CA05953-EDE6-47CE-850D-19EEDC3DC348.png, suggested name: "renpy-04-before-save_0_F1A2A1DF-AED9-431A-AB1E-0898543BED64.png"
+XCODE File: 94CDEE7A-EB73-4826-B52A-683145E1D538.png, suggested name: "renpy-03-after-branch_0_C53481AD-AF08-4FC6-95B3-46EC220902B8.png"
+XCODE File: 9A119AE1-F1A1-4AA1-92E9-BFC22F5EDF45.png, suggested name: "renpy-02-choices_0_9D2AC82B-1969-4FC6-931A-E25C88883A86.png"
+XCODE File: E0D68CCE-4D56-408F-926A-C9D7E1850A56.png, suggested name: "renpy-01-main-menu_0_8CC6CF68-5BB7-4B03-B1B8-0E963A161E06.png"
+XCODE File: 7EF07633-B4B3-4B58-A937-7BD5B34C70AE.png, suggested name: "renpy-00-early_0_81B6B634-DD10-4817-94B0-6A9037734B6F.png"
+XCODE File: 53622002-5A21-4211-94C3-08AD66440082.png, suggested name: "imported-RenPy_0_91CA42E9-A25B-460F-B0BD-35A9CE662677.png"
+XCODE 
+XCODE Generated manifest file with attachment details: /Users/runner/work/zero0721/zero0721/build/shots/ports-1/manifest.json
+XCODE kiri.pcm-ok KiriKiri Z SDL float PCM
+XCODE ons.pcm-ok OnscripterYuri SDL mixer output
+XCODE renpy.sound-pos 0.085
+XCODE renpy.branch rightaway
+XCODE renpy.loaded restored
