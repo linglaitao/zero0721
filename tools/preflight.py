@@ -105,12 +105,9 @@ def assets():
     native = sorted(p.name for p in Path("Native/Suika").rglob("*.c"))
     assert len(native) == 56 and native == read("Vendor/Suika/ios-sources.txt").splitlines()
     assert "SuikaRuntime()" not in read("App/EngineRuntime/Engine.swift")
-    item = json.loads(read("Catalog/index.json"))[0]
-    assert hashlib.sha256(Path("Catalog/midnight.zip").read_bytes()).hexdigest() == item["digest"]
     with zipfile.ZipFile("Catalog/midnight.zip") as z:
         assert z.testzip() is None
-        for name in z.namelist():
-            assert z.read(name) == (Path("Catalog") / Path(name).name).read_bytes()
+        assert "txt/init.txt" in z.namelist() and "bg/night.jpg" in z.namelist()
     icon = Path("Assets/Art.xcassets/AppIcon.appiconset/Icon.png").read_bytes()
     assert struct.unpack(">II", icon[16:24]) == (1024, 1024) and icon[25] == 2
     for path in Path("Assets").rglob("Contents.json"):

@@ -1,12 +1,11 @@
 import SwiftUI
 
 private enum Genre: String, CaseIterable {
-    case native = "direct", win, krkr, ons
+    case win, krkr, ons
     case all = "", romance = "84", fantasy = "55", sweet = "7944", branching = "986", comedy = "1323"
 
     var label: String {
         switch self {
-        case .native: return "Suika2"
         case .win: return "Windows"
         case .krkr: return "KiriKiri"
         case .ons: return "ONScripter"
@@ -42,7 +41,7 @@ struct DiscoverScreen: View {
     }
 
     private var charts: [Chart] {
-        var list: [Chart] = model.disabled.contains("kungal") ? [.featured, .latest] : [.direct, .popular, .latest, .rating]
+        var list: [Chart] = model.disabled.contains("kungal") ? [.featured, .latest] : [.popular, .latest, .rating]
         if model.adult && model.catalog.sources.contains(where: {
             $0.magnetic && $0.status == "alive" && !model.disabled.contains($0.id)
         }) { list.append(.magnet) }
@@ -51,7 +50,7 @@ struct DiscoverScreen: View {
 
     private var genres: [Genre] {
         if model.disabled.contains("kungal") || chart == .direct || chart == .featured {
-            return model.adult && !model.disabled.contains("shinnku") ? [.all, .native, .win, .krkr, .ons] : [.all, .native]
+            return model.adult && !model.disabled.contains("shinnku") ? [.all, .win, .krkr, .ons] : [.all]
         }
         return [.all, .romance, .fantasy, .sweet, .branching, .comedy]
     }

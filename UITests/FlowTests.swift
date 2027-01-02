@@ -12,6 +12,12 @@ final class FlowTests: XCTestCase {
                 app.launchEnvironment["ZERO_TEST_ARCHIVE"] = data.base64EncodedString()
             } else { XCTFail("缺少导入测试数据") }
         }
+        if flags.contains("-TestSuika") {
+            if let file = Bundle(for: FlowTests.self).url(forResource: "midnight", withExtension: "zip"),
+               let data = try? Data(contentsOf: file) {
+                app.launchEnvironment["ZERO_TEST_ARCHIVE"] = data.base64EncodedString()
+            } else { XCTFail("缺少 Suika 测试数据") }
+        }
         app.launchArguments = ["-UITests", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + flags
         app.launch()
         return app
@@ -119,23 +125,18 @@ final class FlowTests: XCTestCase {
         }
     }
 
-    func testDirectInstallAndDelete() throws {
+    func testSuikaInstallAndDelete() throws {
         continueAfterFailure = false
-        let app = launch(diskStore: UUID())
-        let discover = app.tabBars.buttons["发现"]
-        XCTAssertTrue(discover.waitForExistence(timeout: 30))
-        discover.tap()
-        let card = app.buttons["work-direct/midnight"]
-        XCTAssertTrue(card.waitForExistence(timeout: 35))
-        card.tap()
-        let button = app.buttons["direct-download"]
-        XCTAssertTrue(button.waitForExistence(timeout: 12))
-        capture("direct-zip")
-        button.tap()
-        let play = app.buttons["download-launch"].firstMatch
-        XCTAssertTrue(play.waitForExistence(timeout: 70))
+        let app = launch(["-TestImport", "-TestSuika"], diskStore: UUID())
+        XCTAssertTrue(app.buttons["select-file"].waitForExistence(timeout: 30))
+        app.buttons["select-file"].tap()
+        let importedTile = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'game-'")).firstMatch
+        XCTAssertTrue(importedTile.waitForExistence(timeout: 30))
         capture("import-complete")
-        play.tap()
+        importedTile.tap()
+        let launchButton = app.buttons["launch"]
+        XCTAssertTrue(launchButton.waitForExistence(timeout: 10))
+        launchButton.tap()
         let stage = app.descendants(matching: .any)["suika-stage"]
         func expectStage(_ predicate: String) {
             let wait = XCTNSPredicateExpectation(predicate: NSPredicate(format: predicate), object: stage)

@@ -1,6 +1,0 @@
-@chapter title="零点之后"
-@bg file=night.jpg duration=0
-@set $0 = 0
-@bgm file=air.ogg
-*澄*凌晨零点，天文台收到了一段来自明天的电波。
-@load dawn.txt

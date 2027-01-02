@@ -8,14 +8,10 @@
 
 ## 第一次运行
 
-1. 在「发现」的 Suika2 分类打开《零点之后》，点「下载并自动导入」。也可把 [midnight.zip](https://raw.githubusercontent.com/linglaitao/zero0721/build-22/Catalog/midnight.zip) 从「文件」导入。作品独立托管，IPA 不预装游戏。
-2. 下载完成后直接点「开始游戏」。进入天文台后先点存档，轻触画面进入黎明，点读档返回夜景。继续轻触可选方向。游戏库卡片、详情和横屏封面流显示累计前台游玩时长。
+1. 在「游戏库」点「导入游戏」或「从文件导入」，选择游戏目录、ZIP、7z、RAR 或已编译的 Ink JSON。应用不预装游戏。
+2. 导入完成后点游戏卡片打开详情，核对引擎识别结果，再点「开始游戏」。游戏库卡片、详情和横屏封面流显示累计前台游玩时长。
 3. 进入「设置」选择跟随系统、浅色或深色。长按游戏卡片或在详情点垃圾桶，确认后删除安装文件和记录。已有存档可选择保留。存档随安装副本编号保存，目前重新导入不会自动关联旧存档。
-4. 「发现」默认启用直链和磁力来源。在「设置」开启未分级列表可以浏览更多平台目录。搜索「千恋万花」「魔女的夜宴」，优先显示真红小站的压缩包版本。选择文件后加入后台下载，下载完成后会校验、解压并识别引擎，成功后直接入库。这些作品的平台与 Suika2 不同，下载完成不代表能在 iOS 启动。登录、验证及提取码操作在原站进行。
-
-### 旧版升级
-
-已下载的《零点之后》1.0 缺少新引擎需要的字库、配置、界面与声音文件。请从发现页重新下载 2.0。两份安装独立，旧版脚本快照无法当作 Suika2 原生存档读取。
+4. 「发现」启用真红小站、TouchGal、GGBases 与 Csze 来源。在「设置」开启未分级列表可以浏览更多平台目录。搜索「千恋万花」「魔女的夜宴」，优先显示真红小站的压缩包版本。选择文件后加入后台下载，下载完成后会校验、解压并识别引擎，成功后直接入库。下载完成不代表能在 iOS 启动，以详情页的兼容性说明为准。登录、验证及提取码操作在原站进行。
 
 ## 启动其他引擎
 
@@ -29,7 +25,7 @@
 
 ## 压缩包入库
 
-- 在游戏库点「导入游戏」或「从文件导入」，选择压缩包或完整游戏文件夹。可用 [Suika2 测试包](https://raw.githubusercontent.com/linglaitao/zero0721/build-22/TestData/midnight.7z) 验证本地导入，完成后在游戏库搜索「零点之后」。
+- 在游戏库点「导入游戏」或「从文件导入」，选择压缩包或完整游戏文件夹。仓库 TestData 里的压缩包只用于自动化测试。
 - 升级前已经下载的文件，在「下载」中点「解压入库」，无需重下。成功后会清理下载缓存。「文件」中的原件会保留。
 - 如果提示分卷或密码，请保存所有分卷，在外部工具中从首卷解压，按需输入密码，再选择完整游戏目录。遇到嵌套包，请选择内层游戏本体。下载后解压失败时仍可导出原件。
 - 单个压缩包上限 16 GiB，解压后上限 32 GiB、50,000 个条目。请给原包和解压结果都留足空间。Windows 应用或仅支持识别的引擎会显示兼容性说明。
@@ -85,4 +81,4 @@ open Zero0721.xcodeproj
 
 [inkjs](https://github.com/y-lohse/inkjs) 使用 [MIT](Assets/Ink-LICENSE.md)，[ZIPFoundation](https://github.com/weichsel/ZIPFoundation) 使用 [MIT](Assets/ZIP-LICENSE.md)。应用图标由项目方提供，原图保存在 Assets/AppIcon-source.jpg。
 
-Suika2 和 Cover Flow 的许可分别见 [Suika-LICENSE](Assets/Suika-LICENSE.md)、[CoverFlow-LICENSE](Assets/CoverFlow-LICENSE.md)。[第三方库许可](Assets/Suika-Dependencies.txt) 随包分发。独立示例使用 [Noto Sans SC 子集](Catalog/OFL.txt) 与原创环境音效。签名时先签 Frameworks 内所有动态框架和 PlugIns/DownloadIsland.appex，再签主应用，保留扩展标识前缀关系。
+Suika2 和 Cover Flow 的许可分别见 [Suika-LICENSE](Assets/Suika-LICENSE.md)、[CoverFlow-LICENSE](Assets/CoverFlow-LICENSE.md)。[第三方库许可](Assets/Suika-Dependencies.txt) 随包分发。测试夹具使用 [Noto Sans SC 子集](Catalog/OFL.txt)。签名时先签 Frameworks 内所有动态框架和 PlugIns/DownloadIsland.appex，再签主应用，保留扩展标识前缀关系。

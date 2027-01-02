@@ -140,6 +140,8 @@ targets:
     platform: iOS
     sources:
       - path: UITests
+      - path: Catalog/midnight.zip
+        buildPhase: resources
       - path: TestData/basic.rar
         buildPhase: resources
       - path: TestData/midnight.7z
