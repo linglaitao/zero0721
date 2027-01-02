@@ -40,20 +40,22 @@ struct ShinnkuProvider: GameSourceProvider {
             try decode("shinnku", [$0.text, term, "1"]).map { value in
                 var record = value
                 record.textOnly = !adult
-                if adult { record.cover = ShinnkuCovers.indexed(record.title) }
+                record.cover = ShinnkuCovers.indexed(record.title)
                 return record
             }
         }
     }
 
     func browse(_ chart: Chart, tag: String, page: Int, adult: Bool) async throws -> [RemoteGame] {
-        guard adult else { return [] }
         let platform = ["ons", "krkr", "win"].contains(tag) ? tag : "win"
         let folder = (source.options.browsePath ?? "/files/shinnku/0") + "/" + platform
         return try await request(path: folder) {
-            try decode("shinnku", [$0.text, "", String(page)]).map { value in
+            try decode("shinnku", [$0.text, "", String(page)]).compactMap { value -> RemoteGame? in
                 var game = value
+                game.textOnly = !adult
                 game.cover = ShinnkuCovers.indexed(game.title)
+                // Without the unfiltered list only curated, known-safe titles are listed.
+                if !adult && game.cover == nil { return nil }
                 return game
             }
         }

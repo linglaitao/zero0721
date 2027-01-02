@@ -50,7 +50,7 @@ struct DiscoverScreen: View {
 
     private var genres: [Genre] {
         if model.disabled.contains("kungal") || chart == .direct || chart == .featured {
-            return model.adult && !model.disabled.contains("shinnku") ? [.all, .win, .krkr, .ons] : [.all]
+            return model.disabled.contains("shinnku") ? [.all] : [.all, .win, .krkr, .ons]
         }
         return [.all, .romance, .fantasy, .sweet, .branching, .comedy]
     }
@@ -214,7 +214,7 @@ private struct CatalogTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            RemoteImage(url: game.cover, title: game.title, lookup: source.kind == "shinnku" && game.textOnly != true, onReady: onReady)
+            RemoteImage(url: game.cover, title: game.title, lookup: source.kind == "shinnku", onReady: onReady)
                 .aspectRatio(0.71, contentMode: .fit)
                 .overlay(alignment: .bottomTrailing) {
                     if source.kind == "shinnku" || (source.kind == "direct" && game.download != nil) {

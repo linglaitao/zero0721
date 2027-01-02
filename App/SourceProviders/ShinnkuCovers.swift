@@ -13,7 +13,20 @@ actor ShinnkuCovers {
         return rows
     }()
 
-    static func indexed(_ title: String) -> String? { curated[title] }
+    private static let normalized: [String: String] = curated.reduce(into: [:]) { result, entry in
+        let key = TitleGroup.key(query(entry.key))
+        if !key.isEmpty, result[key] == nil { result[key] = entry.value }
+    }
+
+    /// Curated matches tolerate width/punctuation differences such as 千恋＊万花 vs 千恋万花.
+    static func indexed(_ title: String) -> String? {
+        if let exact = curated[title] { return exact }
+        let cleaned = query(title)
+        if let exact = curated[cleaned] { return exact }
+        let key = TitleGroup.key(cleaned)
+        guard !key.isEmpty else { return nil }
+        return normalized[key]
+    }
 
     static func query(_ title: String) -> String {
         let plain = title.precomposedStringWithCompatibilityMapping.replacingOccurrences(
@@ -79,6 +92,13 @@ actor ShinnkuCovers {
         guard !key.isEmpty, !Task.isCancelled else { return nil }
         if let result = hits[key], result.absoluteString != excluding { return result }
         if let stamp = misses[key], Date().timeIntervalSince(stamp) < 600 { return nil }
+        // Bangumi first: lain.bgm.tv is reachable from the mainland without a proxy,
+        // while VNDB covers often fail to load for the same users.
+        if let address = try? await bangumi(title), address.absoluteString != excluding {
+            hits[key] = address
+            return address
+        }
+        if Task.isCancelled { return nil }
         if let url = URL(string: "https://api.vndb.org/kana/vn"), excluding == nil {
             let input: [String: Any] = ["filters": ["search","=",title],
                 "fields": "title,titles.title,aliases,image.url,image.sexual,image.violence", "results": 6]
@@ -88,11 +108,6 @@ actor ShinnkuCovers {
                 hits[key] = address
                 return address
             }
-        }
-        if Task.isCancelled { return nil }
-        if let address = try? await bangumi(title) {
-            hits[key] = address
-            return address
         }
         if !Task.isCancelled { misses[key] = Date() }
         return nil
